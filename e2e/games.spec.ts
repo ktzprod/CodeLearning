@@ -8,7 +8,7 @@ const place = async (player: Player) => {
 }
 
 test('a game is played with the keyboard', async ({ page, player }) => {
-  await player.open('hello')
+  await player.open('fox-talks')
   await player.play(MOVER)
   await expect(page.getByText('Click here to use the keys')).toBeVisible()
   await page.getByRole('group', { name: /Game stage/ }).click()
@@ -26,7 +26,7 @@ test('a game is played with the keyboard', async ({ page, player }) => {
 
 test('a game stops with Stop, and as soon as the code changes', async ({ page, player }) => {
   const counter = 'n = Sprite("⏱️")\ndef update():\n    n.x += 1'
-  await player.open('hello')
+  await player.open('fox-talks')
   await player.play(counter)
   await expect.poll(async () => (await place(player)).x).toBeGreaterThan(10)
   const expectStill = async () => {
@@ -45,7 +45,7 @@ test('a game stops with Stop, and as soon as the code changes', async ({ page, p
 })
 
 test('a game is played with the buttons on screen', async ({ page, player }) => {
-  await player.open('hello')
+  await player.open('fox-talks')
   await player.play(MOVER)
   await page.getByRole('button', { name: 'right key' }).hover()
   await page.mouse.down()
@@ -54,7 +54,7 @@ test('a game is played with the buttons on screen', async ({ page, player }) => 
 })
 
 test('arrow keys still move the cursor while writing code', async ({ page, player }) => {
-  await player.open('hello')
+  await player.open('fox-talks')
   await player.play(MOVER)
   await expect(page.getByText('Click here to use the keys')).toBeVisible()
   await page.keyboard.press('ArrowRight')
@@ -63,13 +63,13 @@ test('arrow keys still move the cursor while writing code', async ({ page, playe
 })
 
 test('a mistake inside a running game is shown', async ({ player }) => {
-  await player.open('hello')
+  await player.open('fox-talks')
   await player.play('ticks = 0\ndef update():\n    global ticks\n    ticks += 1\n    if ticks > 10:\n        crash()')
   await expect(player.errorBox).toContainText('NameError on line 6')
 })
 
 test('an endless loop inside a running game is stopped', async ({ player }) => {
-  await player.open('hello')
+  await player.open('fox-talks')
   await player.play('def update():\n    while True:\n        pass')
   await expect(player.errorBox).toContainText('never stops')
 })
@@ -84,7 +84,7 @@ test('the 3D stage draws the world and turns when dragged', async ({ page, playe
     // Count red pixels on a real screenshot, because WebGL clears its canvas after drawing.
     const picture = (await stage.screenshot()).toString('base64')
     return page.evaluate(async (data) => {
-      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+      const image = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0))]))
       const c = new OffscreenCanvas(image.width, image.height).getContext('2d')!
       c.drawImage(image, 0, 0)
       const { data: pixels } = c.getImageData(0, 0, image.width, image.height)

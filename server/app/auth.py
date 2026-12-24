@@ -6,6 +6,7 @@ import hmac
 import secrets
 import time
 from collections import defaultdict, deque
+from threading import Lock
 
 SESSION_SECONDS = 30 * 24 * 3600
 _SCRYPT = {"n": 2**14, "r": 8, "p": 5}
@@ -53,25 +54,72 @@ def close_session(db, token):
     db.execute("DELETE FROM sessions WHERE token_hash = ?", (_token_hash(token),))
 
 
-class LoginGuard:
-    """Blocks a username for a while after too many wrong passwords."""
+class Limit:
+    """Allows a number of tries for each key, such as a name or an address, in a period."""
 
-    def __init__(self, tries=8, seconds=300):
+    def __init__(self, tries, seconds):
         self.tries, self.seconds = tries, seconds
-        self._failures = defaultdict(deque)
+        self._times = defaultdict(deque)
+        self._lock = Lock()
 
-    def blocked(self, username):
-        failures = self._failures.get(username.lower())
-        if not failures:
-            return False
-        while failures and failures[0] < time.monotonic() - self.seconds:
-            failures.popleft()
-        return len(failures) >= self.tries
+    def allow(self, key):
+        """Count one try. False when there were too many already."""
+        now = time.monotonic()
+        with self._lock:
+            if len(self._times) > 10_000:
+                self._forget_old(now)
+            times = self._times[key]
+            while times and times[0] <= now - self.seconds:
+                times.popleft()
+            if len(times) >= self.tries:
+                return False
+            times.append(now)
+            return True
 
-    def failed(self, username):
-        if len(self._failures) > 10_000:
-            self._failures.clear()
-        self._failures[username.lower()].append(time.monotonic())
+    def forgive(self, key):
+        """Take back the last try, because it was a good one."""
+        with self._lock:
+            if self._times.get(key):
+                self._times[key].pop()
 
-    def succeeded(self, username):
-        self._failures.pop(username.lower(), None)
+    def reset(self, key=None):
+        with self._lock:
+            if key is None:
+                self._times.clear()
+            else:
+                self._times.pop(key, None)
+
+    def _forget_old(self, now):
+        for key in [k for k, times in self._times.items() if not times or times[-1] <= now - self.seconds]:
+            del self._times[key]
+
+
+class LoginGuard:
+    """Slows down password guessing.
+
+    A class or a family often shares one address, so an address may try more often
+    than one name. Somebody else's wrong passwords only block a name for their own
+    address, unless there are very many.
+    """
+
+    def __init__(self):
+        self.name_here = Limit(8, 300)
+        self.name_anywhere = Limit(100, 3600)
+        self.address = Limit(100, 300)
+
+    def _limits(self, username, address):
+        name = username.lower()
+        return (self.address, address), (self.name_here, (name, address)), (self.name_anywhere, name)
+
+    def allow(self, username, address):
+        """Count a try before the password is checked, so tries at the same time count too."""
+        return all(limit.allow(key) for limit, key in self._limits(username, address))
+
+    def succeeded(self, username, address):
+        for limit, key in self._limits(username, address):
+            limit.forgive(key)
+        self.name_here.reset((username.lower(), address))
+
+    def reset(self):
+        for limit in (self.name_here, self.name_anywhere, self.address):
+            limit.reset()

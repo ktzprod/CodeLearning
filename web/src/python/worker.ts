@@ -22,7 +22,8 @@ async function start(): Promise<PythonModule> {
   pyodide.FS.writeFile('runner.py', runnerSource)
   const runner = pyodide.pyimport('runner')
   // Exercises never need the network, so take it away from learners' programs.
-  for (const name of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts']) {
+  // The server's Content-Security-Policy blocks other websites as well.
+  for (const name of ['fetch', 'XMLHttpRequest', 'WebSocket', 'WebSocketStream', 'WebTransport', 'EventSource', 'importScripts', 'caches', 'Worker']) {
     Object.defineProperty(self, name, { value: undefined, configurable: false })
   }
   return runner

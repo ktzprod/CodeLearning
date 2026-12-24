@@ -7,7 +7,8 @@ from app import main
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("CODELEARNING_DB", str(tmp_path / "test.db"))
-    main.guard._failures.clear()
+    main.guard.reset()
+    main.sign_ups.reset()
     with TestClient(main.app) as test_client:
         yield test_client
 

@@ -82,7 +82,7 @@ test('the memory window shows the variables', async ({ page, player }) => {
 })
 
 test('the running line is marked while the stage plays', async ({ page, player }) => {
-  await player.open('hello')
+  await player.open('fox-talks')
   await player.play('fox = Sprite("🦊")\nwait(2)\nfox.say("done")')
   await expect(page.locator('.line-running')).toHaveText('wait(2)')
   await expect(page.locator('.line-running')).toHaveText('fox.say("done")')
@@ -92,7 +92,7 @@ test('the running line is marked while the stage plays', async ({ page, player }
 })
 
 test('slow motion makes the film longer, and the grid can be hidden', async ({ page, player }) => {
-  await player.open('hello')
+  await player.open('fox-talks')
   await page.getByLabel('Slow motion').check()
   await player.play('fox = Sprite("🦊")\nwait(1)\nfox.move(50, 0)')
   await expect(page.locator('.line-running')).toHaveText('wait(1)')
@@ -146,6 +146,7 @@ test('the solution appears after two tries and leaves one star', async ({ page, 
   await player.check()
   page.once('dialog', (dialog) => dialog.accept())
   await solution.click()
+  await expect(page.getByRole('textbox', { name: 'Python code' })).toContainText('Hello, world!')
   await player.play()
   await expect(player.output).toHaveText('Hello, world!')
   await player.check()
@@ -157,4 +158,16 @@ test('programs cannot use the network', async ({ player }) => {
   await player.play('import js\nprint(js.fetch)')
   await expect(player.output).not.toContainText('function')
   await expect(player.output).toHaveText(/undefined|None/)
+})
+
+test('programs cannot reach other websites', async ({ page, player }) => {
+  const asked: string[] = []
+  page.on('request', (request) => { if (!request.url().startsWith('http://localhost:8123/')) asked.push(request.url()) })
+  await player.open('hello')
+  for (const attempt of ['js.eval("import(\'https://example.com/x.js\')")', 'js.Worker.new("https://example.com/x.js")', 'js.caches.open("x")']) {
+    await player.play(`import js\n${attempt}\nprint("got through")`)
+    await expect(player.errorBox).toBeVisible()
+    await expect(player.output).not.toContainText('got through')
+  }
+  expect(asked.filter((url) => url.startsWith('http'))).toEqual([])
 })

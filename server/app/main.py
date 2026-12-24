@@ -2,21 +2,25 @@
 
 import mimetypes
 import os
+import re
 import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
-from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import AfterValidator, BaseModel, Field
 
 from . import auth, db, progress
 from .curriculum import LANGUAGES, curriculum
+from .shield import Shield
 
 SITE = Path(os.environ.get("CODELEARNING_SITE", Path(__file__).resolve().parents[2] / "web" / "dist")).resolve()
 COOKIE = "codelearning_session"
-SECURE_COOKIE = os.environ.get("CODELEARNING_HTTPS") == "1"
+HTTPS = os.environ.get("CODELEARNING_HTTPS") == "1"
+SITE_FILE = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*")
 
 # Windows and older Pythons do not know these types, and browsers refuse to run
 # scripts and WebAssembly that are sent with the wrong one.
@@ -33,21 +37,38 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="CodeLearning", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(Shield, https=HTTPS)
 guard = auth.LoginGuard()
+# A whole school can share one address, so this stops robots and not a class.
+sign_ups = auth.Limit(int(os.environ.get("CODELEARNING_SIGNUPS_PER_HOUR", "60")), 3600)
+
+
+@app.exception_handler(RequestValidationError)
+def refuse_input(_request, _error):
+    """The usual answer repeats what was sent, which can be a password."""
+    return JSONResponse({"detail": "invalid"}, 422)
+
+
+def _storable(text):
+    text.encode()  # half of an emoji cannot be stored, and is a ValueError here
+    return text
+
+
+Text = Annotated[str, AfterValidator(_storable)]
 
 
 class SignUp(BaseModel):
     username: str = Field(pattern=r"^[A-Za-z0-9_-]{3,20}$")
-    password: str = Field(min_length=8, max_length=200)
+    password: Text = Field(min_length=8, max_length=200)
 
 
 class LogIn(BaseModel):
-    username: str = Field(max_length=50)
-    password: str = Field(max_length=200)
+    username: Text = Field(max_length=50)
+    password: Text = Field(max_length=200)
 
 
 class Code(BaseModel):
-    code: str = Field(max_length=20_000)
+    code: Text = Field(max_length=20_000)
 
 
 # Errors carry a short code. The website turns it into a sentence in the learner's language.
@@ -67,15 +88,25 @@ User = Annotated[sqlite3.Row, Depends(current_user)]
 Language = Literal["en", "fr", "es"]
 
 
+def address(request: Request):
+    """Behind a proxy, uvicorn fills in the visitor's own address (see --forwarded-allow-ips)."""
+    return request.client.host if request.client else ""
+
+
+Address = Annotated[str, Depends(address)]
+
+
 def start_session(response, connection, user_id):
     response.set_cookie(
         COOKIE, auth.open_session(connection, user_id), max_age=auth.SESSION_SECONDS,
-        httponly=True, samesite="lax", secure=SECURE_COOKIE,
+        httponly=True, samesite="lax", secure=HTTPS,
     )
 
 
 @app.post("/api/signup", status_code=201)
-def sign_up(body: SignUp, response: Response):
+def sign_up(body: SignUp, response: Response, visitor: Address):
+    if not sign_ups.allow(visitor):
+        raise HTTPException(429, "too_many_players")
     password = auth.hash_password(body.password)
     try:
         with db.connect() as connection:
@@ -89,16 +120,15 @@ def sign_up(body: SignUp, response: Response):
 
 
 @app.post("/api/login")
-def log_in(body: LogIn, response: Response):
-    if guard.blocked(body.username):
+def log_in(body: LogIn, response: Response, visitor: Address):
+    if not guard.allow(body.username, visitor):
         raise HTTPException(429, "too_many_tries")
     with db.connect() as connection:
         user = connection.execute("SELECT * FROM users WHERE username = ?", (body.username,)).fetchone()
         matches = auth.password_matches(body.password, user["password"] if user else auth.DUMMY_HASH)
         if user is None or not matches:
-            guard.failed(body.username)
             raise HTTPException(401, "wrong_password")
-        guard.succeeded(body.username)
+        guard.succeeded(body.username, visitor)
         start_session(response, connection, user["id"])
     return {"username": user["username"]}
 
@@ -199,8 +229,10 @@ def unknown_api(path: str):
 @app.get("/{path:path}", include_in_schema=False)
 def site(path: str):
     """Serve the built website. Unknown addresses get the page, which has its own routes."""
-    file = (SITE / path).resolve()
-    if path and file.is_relative_to(SITE) and file.is_file():
+    # Only plain names reach the disk. On Windows, a name such as \\\\computer\\file would
+    # make the server connect to another computer.
+    file = SITE / path if SITE_FILE.fullmatch(path) else None
+    if file and file.is_file():
         # File names in assets/ contain a hash of their content, so they never change.
         cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
         return FileResponse(file, headers={"Cache-Control": cache})

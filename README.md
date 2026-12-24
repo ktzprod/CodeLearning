@@ -120,8 +120,18 @@ uv run --directory server python -m app.reset_password <player name>
 | --- | --- |
 | `CODELEARNING_DB` | Another place for the database |
 | `CODELEARNING_HTTPS=1` | Sends the login cookie over HTTPS only. Use it when the site has HTTPS |
+| `CODELEARNING_SIGNUPS_PER_HOUR` | New players allowed from one address each hour. 60 if not set |
+
+## Security
+
+- Passwords are stored as scrypt hashes, and sessions as hashes of random tokens in a cookie that scripts cannot read.
+- Learners' programs run in the browser only, in a worker without network. They are never run on the server.
+- `server/app/shield.py` sends a strict Content-Security-Policy, refuses huge requests, and refuses changes asked by other websites.
+- Password guessing and mass sign-ups are limited for each address. Behind a proxy on another computer, start uvicorn with `--forwarded-allow-ips <address of the proxy>`, or all visitors look like one.
+- `server/tests/test_security.py` tries the attacks. Check the packages with `npm audit` and `uvx pip-audit`.
 
 ## What is missing
 
-- Hosting, HTTPS and a privacy policy. Rules for children's data apply before opening it to the public.
+- Hosting, HTTPS, automatic backups and a privacy policy. Rules for children's data apply before opening it to the public.
+- Learners cannot change their password or delete their account by themselves.
 - Answers are checked in the browser, so a learner who knows web tools could mark an exercise as solved without solving it.

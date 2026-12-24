@@ -23,6 +23,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       CODELEARNING_SITE: join(import.meta.dirname, 'web', 'dist-e2e'),
+      CODELEARNING_SIGNUPS_PER_HOUR: '100000',
       CODELEARNING_DB: join(tmpdir(), `codelearning-e2e-${process.pid}.db`),
     },
   },
