@@ -1,0 +1,42 @@
+# Project-only tools downloaded by scripts/setup.ps1
+.tools/
+
+# Dependencies
+node_modules/
+.venv/
+
+# Build output
+dist/
+web/public/pyodide/
+*.tsbuildinfo
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Learner accounts and progress (never commit these)
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Test output
+test-results/
+playwright-report/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
