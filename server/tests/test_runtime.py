@@ -135,3 +135,37 @@ def test_a_scene_leaves_the_learners_own_things_alone():
 def test_a_scene_survives_a_film_that_is_full():
     result = Runner().run('print("a")\nfor i in range(1500):\n    wait(0)', SCENE)
     assert result["error"] is None
+
+
+def test_a_look_changes_the_picture_but_not_the_thing():
+    result = Runner().run('ship = Cube(0, 0, 0, 1, "cyan", 1, 0.3, 1.2)\nship.look = "spaceship"\nBall(0, 0, 0, look="planet")')
+    ship, planet = result["frames"][-1]["things"]
+    assert (ship["look"], ship["kind"], ship["w"], ship["h"], ship["d"]) == ("spaceship", "cube", 1, 0.3, 1.2)
+    assert (planet["look"], planet["kind"]) == ("planet", "ball")
+
+
+def test_an_unknown_look_is_explained():
+    error = Runner().run('Cube().look = "unicorn"')["error"]
+    assert error["line"] == 1 and "spaceship" in error["message"] and "unicorn" in error["message"]
+
+
+def test_sparks_fly_once():
+    frames = Runner().run('ball = Ball(1, 2, 3, 0.5, "gold")\nball.burst()\nwait(1)')["frames"]
+    assert [len(f["bursts"]) for f in frames] == [1, 0, 0]
+    assert frames[0]["bursts"][0] == {"id": 1, "x": 1, "y": 2, "z": 3, "size": 1.0, "color": "gold"}
+
+
+def test_sparks_in_a_game_are_limited():
+    runner = Runner()
+    runner.run('ball = Ball()\ndef update():\n    for i in range(100):\n        ball.burst()')
+    assert len(runner.tick([])["frame"]["bursts"]) == 20
+    assert runner.tick([])["frame"]["bursts"][0]["id"] == 21
+
+
+def test_every_look_can_be_drawn():
+    """The page and the runtime must know the same looks."""
+    from stage import LOOKS
+
+    from app.db import DEFAULT_PATH
+    drawing = (DEFAULT_PATH.parents[1] / "web/src/stage/looks.ts").read_text(encoding="utf-8")
+    assert [name for name in LOOKS if f"  {name}: " not in drawing] == []

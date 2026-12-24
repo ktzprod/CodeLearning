@@ -18,7 +18,7 @@ const BUTTONS = [
 /** What the stage shows before the first run. */
 const EMPTY: RunResult = {
   output: '', error: null, variables: [], live: false,
-  frames: [{ things: [], camera: { x: 6, y: 6, z: 10, target: [0, 0, 0] }, background: 'day', seconds: 0, line: null }],
+  frames: [{ bursts: [], things: [], camera: { x: 6, y: 6, z: 10, target: [0, 0, 0] }, background: 'day', seconds: 0, line: null }],
 }
 
 type Props = {
@@ -92,6 +92,7 @@ export function Stage({ view, opening, grid, result, playing, onPlay, canPlay, e
     const shown = result ?? opening ?? EMPTY
     const frames = shown.frames
     if (frames.length === 0) return
+    renderer.current?.restart?.()
     let animation = 0
     let stopped = false
     let described = -1

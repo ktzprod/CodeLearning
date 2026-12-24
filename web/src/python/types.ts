@@ -10,10 +10,16 @@ export type Thing = {
   angle: number
   color: string
   text: string
+  /** The model or material of a cube or ball, such as spaceship. Empty for a plain one. */
+  look: string
   speech: string
 }
 
+/** Sparks that fly once. */
+export type Burst = { id: number; x: number; y: number; z: number; size: number; color: string }
+
 export type Frame = {
+  bursts: Burst[]
   things: Thing[]
   camera: { x: number; y: number; z: number; target: [number, number, number] }
   background: string

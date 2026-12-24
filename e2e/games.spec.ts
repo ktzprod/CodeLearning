@@ -103,3 +103,35 @@ test('the 3D stage draws the world and turns when dragged', async ({ page, playe
   await page.mouse.up()
   await expect.poll(async () => Math.abs((await reds()) - before)).toBeGreaterThan(300)
 })
+
+test('every look and every scenery is drawn in 3D, and sparks fly', async ({ page, player }) => {
+  const problems: string[] = []
+  page.on('pageerror', (error) => problems.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()) })
+  await player.open('hello')
+  await player.play(`looks = ["spaceship", "rocket", "drone", "robot", "car", "tank", "tree", "crystal", "asteroid", "planet", "star", "coin", "grass", "rock", "neon", "metal", "glass"]
+for i, name in enumerate(looks):
+    Cube(i % 6 * 2 - 5, i // 6 * 2 - 2, 0, 1.5, "cyan", look=name)
+    Ball(i % 6 * 2 - 5, i // 6 * 2 - 2, 4, 0.5, "gold", look=name).burst() if i == 0 else None
+for name in ["night", "space", "jungle", "sea", "cave", "day"]:
+    background(name)
+    wait(0.3)
+print("done")`)
+  await expect(player.output).toHaveText('done')
+  await expect(player.stage).toHaveAccessibleName(/cyan spaceship at -5, -2, 0; gold spaceship .* cyan rocket/)
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible({ timeout: 40_000 }) // the film has ended
+  expect(problems).toEqual([])
+})
+
+test('an unknown look is explained', async ({ player }) => {
+  await player.open('hello')
+  await player.play('Cube().look = "unicorn"')
+  await expect(player.errorBox).toContainText('I do not know the look')
+})
+
+test('a computer without a graphics card gets the simple picture', async ({ page, player, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only this test browser draws without a graphics card everywhere.')
+  await player.open('hello')
+  await player.play('Cube(0, 0, 0, 2, "red", look="metal")')
+  await expect(page.locator('canvas[data-quality="simple"]')).toBeVisible()
+})

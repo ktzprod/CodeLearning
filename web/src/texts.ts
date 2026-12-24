@@ -159,6 +159,7 @@ const en = {
   /** Words for people who cannot see the stage. */
   scene: {
     empty: 'The stage is empty.',
+    looks: { spaceship: 'spaceship', rocket: 'rocket', drone: 'drone', robot: 'robot', car: 'car', tank: 'tank', tree: 'tree', crystal: 'crystal', asteroid: 'asteroid', planet: 'planet', star: 'star', coin: 'coin' },
     kinds: { sprite: 'sprite', box: 'box', label: 'label', cube: 'cube', ball: 'ball', thing: 'thing' },
     painted: (color: string, kind: string) => `${color} ${kind}`,
     at: (name: string, place: string) => `${name} at ${place}`,
@@ -318,6 +319,7 @@ const fr: Texts = {
   keys: { left: 'touche gauche', right: 'touche droite', up: 'touche haut', down: 'touche bas', space: 'espace' },
   scene: {
     empty: 'La scène est vide.',
+    looks: { spaceship: 'vaisseau', rocket: 'fusée', drone: 'drone', robot: 'robot', car: 'voiture', tank: 'char', tree: 'arbre', crystal: 'cristal', asteroid: 'astéroïde', planet: 'planète', star: 'étoile', coin: 'pièce' },
     kinds: { sprite: 'sprite', box: 'rectangle', label: 'texte', cube: 'cube', ball: 'boule', thing: 'objet' },
     painted: (color, kind) => `${kind} ${color}`,
     at: (name, place) => `${name} en ${place}`,
@@ -475,6 +477,7 @@ const es: Texts = {
   keys: { left: 'tecla izquierda', right: 'tecla derecha', up: 'tecla arriba', down: 'tecla abajo', space: 'espacio' },
   scene: {
     empty: 'El escenario está vacío.',
+    looks: { spaceship: 'nave', rocket: 'cohete', drone: 'dron', robot: 'robot', car: 'coche', tank: 'tanque', tree: 'árbol', crystal: 'cristal', asteroid: 'asteroide', planet: 'planeta', star: 'estrella', coin: 'moneda' },
     kinds: { sprite: 'sprite', box: 'rectángulo', label: 'texto', cube: 'cubo', ball: 'bola', thing: 'objeto' },
     painted: (color, kind) => `${kind} ${color}`,
     at: (name, place) => `${name} en ${place}`,

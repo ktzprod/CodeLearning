@@ -34,7 +34,7 @@ const round = (n: number) => Math.round(n * 100) / 100
 export function describe(frame: Frame, view: '2d' | '3d', words: Texts['scene']) {
   if (frame.things.length === 0) return words.empty
   const shown = frame.things.slice(0, 12).map((thing) => {
-    const name = thing.text || words.painted(thing.color, words.kinds[thing.kind])
+    const name = thing.text || words.painted(thing.color, words.looks[thing.look as keyof typeof words.looks] ?? words.kinds[thing.kind])
     const place = [thing.x, thing.y, ...(view === '3d' ? [thing.z] : [])].map(round).join(', ')
     return words.at(name, place) + (thing.speech ? words.saying(thing.speech) : '')
   })

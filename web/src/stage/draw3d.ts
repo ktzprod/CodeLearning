@@ -1,21 +1,45 @@
 import * as THREE from 'three'
-import type { Frame, Thing } from '../python/types'
-import { HEIGHT, paintFlatThings, paintSpeech, prepare, skyColors, WIDTH, type Renderer } from './draw2d'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import type { Burst, Frame, Thing } from '../python/types'
+import { HEIGHT, paintFlatThings, paintSpeech, prepare, WIDTH, type Renderer } from './draw2d'
+import { ModelShop, scatter, type Model } from './looks'
+import { Scenery } from './scenery'
 
 const isSolid = (thing: Thing) => thing.kind === 'cube' || thing.kind === 'ball'
+const UP = new THREE.Vector3(0, 1, 0)
+const SPARKS = 36
+const SPARK_SECONDS = 1.1
+
+type Actor = { model: Model; key: string; color: string; before: THREE.Vector3; lean: number; seed: number }
+type Sparks = { mesh: THREE.InstancedMesh; born: number; at: THREE.Vector3; ways: THREE.Vector3[]; size: number }
+
+/** How much the computer can do. It only goes down, so the picture never flickers between two. */
+const enum Quality { Simple, Good, Best }
 
 /** Draws cubes and balls with Three.js, and flat things such as labels on top. */
 export class Renderer3D implements Renderer {
   private renderer: THREE.WebGLRenderer
   private scene = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(50, WIDTH / HEIGHT, 0.1, 400)
-  private meshes = new Map<number, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>()
-  private cube = new THREE.BoxGeometry(1, 1, 1)
-  private ball = new THREE.SphereGeometry(0.5, 32, 20)
+  private composer: EffectComposer
+  private glow = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.6, 1.2)
+  private scenery: Scenery
+  private shop = new ModelShop()
+  private actors = new Map<number, Actor>()
+  private sparks: Sparks[] = []
+  private burst = 0
   private grid = new THREE.GridHelper(20, 20, '#ffffff', '#ffffff')
   private axes = new THREE.AxesHelper(2.5)
-  private stars: THREE.Points
-  private background = ''
+  private quality = Quality.Best
+  private simple = false
+  private width = 0
+  private height = 0
+  private drawnAt = 0
+  private slowFrames = 0
+  private calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   private stopListening = new AbortController()
   // How far the learner has dragged the view away from the program's camera.
   private yaw = 0
@@ -23,35 +47,52 @@ export class Renderer3D implements Renderer {
 
   constructor(canvas: HTMLCanvasElement, private overlay: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     this.renderer.shadowMap.enabled = true
-
-    const sun = new THREE.DirectionalLight('#ffffff', 2.4)
-    sun.position.set(8, 16, 10)
-    sun.castShadow = true
-    sun.shadow.mapSize.set(1024, 1024)
-    const area = sun.shadow.camera
-    area.left = area.bottom = -14
-    area.right = area.top = 14
-    area.far = 60
-    sun.shadow.normalBias = 0.04
-    this.scene.add(sun, new THREE.HemisphereLight('#dfe9ff', '#6d5f7a', 1.5))
+    // Keeps the colours that the learner chose, also in bright light.
+    this.renderer.toneMapping = THREE.NeutralToneMapping
+    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
+    this.composer.addPass(new RenderPass(this.scene, this.camera))
+    // Only what is brighter than white glows: lamps, engines, stars and sparks.
+    this.composer.addPass(this.glow)
+    this.composer.addPass(new OutputPass())
+    this.simple = this.drawsWithoutGraphicsCard()
+    this.scenery = new Scenery(this.renderer, this.scene, this.simple)
 
     const material = this.grid.material as THREE.Material
     material.transparent = true
-    material.opacity = 0.13
+    material.opacity = 0.16
+    material.depthWrite = false
     this.axes.setColors('#ff5a43', '#7ddc4f', '#4d9bff')
     this.scene.add(this.grid, this.axes)
-
-    const places = new Float32Array(900)
-    for (let i = 0; i < places.length; i += 3) {
-      const direction = new THREE.Vector3().randomDirection().multiplyScalar(120)
-      direction.toArray(places, i)
-    }
-    const starShape = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(places, 3))
-    this.stars = new THREE.Points(starShape, new THREE.PointsMaterial({ color: '#ffffff', size: 1.8, sizeAttenuation: false }))
-    this.scene.add(this.stars)
+    this.setQuality(this.simple ? Quality.Simple : Quality.Best)
     this.listenForDragging()
+  }
+
+  private drawsWithoutGraphicsCard() {
+    const gl = this.renderer.getContext()
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    return /swiftshader|llvmpipe|softpipe|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))
+  }
+
+  private setQuality(quality: Quality) {
+    this.quality = quality
+    this.slowFrames = 0
+    this.renderer.domElement.dataset.quality = ['simple', 'good', 'best'][quality]
+    const { shadow } = this.scenery.sun
+    shadow.mapSize.setScalar([512, 1024, 2048][quality])
+    shadow.map?.dispose()
+    shadow.map = null
+    this.width = 0 // the next picture sets the size again
+  }
+
+  /** Draw with less detail when this computer cannot keep up. */
+  private watchSpeed(now: number) {
+    const took = now - this.drawnAt
+    this.drawnAt = now
+    if (took > 450) return // a picture that stands still, or a page that was asleep
+    // The slower it is, the sooner it changes: after 25 pictures of 30 ms, or 3 of 270 ms.
+    this.slowFrames = Math.max(0, this.slowFrames + (took > 30 ? Math.min(took / 30, 9) : -0.5))
+    if (this.slowFrames > 25 && this.quality > Quality.Simple) this.setQuality(this.quality - 1)
   }
 
   private listenForDragging() {
@@ -64,15 +105,27 @@ export class Renderer3D implements Renderer {
     }, { signal })
   }
 
+  restart() {
+    this.burst = 0
+    for (const { mesh } of this.sparks) this.forget(mesh)
+    this.sparks = []
+  }
+
   draw(frame: Frame, showGrid: boolean) {
-    this.paintBackground(frame.background)
+    const now = performance.now()
+    const passed = Math.min(0.1, (now - this.drawnAt) / 1000)
+    this.watchSpeed(now)
+    const glow = this.scenery.show(frame.background)
+    if (glow) [this.glow.strength, this.glow.threshold] = glow
     this.grid.visible = this.axes.visible = showGrid
     this.aimCamera(frame.camera)
-    this.updateMeshes(frame.things.filter(isSolid))
-
-    const { clientWidth, clientHeight } = this.overlay
-    if (clientWidth > 0 && clientHeight > 0) this.renderer.setSize(clientWidth, clientHeight, false)
-    this.renderer.render(this.scene, this.camera)
+    this.scenery.follow(new THREE.Vector3(...frame.camera.target), this.calm ? 0 : now / 1000)
+    this.updateActors(frame.things.filter(isSolid), now / 1000, passed)
+    for (const burst of frame.bursts) if (burst.id > this.burst) this.throwSparks(burst, now)
+    this.moveSparks(now)
+    this.resize()
+    if (this.quality === Quality.Simple) this.renderer.render(this.scene, this.camera)
+    else this.composer.render(passed)
 
     const c = prepare(this.overlay)
     paintFlatThings(c, frame.things.filter((thing) => !isSolid(thing)))
@@ -83,22 +136,16 @@ export class Renderer3D implements Renderer {
     }
   }
 
-  private paintBackground(name: string) {
-    if (name === this.background) return
-    this.background = name
-    const canvas = document.createElement('canvas')
-    canvas.width = 2
-    canvas.height = 256
-    const c = canvas.getContext('2d')!
-    const gradient = c.createLinearGradient(0, 0, 0, 256)
-    skyColors(name).forEach((color, i) => gradient.addColorStop(i, color))
-    c.fillStyle = gradient
-    c.fillRect(0, 0, 2, 256)
-    if (this.scene.background instanceof THREE.Texture) this.scene.background.dispose()
-    const texture = new THREE.CanvasTexture(canvas)
-    texture.colorSpace = THREE.SRGBColorSpace
-    this.scene.background = texture
-    this.stars.visible = name === 'space' || name === 'night'
+  private resize() {
+    const { clientWidth, clientHeight } = this.overlay
+    if (clientWidth === 0 || clientHeight === 0 || (clientWidth === this.width && clientHeight === this.height)) return
+    this.width = clientWidth
+    this.height = clientHeight
+    const sharpness = Math.min(window.devicePixelRatio || 1, [this.simple ? 0.75 : 1, 1.25, 2][this.quality])
+    this.renderer.setPixelRatio(sharpness)
+    this.renderer.setSize(clientWidth, clientHeight, false)
+    this.composer.setPixelRatio(sharpness)
+    this.composer.setSize(clientWidth, clientHeight)
   }
 
   private aimCamera({ x, y, z, target }: Frame['camera']) {
@@ -112,38 +159,137 @@ export class Renderer3D implements Renderer {
     this.camera.updateMatrixWorld()
   }
 
-  private updateMeshes(things: Thing[]) {
+  private updateActors(things: Thing[], seconds: number, passed: number) {
     const seen = new Set<number>()
     for (const thing of things) {
       seen.add(thing.id)
-      let mesh = this.meshes.get(thing.id)
-      if (!mesh) {
-        mesh = new THREE.Mesh(thing.kind === 'ball' ? this.ball : this.cube, new THREE.MeshStandardMaterial({ roughness: 0.55 }))
-        mesh.castShadow = mesh.receiveShadow = true
-        this.meshes.set(thing.id, mesh)
-        this.scene.add(mesh)
+      const key = `${thing.kind} ${thing.look}`
+      let actor = this.actors.get(thing.id)
+      if (actor && actor.key !== key) {
+        this.remove(thing.id, actor)
+        actor = undefined
       }
-      mesh.position.set(thing.x, thing.y, thing.z)
-      mesh.scale.set(thing.w || 0.001, thing.h || 0.001, thing.d || 0.001)
-      mesh.rotation.y = (thing.angle * Math.PI) / 180
-      if (mesh.userData.color !== thing.color) {
-        mesh.userData.color = thing.color
-        mesh.material.color.set(CSS.supports('color', thing.color) ? thing.color : '#888888')
+      if (!actor) {
+        const model = this.shop.build(thing.kind, thing.look)
+        actor = { model, key, color: '', before: new THREE.Vector3(thing.x, thing.y, thing.z), lean: 0, seed: scatter(thing.id) * 6 }
+        this.actors.set(thing.id, actor)
+        if (this.simple) this.withoutReflections(model.group)
+        this.scene.add(model.group)
       }
+      const { group } = actor.model
+      group.position.set(thing.x, thing.y, thing.z)
+      if (ModelShop.isBlock(thing.kind, thing.look)) (group.children[0] as THREE.Mesh).geometry = this.shop.block(thing.w, thing.h, thing.d, thing.look)
+      else group.scale.set(thing.w || 0.001, thing.h || 0.001, thing.d || 0.001)
+      this.animate(actor, thing, seconds, passed)
+      if (actor.color !== thing.color) this.paint(actor, thing.color)
     }
-    for (const [id, mesh] of this.meshes) {
-      if (seen.has(id)) continue
-      this.scene.remove(mesh)
-      mesh.material.dispose()
-      this.meshes.delete(id)
+    for (const [id, actor] of this.actors) if (!seen.has(id)) this.remove(id, actor)
+  }
+
+  /** Metal shows its surroundings. When there are none to show, it would be black. */
+  private withoutReflections(model: THREE.Object3D) {
+    model.traverse((part) => {
+      if (part instanceof THREE.Mesh && part.material instanceof THREE.MeshStandardMaterial) part.material.metalness = Math.min(part.material.metalness, 0.2)
+    })
+  }
+
+  private paint(actor: Actor, color: string) {
+    actor.color = color
+    const { main, halo } = actor.model
+    main.color.set(CSS.supports('color', color) ? color : '#888888')
+    if (main.userData.glows) {
+      // Deeper than the colour itself, or it would look white. Dark colours get more power, so that all glow alike.
+      const { r, g, b } = main.emissive.setRGB(main.color.r ** 1.5, main.color.g ** 1.5, main.color.b ** 1.5)
+      if (main.userData.glows === 'neon') main.emissiveIntensity = THREE.MathUtils.clamp(1.7 / (r * 0.21 + g * 0.72 + b * 0.07 + 0.001), 1.5, 6)
     }
+    if (main.userData.glows && main.map) main.emissiveMap = main.map
+    if (halo && main.userData.glows) (halo.uniforms.tint.value as THREE.Color).copy(main.color)
+  }
+
+  /** Small movements that make a model feel alive. The learner's numbers stay in charge of where it is. */
+  private animate(actor: Actor, thing: Thing, seconds: number, passed: number) {
+    const { group, motion, flames } = actor.model
+    const turn = (thing.angle * Math.PI) / 180
+    const moved = group.position.clone().sub(actor.before)
+    actor.before.copy(group.position)
+    group.rotation.set(0, turn, 0)
+    if (this.calm || !motion) return
+    const time = seconds + actor.seed
+    if (motion === 'spin') group.rotation.y += time * 0.5
+    else if (motion === 'tumble') group.rotation.set(time * 0.35, turn + time * 0.5, actor.seed)
+    else if (motion === 'aim') {
+      // Point the nose where it flies to. A rocket that stands still points up.
+      const goal = new THREE.Quaternion()
+      if (moved.length() > 0.004) goal.setFromUnitVectors(UP, moved.normalize())
+      else if (passed > 0 && actor.lean > 0) goal.copy(group.userData.nose as THREE.Quaternion)
+      actor.lean = moved.lengthSq() > 0 ? 30 : Math.max(0, actor.lean - 1)
+      const nose = (group.userData.nose ??= new THREE.Quaternion()) as THREE.Quaternion
+      nose.slerp(goal, Math.min(1, passed * 7))
+      group.quaternion.copy(nose)
+    } else {
+      const speed = passed > 0 ? moved.divideScalar(passed) : moved.set(0, 0, 0)
+      const sideways = speed.x * Math.cos(turn) - speed.z * Math.sin(turn)
+      const most = motion === 'turn' ? 0.06 : 0.5
+      actor.lean += (THREE.MathUtils.clamp(-sideways * 0.13, -most, most) - actor.lean) * Math.min(1, passed * 6)
+      group.rotation.z = actor.lean
+      if (motion === 'hover' && thing.look === 'drone') group.rotation.x = Math.sin(time * 2) * 0.04
+    }
+    for (const flame of flames) flame.scale.setScalar(0.94 + Math.sin(time * 41) * 0.035 + Math.sin(time * 67) * 0.03)
+  }
+
+  private throwSparks({ id, x, y, z, size, color }: Burst, now: number) {
+    this.burst = id
+    if (this.calm) return
+    const light = new THREE.Color(CSS.supports('color', color) ? color : 'gold').lerp(new THREE.Color('#ffd27a'), 0.35).multiplyScalar(3)
+    const mesh = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1), new THREE.MeshBasicMaterial({ color: light, fog: false }), SPARKS)
+    mesh.frustumCulled = false
+    const ways = Array.from({ length: SPARKS }, () => new THREE.Vector3().randomDirection().multiplyScalar(3 + Math.random() * 6))
+    this.scene.add(mesh)
+    this.sparks.push({ mesh, born: now, at: new THREE.Vector3(x, y, z), ways, size: THREE.MathUtils.clamp(size, 0.3, 3) })
+  }
+
+  private moveSparks(now: number) {
+    const spot = new THREE.Object3D()
+    this.sparks = this.sparks.filter(({ mesh, born, at, ways, size }) => {
+      const age = (now - born) / 1000
+      if (age > SPARK_SECONDS) {
+        this.forget(mesh)
+        return false
+      }
+      const far = (1 - Math.exp(-age * 3.2)) / 3.2
+      ways.forEach((way, i) => {
+        spot.position.copy(way).multiplyScalar(far * Math.sqrt(size)).add(at)
+        spot.position.y -= age * age * 1.4
+        spot.rotation.set(age * 9 + i, age * 7, i)
+        spot.scale.setScalar(0.15 * Math.sqrt(size) * (1 - age / SPARK_SECONDS))
+        spot.updateMatrix()
+        mesh.setMatrixAt(i, spot.matrix)
+      })
+      mesh.instanceMatrix.needsUpdate = true
+      return true
+    })
+  }
+
+  private forget(mesh: THREE.InstancedMesh) {
+    this.scene.remove(mesh)
+    mesh.geometry.dispose()
+    ;(mesh.material as THREE.Material).dispose()
+    mesh.dispose()
+  }
+
+  private remove(id: number, { model }: Actor) {
+    this.scene.remove(model.group)
+    model.dispose()
+    this.actors.delete(id)
   }
 
   dispose() {
     this.stopListening.abort()
-    this.updateMeshes([])
-    this.cube.dispose()
-    this.ball.dispose()
+    this.restart()
+    for (const [id, actor] of this.actors) this.remove(id, actor)
+    this.shop.dispose()
+    this.scenery.dispose()
+    this.composer.dispose()
     this.renderer.dispose()
   }
 }

@@ -35,6 +35,11 @@ _TEXTS = {
         "fr": "Je ne connais pas le décor {name!r}. Essaie : {known}.",
         "es": "No conozco el fondo {name!r}. Prueba con: {known}.",
     },
+    "unknown_look": {
+        "en": "I do not know the look {name!r}. Try one of: {known}.",
+        "fr": "Je ne connais pas l'apparence {name!r}. Essaie : {known}.",
+        "es": "No conozco el aspecto {name!r}. Prueba con: {known}.",
+    },
     "unknown_key": {
         "en": "I do not know the key {name!r}. Try one of: {known}.",
         "fr": "Je ne connais pas la touche {name!r}. Essaie : {known}.",

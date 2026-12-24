@@ -5,6 +5,8 @@ export const HEIGHT = 300
 
 export interface Renderer {
   draw(frame: Frame, showGrid: boolean): void
+  /** A program starts from its beginning. */
+  restart?(): void
   dispose(): void
 }
 

@@ -18,6 +18,11 @@ LEARNER_FILE = "<your code>"
 MAX_FRAMES = 1500
 MAX_THINGS = 600
 
+# What a cube or a ball can look like in 3D. Drawn in web/src/stage/looks.ts.
+LOOKS = ("spaceship", "rocket", "drone", "robot", "car", "tank", "tree", "crystal", "asteroid", "planet", "star", "coin",
+         "grass", "rock", "neon", "metal", "glass")
+MAX_BURSTS = 20
+
 LEFT, RIGHT, TOP, BOTTOM = -200, 200, 150, -150
 
 
@@ -56,6 +61,8 @@ class Stage:
         self.scenery = "day"
         self.live = False
         self.next_id = 1
+        self.bursts = []
+        self.next_burst = 1
         self.camera = Camera()
 
     def add(self, thing):
@@ -65,8 +72,17 @@ class Stage:
         self.next_id += 1
         self.things.append(thing)
 
+    def burst(self, thing):
+        if len(self.bursts) < MAX_BURSTS:
+            _, height, _ = thing._size()
+            self.bursts.append({"id": self.next_burst, "x": thing.x, "y": thing.y, "z": thing.z,
+                                "size": height, "color": str(thing.color)})
+            self.next_burst += 1
+
     def snapshot(self, seconds=0.0):
+        bursts, self.bursts = self.bursts, []  # each one is shown once
         return {
+            "bursts": bursts,
             "things": [t._describe() for t in self.things if t.visible],
             "camera": self.camera._describe(),
             "background": self.scenery,
@@ -175,6 +191,7 @@ class Thing:
             "angle": _number("angle", self.angle),
             "color": str(self.color),
             "text": "",
+            "look": "",
             "speech": self.speech,
         }
 
@@ -229,30 +246,56 @@ class Label(Thing):
         return {**super()._describe(), "text": str(self.text)[:120]}
 
 
-class Cube(Thing):
+class Solid(Thing):
+    """Something with a volume. A look changes how it is drawn, never its size or its touching()."""
+
+    def __init__(self, x, y, z, color, look):
+        self.look = look
+        super().__init__(x, y, z, color)
+
+    @property
+    def look(self):
+        return self._look
+
+    @look.setter
+    def look(self, name):
+        if name and name not in LOOKS:
+            raise StageError(tell("unknown_look", name=name, known=", ".join(LOOKS)))
+        self._look = name or ""
+
+    def burst(self):
+        """Throw sparks around, in the colour of this thing."""
+        stage.burst(self)
+        stage.record(0.5)
+
+    def _describe(self):
+        return {**super()._describe(), "look": self.look}
+
+
+class Cube(Solid):
     """A 3D block. Give one size, or a width, height and depth."""
 
     kind = "cube"
 
     def __init__(self, x=0, y=0, z=0, size=1, color="tomato",
-                 width=None, height=None, depth=None):
+                 width=None, height=None, depth=None, look=""):
         self.width = size if width is None else width
         self.height = size if height is None else height
         self.depth = size if depth is None else depth
-        super().__init__(x, y, z, color)
+        super().__init__(x, y, z, color, look)
 
     def _size(self):
         return (self.width, self.height, self.depth)
 
 
-class Ball(Thing):
+class Ball(Solid):
     """A 3D ball. Its radius is half of its width."""
 
     kind = "ball"
 
-    def __init__(self, x=0, y=0, z=0, radius=0.5, color="gold"):
+    def __init__(self, x=0, y=0, z=0, radius=0.5, color="gold", look=""):
         self.radius = radius
-        super().__init__(x, y, z, color)
+        super().__init__(x, y, z, color, look)
 
     def _size(self):
         return (self.radius * 2,) * 3
