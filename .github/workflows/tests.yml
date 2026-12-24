@@ -79,9 +79,12 @@ jobs:
       - uses: actions/checkout@v7
       - name: Start the whole site, as on a real server
         working-directory: deploy
+        shell: bash # so that a failure is noticed in front of a pipe
         run: |
           printf 'DOMAIN=localhost\nOWNER=Test\nCONTACT=test@example.com\nINVITES=1\n' > .env
-          docker compose up -d --build --wait --wait-timeout 180
+          # A download can fail for a moment, so try twice.
+          start() { docker compose up -d --build --wait --wait-timeout 180 2>&1 | tee start.log; }
+          start || { sleep 20; start; } || { echo "::error title=The site did not start::$(tail -c 1500 start.log | tr '\n' '~')"; exit 1; }
       - name: Use it
         working-directory: deploy
         run: |
