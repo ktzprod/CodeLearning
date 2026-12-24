@@ -41,3 +41,6 @@ playwright-report/
 .DS_Store
 Thumbs.db
 *.log
+
+# PDF books with all lessons, made by npm run book
+books/

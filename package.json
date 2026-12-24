@@ -15,6 +15,8 @@
     "prebuild": "node scripts/copy-pyodide.mjs",
     "build": "tsc -p web && vite build web",
     "start": "uv run --directory server uvicorn app.main:app --port 8000",
+    "prebook": "npm run build",
+    "book": "node scripts/book.mjs",
     "test": "npm run test:server && npm run test:e2e",
     "test:server": "uv run --directory server pytest -q",
     "pretest:e2e": "node scripts/copy-pyodide.mjs && tsc -p web && vite build web --outDir dist-e2e --emptyOutDir --logLevel warn",
