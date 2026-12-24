@@ -1,0 +1,84 @@
+import { expect, test, type Player } from './helpers'
+
+const MOVER = 'ship = Sprite("🛸", 0, 0)\ndef update():\n    if key("right"):\n        ship.x += 4\n    if key("space"):\n        ship.y += 4'
+const place = async (player: Player) => {
+  const name = await player.stage.getAttribute('aria-label')
+  const match = name?.match(/at (-?[\d.]+), (-?[\d.]+)/)
+  return { x: Number(match?.[1]), y: Number(match?.[2]) }
+}
+
+test('a game is played with the keyboard', async ({ page, player }) => {
+  await player.open('hello')
+  await player.write(MOVER)
+  await expect(page.getByText('Click here to play')).toBeVisible()
+  await page.getByRole('group', { name: /Game stage/ }).click()
+  await expect(page.getByText('Click here to play')).toHaveCount(0)
+  await page.keyboard.down('ArrowRight')
+  await expect.poll(async () => (await place(player)).x).toBeGreaterThan(20)
+  await page.keyboard.up('ArrowRight')
+  await page.waitForTimeout(400)
+  const stopped = await place(player)
+  await page.waitForTimeout(400)
+  expect(await place(player)).toEqual(stopped)
+  await page.keyboard.down('Space')
+  await expect.poll(async () => (await place(player)).y).toBeGreaterThan(10)
+})
+
+test('a game is played with the buttons on screen', async ({ page, player }) => {
+  await player.open('hello')
+  await player.write(MOVER)
+  await page.getByRole('button', { name: 'right key' }).hover()
+  await page.mouse.down()
+  await expect.poll(async () => (await place(player)).x).toBeGreaterThan(20)
+  await page.mouse.up()
+})
+
+test('arrow keys still move the cursor while writing code', async ({ page, player }) => {
+  await player.open('hello')
+  await player.write(MOVER)
+  await expect(page.getByText('Click here to play')).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await page.waitForTimeout(500)
+  expect(await place(player)).toEqual({ x: 0, y: 0 })
+})
+
+test('a mistake inside a running game is shown', async ({ player }) => {
+  await player.open('hello')
+  await player.write('ticks = 0\ndef update():\n    global ticks\n    ticks += 1\n    if ticks > 10:\n        crash()')
+  await expect(player.errorBox).toContainText('NameError on line 6')
+})
+
+test('an endless loop inside a running game is stopped', async ({ player }) => {
+  await player.open('hello')
+  await player.write('def update():\n    while True:\n        pass')
+  await expect(player.errorBox).toContainText('never stops')
+})
+
+test('the 3D stage draws the world and turns when dragged', async ({ page, player }) => {
+  await player.reach(15)
+  await player.open('first-cube')
+  await player.write('Cube(0, 0, 0, 3, "tomato", 1, 3, 5)')
+  await expect(player.stage).toHaveAccessibleName(/tomato cube at 0, 0, 0/)
+  const stage = page.getByRole('group', { name: 'Stage' })
+  const reds = async () => {
+    // Count red pixels on a real screenshot, because WebGL clears its canvas after drawing.
+    const picture = (await stage.screenshot()).toString('base64')
+    return page.evaluate(async (data) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+      const c = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      c.drawImage(image, 0, 0)
+      const { data: pixels } = c.getImageData(0, 0, image.width, image.height)
+      let count = 0
+      for (let i = 0; i < pixels.length; i += 4) if (pixels[i] > 90 && pixels[i] > pixels[i + 2] * 1.5) count++
+      return count
+    }, picture)
+  }
+  await expect.poll(reds).toBeGreaterThan(1000)
+  const before = await reds()
+  const box = (await stage.boundingBox())!
+  await page.mouse.move(box.x + 100, box.y + 100)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 260, box.y + 100, { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(async () => Math.abs((await reds()) - before)).toBeGreaterThan(300)
+})

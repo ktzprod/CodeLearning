@@ -1,0 +1,130 @@
+import { expect, test } from './helpers'
+
+test('the output and the stage follow the code without pressing anything', async ({ player }) => {
+  await player.open('fox-talks')
+  await expect(player.stage).toHaveAccessibleName(/🦊 at 0, 0 saying "Hi!"/)
+  await player.write('fox = Sprite("🐸", 40, 20)\nfor n in range(3):\n    print("jump", n)')
+  await expect(player.output).toHaveText('jump 0\njump 1\njump 2')
+  await expect(player.stage).toHaveAccessibleName(/🐸 at 40, 20/)
+})
+
+test('a wrong answer gets advice and a right one leads to the next exercise', async ({ page, player }) => {
+  await player.open('hello')
+  await player.check()
+  await expect(player.advice).toContainText('Print exactly: Hello, world!')
+  await player.write('print("Hello, world!")')
+  await player.check()
+  await expect(player.victory).toContainText('You did it!')
+  await player.victory.getByRole('link', { name: 'Next exercise' }).click()
+  await expect(page.getByRole('heading', { name: 'A fox on stage' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Exercise 1: Say hello, solved' })).toBeVisible()
+})
+
+test('Python mistakes show a friendly message and mark the line', async ({ page, player }) => {
+  await player.open('hello')
+  await player.write('print("one")\nprint(two)')
+  await expect(player.errorBox).toContainText('NameError on line 2')
+  await expect(player.errorBox).toContainText('Check the spelling')
+  await expect(page.locator('.line-error')).toHaveText('print(two)')
+  await expect(player.output).toHaveText('one')
+  await player.write('print("fixed")')
+  await expect(player.errorBox).toHaveCount(0)
+  await expect(page.locator('.line-error')).toHaveCount(0)
+})
+
+test('an endless loop is stopped and Python recovers', async ({ player }) => {
+  await player.open('hello')
+  await player.write('while True:\n    pass')
+  await expect(player.errorBox).toContainText('never stops')
+  await player.write('print("I am back")')
+  await expect(player.output).toHaveText('I am back')
+  await expect(player.errorBox).toHaveCount(0)
+})
+
+test('an endless loop during a check is stopped too', async ({ player }) => {
+  await player.open('hello')
+  await player.write('while True:\n    pass')
+  await player.check()
+  await expect(player.advice).toContainText(/never stops|had to restart/)
+})
+
+test('the memory window shows the variables', async ({ page, player }) => {
+  await player.open('hello')
+  await player.write('coins = 7\npet = "Rex"')
+  const memory = page.getByRole('region', { name: 'Memory' })
+  await expect(memory).toContainText('coins7')
+  await expect(memory).toContainText("pet'Rex'")
+})
+
+test('the running line is marked while the stage plays', async ({ page, player }) => {
+  await player.open('hello')
+  await player.write('fox = Sprite("🦊")\nwait(2)\nfox.say("done")')
+  await expect(page.locator('.line-running')).toHaveText('wait(2)')
+  await expect(page.locator('.line-running')).toHaveText('fox.say("done")')
+  await page.getByRole('button', { name: 'Replay' }).click()
+  await expect(page.locator('.line-running')).toHaveText('wait(2)')
+})
+
+test('slow motion makes the film longer, and the grid can be hidden', async ({ page, player }) => {
+  await player.open('hello')
+  await page.getByLabel('Slow motion').check()
+  await player.write('fox = Sprite("🦊")\nwait(1)\nfox.move(50, 0)')
+  await expect(page.locator('.line-running')).toHaveText('wait(1)')
+  await page.waitForTimeout(1500) // at normal speed the fox would have moved by now
+  await expect(player.stage).toHaveAccessibleName(/at 0, 0/)
+  await expect(player.stage).toHaveAccessibleName(/at 50, 0/)
+  const picture = () => player.stage.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
+  const withGrid = await picture()
+  await page.getByLabel('Grid').uncheck()
+  await expect.poll(picture).not.toBe(withGrid)
+})
+
+test('code is saved, and can go back to the start', async ({ page, player }) => {
+  await player.open('hello')
+  const saved = page.waitForResponse((r) => r.url().endsWith('/code') && r.request().method() === 'PUT')
+  await player.write('print("keep me")')
+  expect((await saved).status()).toBe(204)
+  await page.reload()
+  await expect(player.output).toHaveText('keep me')
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Start again' }).click()
+  await expect(player.output).toHaveText('...')
+})
+
+test('code is saved when leaving right after typing', async ({ page, player }) => {
+  await player.open('hello')
+  await player.write('print("quick")')
+  await page.getByRole('link', { name: '← Map' }).click()
+  await page.getByRole('link', { name: 'Start: Say hello' }).click()
+  await expect(player.output).toHaveText('quick')
+})
+
+test('a hint costs one star', async ({ page, player }) => {
+  await player.open('hello')
+  await page.getByRole('button', { name: 'Give me a hint' }).click()
+  await expect(page.getByText('Replace the three dots')).toBeVisible()
+  await player.write('print("Hello, world!")')
+  await player.check()
+  await expect(player.victory.getByRole('img', { name: '2 of 3 stars' })).toBeVisible()
+})
+
+test('the solution appears after two tries and leaves one star', async ({ page, player }) => {
+  await player.open('hello')
+  const solution = page.getByRole('button', { name: 'Show the solution' })
+  await expect(solution).toHaveCount(0)
+  await player.check()
+  await expect(player.advice).toContainText('Print exactly')
+  await player.check()
+  page.once('dialog', (dialog) => dialog.accept())
+  await solution.click()
+  await expect(player.output).toHaveText('Hello, world!')
+  await player.check()
+  await expect(player.victory.getByRole('img', { name: '1 of 3 stars' })).toBeVisible()
+})
+
+test('programs cannot use the network', async ({ player }) => {
+  await player.open('hello')
+  await player.write('import js\nprint(js.fetch)')
+  await expect(player.output).not.toContainText('function')
+  await expect(player.output).toHaveText(/undefined|None/)
+})
