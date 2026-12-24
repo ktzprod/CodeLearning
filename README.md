@@ -2,7 +2,7 @@
 
 This website aims to help young people learn to code without AI, with a focus on game knowledge.
 
-Learners from about 10 years old start with their first `print` in Python and finish with a 3D game of their own. Every line they write shows its effect at once.
+Learners from about 10 years old start with their first `print` in Python and finish with a 3D game of their own. They press Play and see at once what their code does. The website and all lessons are in English, French and Spanish.
 
 ![The map, with the mascot and the first chapters](docs/map.png)
 ![An exercise about 3D terrain](docs/exercise-3d.png)
@@ -13,7 +13,8 @@ Learners from about 10 years old start with their first `print` in Python and fi
 
 - **Accounts without email.** A player name and a password are enough.
 - **20 chapters, 67 exercises.** Finishing a chapter unlocks the next one. The server enforces this too.
-- **Instant feedback.** Code runs while you type. The page shows the printed output, the variables in memory, and a 2D or 3D stage that marks the line of code it is playing.
+- **Three languages.** Choose Français, English or Español on the first page, or later on the map. Python's own words stay in English, like in real programs.
+- **Code runs when you say so.** Nothing runs while you write. Press Play or Ctrl+Enter, and the page shows the printed output, the variables in memory, and a 2D or 3D stage that marks the line of code it is playing.
 - **Real games.** When a program has an `update()` function, the stage runs it 30 times per second, with keyboard and touch controls.
 - **Funny progress.** A mascot grows from a Suspicious Egg to the Grand Blob of 3D, and each chapter adds strange loot to your shelf.
 - **Friendly mistakes.** Errors are explained in simple words, and endless loops are stopped.
@@ -60,6 +61,7 @@ On Windows, first put the project's Node.js on the path of your terminal:
 | --- | --- |
 | `npm run dev` | Starts the server and the website, and reloads when you change a file (<http://localhost:5173>) |
 | `npm run build` | Checks the types and builds the website into `web/dist` |
+| `npm run book` | Makes a PDF of all lessons in each language, in `books/`. See below |
 | `npm run test:server` | Tests the server, the Python runtime and the solution of every exercise |
 | `npm run test:e2e` | Builds the website into a folder for tests, and tests it with Playwright |
 
@@ -68,12 +70,12 @@ Playwright needs its browser once: `npx playwright install chromium`.
 ### Where things are
 
 ```
-content/   the lessons, one TOML file per chapter
+content/   the lessons, one TOML file per chapter, with translations in content/fr and content/es
 runtime/   the Python that runs learners' code: the stage, the runner and the checks
 server/    accounts, progress and unlocking (FastAPI and SQLite)
 web/       the website (React, CodeMirror, Pyodide and Three.js)
 e2e/       the Playwright tests
-scripts/   setup helpers
+scripts/   setup helpers and the PDF maker
 ```
 
 Learners' code runs in their own browser, in Python compiled to WebAssembly ([Pyodide](https://pyodide.org)). It never runs on the server.
@@ -89,6 +91,20 @@ Copy an exercise in `content/` and change it. Files are used in the order of the
 - `hint`, `title`, `id` and `view` (`2d` or `3d`)
 
 The tools for checks are in `Attempt.tools()` in `runtime/runner.py`. `npm run test:server` proves that the solution passes and that the starter does not.
+
+### Translate a lesson
+
+`content/fr/` and `content/es/` have one file for each chapter, with the same name as the English one. Each exercise has a table with its `id`:
+
+- `title`, `text` and `hint`
+- `messages`: the message of every `expect(...)` in the check, in the same order. Keep the parts between `{ }`
+- `code`: words to replace inside the starter, the solution and the check, such as comments and speech. Names of variables stay in English
+
+The words of the website are in `web/src/texts.ts`, and the messages of the Python runtime are in `runtime/messages.py`. The tests notice missing translations and solve every exercise in every language.
+
+### Read all lessons without playing
+
+`npm run book` makes `books/CodeLearning-en.pdf`, `-fr.pdf` and `-es.pdf`, which git ignores. Each has every lesson, the first code, the hint, the solution, a picture of the stage and room for notes. It takes a few minutes. For one language, use `npm run book -- fr`. Keep these books away from learners, because they have all the answers.
 
 ## Accounts and data
 
@@ -109,4 +125,3 @@ uv run --directory server python -m app.reset_password <player name>
 
 - Hosting, HTTPS and a privacy policy. Rules for children's data apply before opening it to the public.
 - Answers are checked in the browser, so a learner who knows web tools could mark an exercise as solved without solving it.
-- The site is in English only.
