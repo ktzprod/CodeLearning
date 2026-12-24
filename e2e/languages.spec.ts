@@ -27,7 +27,7 @@ test('French is chosen on the first page and used everywhere', async ({ page }) 
 
   const check = page.getByRole('button', { name: 'Vérifier mon code' })
   await expect(check).toBeEnabled({ timeout: 30_000 })
-  await expect(page.getByText('fais écrire')).toBeVisible()
+  await expect(page.getByText('fais dire')).toBeVisible()
   const code = page.getByRole('textbox', { name: 'Code Python' })
   await code.fill('prnt("oups")')
   await page.getByRole('button', { name: 'Jouer', exact: true }).click()
