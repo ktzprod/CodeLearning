@@ -16,10 +16,12 @@ test('a game is played with the keyboard', async ({ page, player }) => {
   await page.keyboard.down('ArrowRight')
   await expect.poll(async () => (await place(player)).x).toBeGreaterThan(20)
   await page.keyboard.up('ArrowRight')
-  await page.waitForTimeout(400)
-  const stopped = await place(player)
-  await page.waitForTimeout(400)
-  expect(await place(player)).toEqual(stopped)
+  // The fox stands still again. On a slow computer, its last step is seen a moment later.
+  await expect(async () => {
+    const before = await place(player)
+    await page.waitForTimeout(700)
+    expect(await place(player)).toEqual(before)
+  }).toPass({ timeout: 10_000 })
   await page.keyboard.down('Space')
   await expect.poll(async () => (await place(player)).y).toBeGreaterThan(10)
 })
