@@ -171,3 +171,13 @@ test('programs cannot reach other websites', async ({ page, player }) => {
   }
   expect(asked.filter((url) => url.startsWith('http'))).toEqual([])
 })
+
+test('the robot of the first lesson says what is printed', async ({ page, player }) => {
+  await player.open('hello')
+  await expect(player.stage).toHaveAccessibleName(/saying "Zzz…"/)
+  await expect(page.getByLabel('Grid')).not.toBeChecked()
+  await player.play('print("Beep")')
+  await expect(player.stage).toHaveAccessibleName(/saying "Beep"/)
+  await player.play('fox = Sprite("🦊")')
+  await expect(player.stage).toHaveAccessibleName(/🦊 at 0, 0, 0/)
+})

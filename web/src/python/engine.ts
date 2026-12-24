@@ -27,7 +27,7 @@ export class PythonEngine {
     return this.ready
   }
 
-  run = (code: string) => this.ask<RunResult>({ kind: 'run', code, language: this.language })
+  run = (code: string, scene = '') => this.ask<RunResult>({ kind: 'run', code, scene, language: this.language })
   tick = (keys: string[]) => this.ask<TickResult>({ kind: 'tick', keys })
   check = (code: string, check: string) => this.ask<Verdict>({ kind: 'check', code, check, language: this.language })
 

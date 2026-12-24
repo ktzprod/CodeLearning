@@ -13,7 +13,9 @@ Un programa es una lista de órdenes. Python las lee **de arriba abajo**.
 print("Me gusta la pizza")
 ```
 
-**Tu misión:** haz que Python escriba `¡Hola, mundo!`
+El robot Bip duerme en su planeta. Se despierta y dice **todo lo que tu programa escribe**.
+
+**Tu misión:** haz que Bip diga `¡Hola, mundo!`
 '''
 hint = "Cambia los tres puntos y deja las comillas alrededor de las palabras."
 messages = [

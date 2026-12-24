@@ -25,6 +25,8 @@ export type Exercise = {
   text: string
   starter: string
   check: string
+  /** Python that shows what was printed. Empty for most exercises. */
+  scene: string
   chapter: number
   code: string | null
   stars: number

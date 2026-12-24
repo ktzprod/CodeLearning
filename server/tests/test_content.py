@@ -126,3 +126,13 @@ def test_the_fox_may_take_another_way_to_the_pizza():
     verdict = Runner().check(start + steps.format(50), exercise.check)
     assert not verdict["passed"]
     assert "100, 100" in verdict["message"]
+
+
+@pytest.mark.parametrize("words", ["", "Hello, world!", "a" * 500, "\n".join("abcdef"), "🦊 é ¡"])
+def test_the_robot_says_what_is_printed(words):
+    scene = curriculum().find("hello")[1].scene
+    result = Runner().run(f"print({words!r})" if words else "", scene)
+    assert result["error"] is None
+    speech = {t["speech"] for frame in result["frames"] for t in frame["things"]}
+    assert (words.split("\n")[0][:120] or "Zzz…") in speech
+    assert sum(frame["seconds"] for frame in result["frames"]) < 13

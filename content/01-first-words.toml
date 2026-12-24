@@ -6,7 +6,7 @@ loot = { emoji = "🧦", name = "The Lucky Left Sock" }
 [[exercise]]
 id = "hello"
 title = "Say hello"
-view = "2d"
+view = "3d"
 text = '''
 A program is a list of orders. Python reads them **from top to bottom**.
 
@@ -16,7 +16,9 @@ A program is a list of orders. Python reads them **from top to bottom**.
 print("I like pizza")
 ```
 
-**Your mission:** make Python print `Hello, world!`
+Bip the robot is asleep on its planet. It wakes up and says **everything your program prints**.
+
+**Your mission:** make Bip say `Hello, world!`
 '''
 starter = '''
 print("...")
@@ -29,6 +31,55 @@ expect(me.lines, "Nothing was printed. Use print() with words between quotes.")
 expect(me.lines[0].lower().replace(",", "").rstrip("!. ") == "hello world", "Print exactly: Hello, world!")
 '''
 hint = "Replace the three dots, and keep the quotes around the words."
+scene = '''
+import math
+
+background("space")
+camera.x, camera.y, camera.z = 0, 3.6, 11
+camera.look_at(0, 2.2, 0)
+
+bulb = Ball(0, 2.7, 0, 0.14, "dimgray")
+planet = Ball(0, -6, 0, 6, "mediumpurple")
+for x, y, z, size in [(-2.3, -0.75, 1.6, 0.5), (2, -0.65, 2.1, 0.4), (-0.9, -0.5, 2.9, 0.3), (3.1, -0.95, 0.4, 0.5)]:
+    Ball(x, y, z, size, "rebeccapurple")
+
+robot = [
+    Cube(-0.3, 0.2, 0, color="slategray", width=0.3, height=0.5, depth=0.4),
+    Cube(0.3, 0.2, 0, color="slategray", width=0.3, height=0.5, depth=0.4),
+    Cube(0, 0.95, 0, color="tomato", width=1.1, height=1, depth=0.7),
+    Cube(-0.72, 0.95, 0, color="slategray", width=0.22, height=0.8, depth=0.3),
+    Cube(0.72, 0.95, 0, color="slategray", width=0.22, height=0.8, depth=0.3),
+    Cube(0, 1.9, 0, color="whitesmoke", width=1.3, height=0.8, depth=0.8),
+    Cube(0, 2.45, 0, color="slategray", width=0.08, height=0.3, depth=0.08),
+]
+eyes = [Ball(-0.3, 1.95, 0.42, 0.14, "dimgray"), Ball(0.3, 1.95, 0.42, 0.14, "dimgray")]
+robot += [*eyes, bulb]
+
+if not lines:
+    bulb.speech = "Zzz…"
+
+letters = []
+for line in lines[:4]:
+    for letter in letters:
+        letter.remove()
+    letters = []
+    for eye in eyes:
+        eye.color = "deepskyblue"
+    bulb.color = "gold"
+    for step in (0.35, 0.25, -0.25, -0.35):
+        for part in robot:
+            part.y += step
+        wait(0.1)
+    bulb.speech = line[:120]
+    # One block for each letter, in a rainbow over the robot.
+    words = line.replace(" ", "")[:24]
+    for i in range(len(words)):
+        turn = math.pi * (1 - (i + 0.5) / len(words))
+        color = ["tomato", "orange", "gold", "limegreen", "deepskyblue", "violet"][i % 6]
+        letters.append(Cube(math.cos(turn) * 4, math.sin(turn) * 5 + 0.4, -1.5, 0.42, color))
+        wait(0.06)
+    wait(1)
+'''
 
 [[exercise]]
 id = "fox-talks"

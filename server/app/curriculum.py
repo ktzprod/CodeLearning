@@ -32,6 +32,7 @@ class Exercise:
     solution: str
     check: str
     hint: str
+    scene: str = ""  # Python that shows the printed "lines" when a program puts nothing on stage
 
 
 @dataclass(frozen=True)

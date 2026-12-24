@@ -113,3 +113,25 @@ def test_errors_are_explained_in_the_learners_language():
         assert "línea 1" in json.loads(runner.check_json("nope", "expect(True, '')", "es"))["message"]
     finally:
         messages.set_language("en")
+
+
+SCENE = 'for line in lines:\n    Cube(color="gold")\n    wait(0.1)'
+
+
+def test_a_scene_shows_what_was_printed():
+    result = Runner().run('print("a")\nprint("b")', SCENE)
+    assert len(result["frames"][-1]["things"]) == 2
+    assert {frame["line"] for frame in result["frames"]} == {None}
+    assert result["variables"] == []
+
+
+def test_a_scene_leaves_the_learners_own_things_alone():
+    drawn = Runner().run('print("a")\nSprite("🦊")', SCENE)
+    assert [t["kind"] for t in drawn["frames"][-1]["things"]] == ["sprite"]
+    game = Runner().run('print("a")\ndef update():\n    pass', SCENE)
+    assert game["live"] and game["frames"][-1]["things"] == []
+
+
+def test_a_scene_survives_a_film_that_is_full():
+    result = Runner().run('print("a")\nfor i in range(1500):\n    wait(0)', SCENE)
+    assert result["error"] is None

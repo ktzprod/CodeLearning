@@ -23,6 +23,10 @@ const EMPTY: RunResult = {
 
 type Props = {
   view: View
+  /** What to show before the first run, for lessons with a scene of their own. */
+  opening: RunResult | null
+  /** Show the grid and the axes at first. */
+  grid: boolean
   result: RunResult | null
   /** False freezes the picture, for example while the learner is writing. */
   playing: boolean
@@ -37,7 +41,7 @@ type Props = {
   onEnd: () => void
 }
 
-export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, onTick, onTickFailed, onEnd }: Props) {
+export function Stage({ view, opening, grid, result, playing, onPlay, canPlay, engine, onLine, onTick, onTickFailed, onEnd }: Props) {
   const { t } = useLanguage()
   const canvas = useRef<HTMLCanvasElement>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
@@ -46,7 +50,7 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
   const keys = useRef(new Set<string>())
   const [rendererReady, setRendererReady] = useState(false)
   const [no3d, setNo3d] = useState(false)
-  const [showGrid, setShowGrid] = useState(true)
+  const [showGrid, setShowGrid] = useState(grid)
   const [slow, setSlow] = useState(false)
   const [focused, setFocused] = useState(false)
   const [summary, setSummary] = useState(t.scene.empty)
@@ -85,7 +89,7 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
 
   useEffect(() => {
     if (!rendererReady) return
-    const shown = result ?? EMPTY
+    const shown = result ?? opening ?? EMPTY
     const frames = shown.frames
     if (frames.length === 0) return
     let animation = 0
@@ -98,9 +102,9 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
     }
 
     // --- a program that ends: play its frames like a film ---
-    let index = 0
+    let index = result ? 0 : frames.length - 1
     let startedAt = performance.now()
-    let ended = shown === EMPTY
+    let ended = !result
     const film = (now: number) => {
       const pace = options.current.slow ? 3 : 1
       let duration = frames[index].seconds * 1000 * pace
@@ -185,7 +189,7 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
       stopped = true
       cancelAnimationFrame(animation)
     }
-  }, [result, rendererReady, engine, view, t])
+  }, [result, opening, rendererReady, engine, view, t])
 
   const press = useCallback((name: string, down: boolean) => {
     if (down) keys.current.add(name)
@@ -213,7 +217,7 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
         <canvas ref={canvas} role="img" aria-label={summary} data-testid="stage" />
         {view === '3d' && <canvas ref={overlay} aria-hidden="true" />}
         {!result && canPlay && (
-          <button type="button" className="stage-play" onClick={() => { box.current?.focus(); onPlay() }} aria-label={t.playOnStage}><span aria-hidden="true">▶</span></button>
+          <button type="button" className={opening ? 'stage-play stage-play-low' : 'stage-play'} onClick={() => { box.current?.focus(); onPlay() }} aria-label={t.playOnStage}><span aria-hidden="true">▶</span></button>
         )}
         {live && !focused && <p className="stage-tip">{t.clickForKeys}</p>}
         {no3d && <p className="stage-problem" role="alert">{t.no3d}</p>}
@@ -221,7 +225,7 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
       <div className="stage-tools">
         <label className="tool"><input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /> {t.slowMotion}</label>
         <label className="tool"><input type="checkbox" checked={showGrid} onChange={(e) => setShowGrid(e.target.checked)} /> {t.grid}</label>
-        {view === '3d' && <span className="stage-axes"><b className="x">x</b> <b className="y">y</b> <b className="z">z</b> {t.dragToLook}</span>}
+        {view === '3d' && <span className="stage-axes">{showGrid && <><b className="x">x</b> <b className="y">y</b> <b className="z">z</b></>} {t.dragToLook}</span>}
       </div>
       {live && (
         <div className="game-keys" role="group" aria-label={t.gameKeys}>

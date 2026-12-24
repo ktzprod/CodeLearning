@@ -42,7 +42,7 @@ export type TickResult = {
 export type Verdict = { passed: boolean; message: string }
 
 export type Request =
-  | { id: number; kind: 'run'; code: string; language: string }
+  | { id: number; kind: 'run'; code: string; language: string; scene: string }
   | { id: number; kind: 'tick'; keys: string[] }
   | { id: number; kind: 'check'; code: string; check: string; language: string }
 

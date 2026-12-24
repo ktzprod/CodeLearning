@@ -90,8 +90,12 @@ class Runner:
     def __init__(self):
         self.namespace = {}
 
-    def run(self, source):
-        """Run a whole program. Returns everything the page needs to show it."""
+    def run(self, source, scene=""):
+        """Run a whole program. Returns everything the page needs to show it.
+
+        A scene is Python of the lesson itself. It shows what was printed, when
+        the learner's program puts nothing on the stage.
+        """
         output = _Output()
         error = None
         self.namespace = _fresh_namespace()
@@ -99,6 +103,10 @@ class Runner:
             _execute(source, self.namespace, output)
         except (Exception, SystemExit) as problem:
             error = _explain(problem)
+        if scene and not stage.things and not callable(self.namespace.get("update")):
+            with contextlib.suppress(StageError):  # the program already filled the film
+                exec(compile(scene, "<scene>", "exec"),
+                     {**PUBLIC, "camera": stage.camera, "lines": output.getvalue().splitlines()})
         final = self._final_frame()
         if final is not None:
             stage.frames.append(final)
@@ -275,9 +283,9 @@ class Attempt:
 _runner = Runner()
 
 
-def run_json(source, language="en"):
+def run_json(source, language="en", scene=""):
     set_language(language)
-    return json.dumps(_runner.run(source))
+    return json.dumps(_runner.run(source, scene))
 
 
 def tick_json(keys_json):

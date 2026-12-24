@@ -6,7 +6,7 @@ import stageSource from '../../../runtime/stage.py?raw'
 import type { Reply, Request } from './types'
 
 type PythonModule = {
-  run_json(code: string, language: string): string
+  run_json(code: string, language: string, scene: string): string
   tick_json(keys: string): string
   check_json(code: string, check: string, language: string): string
 }
@@ -38,7 +38,7 @@ python.then(
 self.onmessage = async ({ data }: MessageEvent<Request>) => {
   const runner = await python
   const result =
-    data.kind === 'run' ? runner.run_json(data.code, data.language)
+    data.kind === 'run' ? runner.run_json(data.code, data.language, data.scene)
     : data.kind === 'tick' ? runner.tick_json(JSON.stringify(data.keys))
     : runner.check_json(data.code, data.check, data.language)
   reply({ id: data.id, result })

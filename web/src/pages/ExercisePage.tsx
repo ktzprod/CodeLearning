@@ -57,6 +57,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
   const [engine, setEngine] = useState<PythonEngine | null>(null)
   const [code, setCode] = useState(exercise.code ?? exercise.starter)
   const [result, setResult] = useState<RunResult | null>(null)
+  const [opening, setOpening] = useState<RunResult | null>(null)
   const [output, setOutput] = useState('')
   const [error, setError] = useState<PythonError | null>(null)
   const [variables, setVariables] = useState<Variable[]>([])
@@ -82,8 +83,10 @@ function Workshop({ exercise }: { exercise: Exercise }) {
     const created = new PythonEngine(language)
     setEngine(created)
     created.whenReady().then(() => setStatus(''), () => setStatus(t.pythonBroken))
+    // A lesson with a scene shows it before the first program runs.
+    if (exercise.scene) created.run('', exercise.scene).then(setOpening, () => {})
     return () => created.close()
-  }, [language, t])
+  }, [language, t, exercise.scene])
 
   /** Run the program from its first line. Only the learner starts this. */
   const play = useCallback(async () => {
@@ -91,7 +94,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
     const run = ++lastRun.current
     setBusy(true)
     try {
-      const next = await engine.run(latest.current)
+      const next = await engine.run(latest.current, exercise.scene)
       if (run !== lastRun.current) return
       setResult(next)
       setOutput(next.output)
@@ -107,7 +110,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
     } finally {
       if (run === lastRun.current) setBusy(false)
     }
-  }, [engine, endlessLoop])
+  }, [engine, endlessLoop, exercise.scene])
 
   const stop = useCallback(() => {
     lastRun.current++ // forget a run that is still on its way
@@ -249,7 +252,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
         </section>
 
         <div className="effects">
-          {engine && <Stage view={exercise.view} result={result} playing={playing} onPlay={() => void play()} canPlay={!status && !busy && !checking}
+          {engine && <Stage view={exercise.view} opening={opening} grid={!exercise.scene} result={result} playing={playing} onPlay={() => void play()} canPlay={!status && !busy && !checking}
             engine={engine} onLine={setLine} onTick={onTick} onTickFailed={onTickFailed} onEnd={onEnd} />}
           <section className="console" aria-label={t.output}>
             <h2>{t.output}</h2>

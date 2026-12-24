@@ -172,6 +172,7 @@ def read_exercise(exercise_id: str, user: User, lang: Language = "en"):
         "text": exercise.text,
         "starter": exercise.starter,
         "check": exercise.check,
+        "scene": exercise.scene,
         "chapter": chapter.number,
         "code": row["code"] if row else None,
         "stars": row["stars"] if row else 0,

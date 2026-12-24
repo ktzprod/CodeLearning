@@ -92,6 +92,8 @@ Copy an exercise in `content/` and change it. Files are used in the order of the
 
 The tools for checks are in `Attempt.tools()` in `runtime/runner.py`. `npm run test:server` proves that the solution passes and that the starter does not.
 
+An exercise that only prints can have a `scene`: Python that shows the printed `lines` on the stage. It runs when the learner's program puts nothing there. See `hello` in `content/01-first-words.toml`.
+
 ### Translate a lesson
 
 `content/fr/` and `content/es/` have one file for each chapter, with the same name as the English one. Each exercise has a table with its `id`:
