@@ -20,7 +20,8 @@
     "test": "npm run test:server && npm run test:e2e -- --project=chromium --project=phone",
     "test:server": "uv run --directory server pytest -q",
     "pretest:e2e": "node scripts/copy-pyodide.mjs && tsc -p web && vite build web --outDir dist-e2e --emptyOutDir --logLevel warn",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:load": "uv run --directory server python ../scripts/load.py"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
