@@ -23,12 +23,14 @@ Compare with `>`, `<`, `>=` (at least), `<=`, `==` (equal) and `!=` (different).
 '''
 starter = '''
 coins = 7
+party = Sprite("🥳", 0, 0, 60)
 door = Sprite("🚪", 0, 0, 90)
 wait(1)
 
 '''
 solution = '''
 coins = 7
+party = Sprite("🥳", 0, 0, 60)
 door = Sprite("🚪", 0, 0, 90)
 wait(1)
 
