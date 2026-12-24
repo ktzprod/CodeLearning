@@ -1,0 +1,223 @@
+world = "jungle"
+title = "Enemy brains"
+summary = "Give monsters eyes, moods and plans."
+loot = { emoji = "🧠", name = "Slightly Used Zombie Brain" }
+
+[[exercise]]
+id = "distance"
+title = "Can it smell you?"
+view = "2d"
+text = '''
+How far apart are two things? **Pythagoras** knows. With `dx` and `dy` between them:
+
+`distance = square root of (dx * dx + dy * dy)`
+
+```python
+import math
+print(math.sqrt(25))    # 5.0
+```
+
+**Your mission:** write `distance(a, b)`. The dog wakes up when you come closer than 100.
+'''
+starter = '''
+import math
+
+cat = Sprite("🐈", -170, 0, 45)
+dog = Sprite("🐕", 100, 0, 55)
+
+def distance(a, b):
+    return 999
+
+def update():
+    if key("right"):
+        cat.x += 4
+    if key("left"):
+        cat.x -= 4
+    if distance(cat, dog) < 100:
+        dog.speech = "WOOF!"
+    else:
+        dog.speech = "zzz"
+'''
+solution = '''
+import math
+
+cat = Sprite("🐈", -170, 0, 45)
+dog = Sprite("🐕", 100, 0, 55)
+
+def distance(a, b):
+    dx = a.x - b.x
+    dy = a.y - b.y
+    return math.sqrt(dx * dx + dy * dy)
+
+def update():
+    if key("right"):
+        cat.x += 4
+    if key("left"):
+        cat.x -= 4
+    if distance(cat, dog) < 100:
+        dog.speech = "WOOF!"
+    else:
+        dog.speech = "zzz"
+'''
+check = '''
+cat, dog = get("cat"), get("dog")
+for ax, ay, bx, by, good in ((0, 0, 30, 40, 50), (0, 0, 0, 7, 7), (10, 10, -50, -70, 100)):
+    cat.x, cat.y, dog.x, dog.y = ax, ay, bx, by
+    answer = call("distance", cat, dog)
+    expect(close(answer, good), f"From ({ax}, {ay}) to ({bx}, {by}) is {good}, but you returned {answer}.")
+'''
+hint = "dx = a.x - b.x and dy = a.y - b.y. Then return math.sqrt(dx * dx + dy * dy)"
+
+[[exercise]]
+id = "chase"
+title = "Zombie chase"
+view = "2d"
+text = '''
+To chase someone, take a small step along the line towards them:
+
+- `x step = dx / distance * speed`
+- `y step = dy / distance * speed`
+
+Dividing by the distance keeps the speed the same in every direction.
+
+**Your mission:** in `chase`, move the zombie towards the hero by `speed`. If the distance is smaller than `speed`, stay where you are.
+'''
+starter = '''
+import math
+
+background("night")
+hero = Sprite("🏃", 0, 0, 45)
+zombie = Sprite("🧟", -160, 100, 45)
+
+def chase(hunter, target, speed):
+    dx = target.x - hunter.x
+    dy = target.y - hunter.y
+    distance = math.sqrt(dx * dx + dy * dy)
+    # Take a step here
+
+def update():
+    if key("right"):
+        hero.x += 5
+    if key("left"):
+        hero.x -= 5
+    if key("up"):
+        hero.y += 5
+    if key("down"):
+        hero.y -= 5
+    chase(zombie, hero, 2)
+'''
+solution = '''
+import math
+
+background("night")
+hero = Sprite("🏃", 0, 0, 45)
+zombie = Sprite("🧟", -160, 100, 45)
+
+def chase(hunter, target, speed):
+    dx = target.x - hunter.x
+    dy = target.y - hunter.y
+    distance = math.sqrt(dx * dx + dy * dy)
+    # Take a step here
+    if distance >= speed:
+        hunter.x += dx / distance * speed
+        hunter.y += dy / distance * speed
+
+def update():
+    if key("right"):
+        hero.x += 5
+    if key("left"):
+        hero.x -= 5
+    if key("up"):
+        hero.y += 5
+    if key("down"):
+        hero.y -= 5
+    chase(zombie, hero, 2)
+'''
+check = '''
+hero, zombie = get("hero"), get("zombie")
+zombie.x, zombie.y, hero.x, hero.y = 0, 0, 30, 40
+call("chase", zombie, hero, 5)
+expect(close((zombie.x, zombie.y), (3, 4)), f"From (0, 0) towards (30, 40) with speed 5, the zombie should be at (3, 4), not ({zombie.x:.1f}, {zombie.y:.1f}).")
+zombie.x, zombie.y = hero.x, hero.y
+call("chase", zombie, hero, 5)
+expect((zombie.x, zombie.y) == (hero.x, hero.y), "When the zombie has arrived, it should stay there.")
+'''
+hint = "if distance >= speed: then hunter.x += dx / distance * speed, and the same for y"
+
+[[exercise]]
+id = "state-machine"
+title = "The moody guard"
+view = "2d"
+text = '''
+Smart enemies have **moods**. A **state machine** says when one mood changes to another:
+
+- `"patrol"`: becomes `"chase"` when the player is closer than **80**
+- `"chase"`: becomes `"patrol"` when the player is farther than **150**
+
+Between 80 and 150 the mood stays the same. This way the guard does not flicker between moods.
+
+**Your mission:** write `next_mood(mood, distance)`. It returns the new mood.
+'''
+starter = '''
+player = Sprite("🐿️", -150, 0, 45)
+guard = Sprite("💂", 100, 0, 55)
+mood = "patrol"
+step = 2
+
+def next_mood(mood, distance):
+    return mood
+
+def update():
+    global mood, step
+    if key("right"):
+        player.x += 5
+    if key("left"):
+        player.x -= 5
+    mood = next_mood(mood, abs(player.x - guard.x))
+    guard.speech = mood
+    if mood == "patrol":
+        guard.x += step
+        if guard.x > 160 or guard.x < 40:
+            step = -step
+    elif player.x < guard.x:
+        guard.x -= 3
+    else:
+        guard.x += 3
+'''
+solution = '''
+player = Sprite("🐿️", -150, 0, 45)
+guard = Sprite("💂", 100, 0, 55)
+mood = "patrol"
+step = 2
+
+def next_mood(mood, distance):
+    if mood == "patrol" and distance < 80:
+        return "chase"
+    if mood == "chase" and distance > 150:
+        return "patrol"
+    return mood
+
+def update():
+    global mood, step
+    if key("right"):
+        player.x += 5
+    if key("left"):
+        player.x -= 5
+    mood = next_mood(mood, abs(player.x - guard.x))
+    guard.speech = mood
+    if mood == "patrol":
+        guard.x += step
+        if guard.x > 160 or guard.x < 40:
+            step = -step
+    elif player.x < guard.x:
+        guard.x -= 3
+    else:
+        guard.x += 3
+'''
+check = '''
+for mood, distance, good in (("patrol", 200, "patrol"), ("patrol", 100, "patrol"), ("patrol", 50, "chase"),
+                             ("chase", 50, "chase"), ("chase", 100, "chase"), ("chase", 200, "patrol")):
+    answer = call("next_mood", mood, distance)
+    expect(answer == good, f"In mood {mood!r} at distance {distance}, the next mood is {good!r}, but you returned {answer!r}.")
+'''
+hint = "Two ifs that each check the mood and the distance, then return mood for all other cases."

@@ -1,0 +1,312 @@
+world = "jungle"
+title = "Find the way"
+summary = "The famous algorithms that let monsters find you."
+loot = { emoji = "🧻", name = "Map Drawn on Toilet Paper" }
+
+[[exercise]]
+id = "flood-fill"
+title = "Spilled juice"
+view = "2d"
+text = '''
+Imagine juice spilling through a maze. It reaches the near tiles first, then their neighbours, and so on. This is **breadth-first search**, or **BFS**.
+
+We need a **queue**: join at the end with `append`, leave at the front with `pop(0)`.
+
+**Your mission:** for each neighbour that is **not** in `seen` yet, append it to `seen` and to `queue`.
+'''
+starter = '''
+level = [
+    "########",
+    "#...#..#",
+    "#.#...##",
+    "#.###..#",
+    "########",
+]
+
+def neighbours(row, column):
+    result = []
+    for down, right in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        if level[row + down][column + right] != "#":
+            result.append((row + down, column + right))
+    return result
+
+def flood(start):
+    seen = [start]
+    queue = [start]
+    while len(queue) > 0:
+        row, column = queue.pop(0)
+        Box(-140 + column * 40, 80 - row * 40, 36, 36, "orange")
+        wait(0.2)
+        for tile in neighbours(row, column):
+            print(tile)
+    return seen
+
+for r in range(5):
+    for c in range(8):
+        if level[r][c] == "#":
+            Box(-140 + c * 40, 80 - r * 40, 40, 40, "gray")
+flood((1, 1))
+'''
+solution = '''
+level = [
+    "########",
+    "#...#..#",
+    "#.#...##",
+    "#.###..#",
+    "########",
+]
+
+def neighbours(row, column):
+    result = []
+    for down, right in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        if level[row + down][column + right] != "#":
+            result.append((row + down, column + right))
+    return result
+
+def flood(start):
+    seen = [start]
+    queue = [start]
+    while len(queue) > 0:
+        row, column = queue.pop(0)
+        Box(-140 + column * 40, 80 - row * 40, 36, 36, "orange")
+        wait(0.2)
+        for tile in neighbours(row, column):
+            if tile not in seen:
+                seen.append(tile)
+                queue.append(tile)
+    return seen
+
+for r in range(5):
+    for c in range(8):
+        if level[r][c] == "#":
+            Box(-140 + c * 40, 80 - r * 40, 40, 40, "gray")
+flood((1, 1))
+'''
+check = '''
+level = get("level")
+free = {(r, c) for r in range(5) for c in range(8) if level[r][c] != "#"}
+seen = call("flood", (1, 1))
+expect(len(seen) == len(set(seen)), "Some tiles are in seen twice. Check with: if tile not in seen")
+expect(set(seen) == free, f"The juice reached {len(set(seen))} tiles. It should reach all {len(free)}.")
+expect(seen.index((3, 1)) < seen.index((3, 6)), "Near tiles should come before far tiles. Use queue.append and queue.pop(0).")
+'''
+hint = "Replace print(tile) with: if tile not in seen: and two appends."
+
+[[exercise]]
+id = "shortest-path"
+title = "The clever ant"
+view = "2d"
+text = '''
+If each tile remembers **where the juice came from**, we can walk back from the goal to the start. That gives the **shortest path**!
+
+`came_from` is a dictionary: `came_from[tile]` is the tile before it.
+
+**Your mission:** complete the walk back. Start at `goal`. While `tile` is not `start`, append `tile` to `path` and go to `came_from[tile]`. The path is then backwards, so use `path.reverse()` before returning it.
+'''
+starter = '''
+level = [
+    "########",
+    "#......#",
+    "#.####.#",
+    "#....#.#",
+    "####...#",
+    "########",
+]
+
+def neighbours(tile):
+    row, column = tile
+    result = []
+    for down, right in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        if level[row + down][column + right] != "#":
+            result.append((row + down, column + right))
+    return result
+
+def find_path(start, goal):
+    came_from = {start: start}
+    queue = [start]
+    while len(queue) > 0:
+        tile = queue.pop(0)
+        for near in neighbours(tile):
+            if near not in came_from:
+                came_from[near] = tile
+                queue.append(near)
+
+    path = []
+    tile = goal
+    # Walk back to the start here
+
+    return path
+
+for r in range(6):
+    for c in range(8):
+        if level[r][c] == "#":
+            Box(-140 + c * 40, 100 - r * 40, 40, 40, "saddlebrown")
+Sprite("🍩", -140 + 4 * 40, 100 - 4 * 40, 34)
+ant = Sprite("🐜", -100, 60, 34)
+for row, column in find_path((1, 1), (4, 4)):
+    ant.go_to(-140 + column * 40, 100 - row * 40)
+'''
+solution = '''
+level = [
+    "########",
+    "#......#",
+    "#.####.#",
+    "#....#.#",
+    "####...#",
+    "########",
+]
+
+def neighbours(tile):
+    row, column = tile
+    result = []
+    for down, right in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        if level[row + down][column + right] != "#":
+            result.append((row + down, column + right))
+    return result
+
+def find_path(start, goal):
+    came_from = {start: start}
+    queue = [start]
+    while len(queue) > 0:
+        tile = queue.pop(0)
+        for near in neighbours(tile):
+            if near not in came_from:
+                came_from[near] = tile
+                queue.append(near)
+
+    path = []
+    tile = goal
+    # Walk back to the start here
+    while tile != start:
+        path.append(tile)
+        tile = came_from[tile]
+    path.reverse()
+
+    return path
+
+for r in range(6):
+    for c in range(8):
+        if level[r][c] == "#":
+            Box(-140 + c * 40, 100 - r * 40, 40, 40, "saddlebrown")
+Sprite("🍩", -140 + 4 * 40, 100 - 4 * 40, 34)
+ant = Sprite("🐜", -100, 60, 34)
+for row, column in find_path((1, 1), (4, 4)):
+    ant.go_to(-140 + column * 40, 100 - row * 40)
+'''
+check = '''
+path = call("find_path", (1, 1), (4, 4))
+expect(path, "The path is empty. Walk back from goal to start.")
+expect(path[-1] == (4, 4), "The path should end at the goal. Did you reverse it?")
+expect(path[0] in ((1, 2), (2, 1)), "The path should begin next to the start. Use path.reverse().")
+expect(len(path) == 6, f"The shortest path has 6 steps, but yours has {len(path)}.")
+expect(len(call("find_path", (1, 1), (4, 6))) == 8, "It should find other goals too.")
+'''
+hint = "while tile != start: append tile to path, then tile = came_from[tile]. After the loop: path.reverse()"
+
+[[exercise]]
+id = "a-star"
+title = "A* the superstar"
+view = "2d"
+text = '''
+BFS looks everywhere. **A\*** (say "A star") is smarter: it first tries the tiles that seem **closer to the goal**. Most games use it.
+
+Each tile gets a score: *steps so far* + *a guess of the steps left*. On a grid, a good guess is the **Manhattan distance**: rows apart plus columns apart.
+
+**Your mission:** write `guess(tile, goal)`, then write `pick_best(options)`. It returns the option with the **smallest** score. Each option looks like `(score, tile)`.
+
+Yellow tiles are the ones A\* looked at.
+'''
+starter = '''
+SIZE = 7
+walls = [(1, 3), (2, 3), (3, 3), (4, 3)]
+
+def guess(tile, goal):
+    return 0
+
+def pick_best(options):
+    return options[0]
+
+def draw(tile, color):
+    Box(-120 + tile[1] * 40, 120 - tile[0] * 40, 36, 36, color)
+
+def a_star(start, goal):
+    steps = {start: 0}
+    options = [(guess(start, goal), start)]
+    looked = 0
+    while len(options) > 0:
+        best = pick_best(options)
+        options.remove(best)
+        tile = best[1]
+        looked += 1
+        draw(tile, "khaki")
+        wait(0.1)
+        if tile == goal:
+            return steps[goal], looked
+        for down, right in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            near = (tile[0] + down, tile[1] + right)
+            inside = 0 <= near[0] < SIZE and 0 <= near[1] < SIZE
+            if inside and near not in walls and near not in steps:
+                steps[near] = steps[tile] + 1
+                options.append((steps[near] + guess(near, goal), near))
+
+for wall in walls:
+    draw(wall, "gray")
+Sprite("🥷", -120, 0, 34)
+Sprite("💎", 120, 0, 34)
+result = a_star((3, 0), (3, 6))
+print(result)
+'''
+solution = '''
+SIZE = 7
+walls = [(1, 3), (2, 3), (3, 3), (4, 3)]
+
+def guess(tile, goal):
+    return abs(tile[0] - goal[0]) + abs(tile[1] - goal[1])
+
+def pick_best(options):
+    best = options[0]
+    for option in options:
+        if option[0] < best[0]:
+            best = option
+    return best
+
+def draw(tile, color):
+    Box(-120 + tile[1] * 40, 120 - tile[0] * 40, 36, 36, color)
+
+def a_star(start, goal):
+    steps = {start: 0}
+    options = [(guess(start, goal), start)]
+    looked = 0
+    while len(options) > 0:
+        best = pick_best(options)
+        options.remove(best)
+        tile = best[1]
+        looked += 1
+        draw(tile, "khaki")
+        wait(0.1)
+        if tile == goal:
+            return steps[goal], looked
+        for down, right in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            near = (tile[0] + down, tile[1] + right)
+            inside = 0 <= near[0] < SIZE and 0 <= near[1] < SIZE
+            if inside and near not in walls and near not in steps:
+                steps[near] = steps[tile] + 1
+                options.append((steps[near] + guess(near, goal), near))
+
+for wall in walls:
+    draw(wall, "gray")
+Sprite("🥷", -120, 0, 34)
+Sprite("💎", 120, 0, 34)
+result = a_star((3, 0), (3, 6))
+print(result)
+'''
+check = '''
+for a, b, good in (((0, 0), (3, 4), 7), ((3, 4), (0, 0), 7), ((2, 2), (2, 2), 0), ((5, 1), (1, 1), 4)):
+    answer = call("guess", a, b)
+    expect(answer == good, f"guess({a}, {b}) should be {good}, but it returned {answer}. Remember abs().")
+options = [(9, (0, 0)), (4, (1, 1)), (7, (2, 2))]
+expect(call("pick_best", list(options)) == (4, (1, 1)), "pick_best should return the whole option with the smallest score.")
+steps, looked = get("result")
+expect(steps == 10, f"A* should find a path of 10 steps, not {steps}.")
+'''
+hint = "guess: abs(tile[0] - goal[0]) + abs(tile[1] - goal[1]). pick_best works like best_score, but looks for the smallest option[0]."
