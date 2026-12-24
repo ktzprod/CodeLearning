@@ -21,3 +21,7 @@ pythonpath = [".", "../runtime"]
 
 [tool.ruff]
 line-length = 110
+
+[tool.ruff.lint.per-file-ignores]
+# Running learners' code, and surviving anything it does, is the runner's whole job.
+"**/runner.py" = ["S102", "BLE001"]

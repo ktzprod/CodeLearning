@@ -1,8 +1,9 @@
 """Proves that every exercise can be solved, and that none is solved from the start."""
 
 import pytest
-from app.curriculum import curriculum
 from runner import Runner
+
+from app.curriculum import curriculum
 
 EXERCISES = [e for chapter in curriculum().chapters for e in chapter.exercises]
 BUGGY_ON_PURPOSE = {"bug-hunt"}
