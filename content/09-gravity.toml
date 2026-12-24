@@ -1,0 +1,165 @@
+world = "arcade"
+title = "Jump and gravity"
+summary = "Speed, falling, bouncing and the perfect jump."
+loot = { emoji = "🍌", name = "Anti-Gravity Banana" }
+
+[[exercise]]
+id = "velocity"
+title = "Bouncing ball"
+view = "2d"
+text = '''
+Store the **speed** in a variable, and you can change it while the game runs.
+
+To change a variable that lives **outside** the function, announce it with `global`:
+
+```python
+score = 0
+
+def update():
+    global score
+    score += 1
+```
+
+**Your mission:** when the ball goes past `RIGHT` or `LEFT`, turn it around with `speed = -speed`.
+'''
+starter = '''
+ball = Sprite("🏀", 0, 0, 50)
+speed = 6
+
+def update():
+    global speed
+    ball.x += speed
+'''
+solution = '''
+ball = Sprite("🏀", 0, 0, 50)
+speed = 6
+
+def update():
+    global speed
+    ball.x += speed
+    if ball.x > RIGHT or ball.x < LEFT:
+        speed = -speed
+'''
+check = '''
+ball = get("ball")
+seen = []
+for i in range(300):
+    play(1)
+    seen.append(ball.x)
+expect(max(seen) > 150 and max(seen) < 230, "The ball should bounce at the right edge.")
+expect(min(seen) < -150 and min(seen) > -230, "The ball should bounce at the left edge too.")
+'''
+hint = "if ball.x > RIGHT or ball.x < LEFT: and then speed = -speed"
+
+[[exercise]]
+id = "gravity"
+title = "What goes up"
+view = "2d"
+text = '''
+Gravity changes your **speed**, and your speed changes your **place**. On every tick:
+
+1. `speed_y -= gravity`
+2. `y += speed_y`
+
+So things fall faster and faster, just like in real life.
+
+**Your mission:** make the melon fall with gravity, and stop on the ground at `y = -100` with a speed of 0.
+'''
+starter = '''
+ground = Box(0, -135, 400, 30, "seagreen")
+melon = Sprite("🍉", 0, 120, 50)
+speed_y = 0
+gravity = 0.8
+
+def update():
+    global speed_y
+    melon.y -= 2
+'''
+solution = '''
+ground = Box(0, -135, 400, 30, "seagreen")
+melon = Sprite("🍉", 0, 120, 50)
+speed_y = 0
+gravity = 0.8
+
+def update():
+    global speed_y
+    speed_y -= gravity
+    melon.y += speed_y
+    if melon.y < -100:
+        melon.y = -100
+        speed_y = 0
+'''
+check = '''
+melon = get("melon")
+play(5)
+first = 120 - melon.y
+before = melon.y
+play(5)
+expect(before - melon.y > first + 5, "The melon should fall faster and faster. Change speed_y with gravity on every tick.")
+play(100)
+expect(melon.y == -100, f"The melon should rest at -100, but it is at {melon.y:.0f}.")
+expect(get("speed_y") == 0, "On the ground, set speed_y back to 0.")
+'''
+hint = "First speed_y -= gravity, then melon.y += speed_y, then an if for the ground."
+
+[[exercise]]
+id = "jump"
+title = "The perfect jump"
+view = "2d"
+text = '''
+A jump is just a **sudden speed upwards**. Gravity does the rest.
+
+But you may only jump from the ground, or you would fly away!
+
+**Your mission:** if `space` is held **and** the kangaroo is on the ground (`y == -100`), set `speed_y` to `12`.
+'''
+starter = '''
+ground = Box(0, -135, 400, 30, "seagreen")
+hero = Sprite("🦘", 0, -100, 60)
+speed_y = 0
+gravity = 0.8
+
+def update():
+    global speed_y
+    # Jump here
+
+    speed_y -= gravity
+    hero.y += speed_y
+    if hero.y < -100:
+        hero.y = -100
+        speed_y = 0
+'''
+solution = '''
+ground = Box(0, -135, 400, 30, "seagreen")
+hero = Sprite("🦘", 0, -100, 60)
+speed_y = 0
+gravity = 0.8
+
+def update():
+    global speed_y
+    # Jump here
+    if key("space") and hero.y == -100:
+        speed_y = 12
+
+    speed_y -= gravity
+    hero.y += speed_y
+    if hero.y < -100:
+        hero.y = -100
+        speed_y = 0
+'''
+check = '''
+hero = get("hero")
+play(10)
+expect(hero.y == -100, "Without space, the kangaroo stays on the ground.")
+play(1, "space")
+expect(hero.y > -100, "Pressing space should make the kangaroo jump.")
+top = hero.y
+for i in range(20):
+    play(1, "space")
+    top = max(top, hero.y)
+expect(top < 10, "The kangaroo is flying! It may only jump when hero.y == -100.")
+expect(top > -50, "Jump higher: set speed_y to 12.")
+play(60)
+expect(hero.y == -100, "The kangaroo should land again.")
+'''
+hint = "if key(\"space\") and hero.y == -100: and then speed_y = 12"

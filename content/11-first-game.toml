@@ -1,0 +1,205 @@
+world = "arcade"
+title = "Your first real game"
+summary = "Enemies, lives, bullets and game over."
+loot = { emoji = "👑", name = "Crown Made of Cheese" }
+
+[[exercise]]
+id = "enemy-list"
+title = "Meteor storm"
+view = "2d"
+text = '''
+One meteor is boring. Keep many of them in a **list**, and move them all with one loop.
+
+**Your mission:** fill `meteors` with 5 sprites, at x = -160, -80, 0, 80 and 160. In `update`, make each one fall by 4. When one goes below `BOTTOM`, put it back at `TOP`.
+'''
+starter = '''
+background("space")
+meteors = []
+meteors.append(Sprite("☄️", -160, 150, 35))
+
+def update():
+    for meteor in meteors:
+        meteor.y -= 4
+'''
+solution = '''
+background("space")
+meteors = []
+for i in range(5):
+    meteors.append(Sprite("☄️", -160 + i * 80, 150, 35))
+
+def update():
+    for meteor in meteors:
+        meteor.y -= 4
+        if meteor.y < BOTTOM:
+            meteor.y = TOP
+'''
+check = '''
+meteors = get("meteors")
+expect(len(meteors) == 5, f"There are {len(meteors)} meteors in the list. We need 5.")
+expect(sorted(m.x for m in meteors) == [-160, -80, 0, 80, 160], "Put them at x = -160, -80, 0, 80 and 160.")
+start = [m.y for m in meteors]
+play(1)
+expect(all(a - m.y == 4 for a, m in zip(start, meteors)), "Every meteor should fall by 4 per tick.")
+play(300)
+expect(all(-160 <= m.y <= 160 for m in meteors), "Meteors below BOTTOM should return to TOP.")
+'''
+hint = "Use for i in range(5) and x = -160 + i * 80. Add an if inside the loop of update."
+
+[[exercise]]
+id = "game-state"
+title = "Three lives"
+view = "2d"
+text = '''
+Games remember what is going on. This is the **game state**: playing, or game over.
+
+A `return` in the middle of `update` stops the tick early. It is perfect for freezing the game.
+
+**Your mission:** when the ghost touches the hero, take away 1 life and send the ghost back to x = 180. At 0 lives, set `state` to `"over"` and `board.text` to `"GAME OVER"`. When the state is `"over"`, nothing may move.
+'''
+starter = '''
+background("night")
+hero = Sprite("🧛", -100, 0, 50)
+ghost = Sprite("👻", 180, 0, 50)
+lives = 3
+state = "playing"
+board = Label("Lives: 3", 0, 120)
+
+def update():
+    global lives, state
+    ghost.x -= 6
+    board.text = f"Lives: {lives}"
+'''
+solution = '''
+background("night")
+hero = Sprite("🧛", -100, 0, 50)
+ghost = Sprite("👻", 180, 0, 50)
+lives = 3
+state = "playing"
+board = Label("Lives: 3", 0, 120)
+
+def update():
+    global lives, state
+    if state == "over":
+        return
+    ghost.x -= 6
+    board.text = f"Lives: {lives}"
+    if touching(hero, ghost):
+        lives -= 1
+        ghost.x = 180
+        if lives == 0:
+            state = "over"
+            board.text = "GAME OVER"
+'''
+check = '''
+ghost = get("ghost")
+play(45)
+expect(get("lives") == 2, f"After one touch there should be 2 lives, not {get('lives')}. Send the ghost back to 180.")
+expect(get("state") == "playing", "With 2 lives the game goes on.")
+play(300)
+expect(get("lives") == 0, f"lives should stop at 0, but it is {get('lives')}.")
+expect(get("state") == "over", "At 0 lives, set state to \"over\".")
+expect("GAME OVER" in str(get("board").text).upper(), "Show GAME OVER on the board.")
+x = ghost.x
+play(10)
+expect(ghost.x == x, "When the game is over, the ghost should stop. Use return at the start of update().")
+'''
+hint = "Start update with: if state == \"over\": return. The rest goes below."
+
+[[exercise]]
+id = "shooter"
+title = "Space defender"
+view = "2d"
+text = '''
+Time for a complete game! Bullets are created **while you play**. They live in a list, and leave it when they are used up.
+
+```python
+for bullet in bullets[:]:   # [:] makes a copy
+    bullets.remove(bullet)  # so removing is safe
+```
+
+`thing.remove()` takes a thing off the stage for good.
+
+**Your mission:** complete the loop. Move each bullet up by 8. If it touches the alien: remove the bullet from the stage and the list, add 1 to `score`, and give the alien a random `x` between -150 and 150. If it flies above `TOP`, remove it too.
+'''
+starter = '''
+import random
+
+background("space")
+ship = Sprite("🚀", 0, -110, 45)
+alien = Sprite("👾", 0, 100, 45)
+bullets = []
+reload = 0
+score = 0
+board = Label("0", -170, 125, 30)
+
+def update():
+    global reload, score
+    if key("left"):
+        ship.x -= 6
+    if key("right"):
+        ship.x += 6
+
+    reload -= 1
+    if key("space") and reload <= 0:
+        bullets.append(Sprite("🔸", ship.x, ship.y + 20, 20))
+        reload = 10
+
+    for bullet in bullets[:]:
+        bullet.y += 0
+
+    board.text = score
+'''
+solution = '''
+import random
+
+background("space")
+ship = Sprite("🚀", 0, -110, 45)
+alien = Sprite("👾", 0, 100, 45)
+bullets = []
+reload = 0
+score = 0
+board = Label("0", -170, 125, 30)
+
+def update():
+    global reload, score
+    if key("left"):
+        ship.x -= 6
+    if key("right"):
+        ship.x += 6
+
+    reload -= 1
+    if key("space") and reload <= 0:
+        bullets.append(Sprite("🔸", ship.x, ship.y + 20, 20))
+        reload = 10
+
+    for bullet in bullets[:]:
+        bullet.y += 8
+        if touching(bullet, alien):
+            bullets.remove(bullet)
+            bullet.remove()
+            score += 1
+            alien.x = random.randint(-150, 150)
+        elif bullet.y > TOP:
+            bullets.remove(bullet)
+            bullet.remove()
+
+    board.text = score
+'''
+check = '''
+alien, bullets = get("alien"), get("bullets")
+play(1, "space")
+expect(len(bullets) == 1, "Pressing space should create one bullet.")
+y = bullets[0].y
+play(1)
+expect(bullets and bullets[0].y - y == 8, "A bullet should fly up by 8 per tick.")
+play(40)
+expect(get("score") == 1, f"A hit should give 1 point, but score is {get('score')}.")
+expect(alien.x != 0, "After a hit, the alien should jump to a random x.")
+expect(len(bullets) == 0, "Remove the bullet from the list after a hit.")
+expect(len(things("sprite")) == 2, "Take the bullet off the stage too, with bullet.remove().")
+alien.x = 5000
+play(1, "space")
+play(60)
+expect(len(bullets) == 0 and len(things("sprite")) == 2, "Bullets above TOP should be removed from the list and the stage.")
+'''
+hint = "Inside the loop: move the bullet, then if touching(bullet, alien): ... and elif bullet.y > TOP: ..."

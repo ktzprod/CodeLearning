@@ -1,0 +1,203 @@
+world = "arcade"
+title = "Crash, collect, score"
+summary = "Notice when things touch, and count points."
+loot = { emoji = "🛎️", name = "Bell That Says Moo" }
+
+[[exercise]]
+id = "touching"
+title = "Hungry mouse"
+view = "2d"
+text = '''
+`touching(a, b)` is true when two things overlap.
+
+**Your mission:** when the mouse touches the cheese, hide the cheese with `cheese.hide()` and add 1 to `score`. Hidden things cannot be touched, so each cheese counts once.
+'''
+starter = '''
+mouse = Sprite("🐭", -120, 0, 50)
+cheese = Sprite("🧀", 100, 0, 40)
+score = 0
+board = Label("Score: 0", 0, 120)
+
+def update():
+    global score
+    if key("right"):
+        mouse.x += 5
+    if key("left"):
+        mouse.x -= 5
+    # Eat the cheese here
+
+    board.text = f"Score: {score}"
+'''
+solution = '''
+mouse = Sprite("🐭", -120, 0, 50)
+cheese = Sprite("🧀", 100, 0, 40)
+score = 0
+board = Label("Score: 0", 0, 120)
+
+def update():
+    global score
+    if key("right"):
+        mouse.x += 5
+    if key("left"):
+        mouse.x -= 5
+    # Eat the cheese here
+    if touching(mouse, cheese):
+        cheese.hide()
+        score += 1
+
+    board.text = f"Score: {score}"
+'''
+check = '''
+play(5)
+expect(get("score") == 0 and get("cheese").visible, "The mouse is still far away. The cheese should wait.")
+play(60, "right")
+expect(not get("cheese").visible, "The mouse reached the cheese, so the cheese should be hidden.")
+expect(get("score") == 1, f"One cheese gives 1 point, but score is {get('score')}.")
+expect("1" in str(get("board").text), "Show the score on the board.")
+'''
+hint = "if touching(mouse, cheese): then two lines: cheese.hide() and score += 1"
+
+[[exercise]]
+id = "box-collision"
+title = "How touching works"
+view = "2d"
+text = '''
+Time to look behind the curtain! Two boxes overlap when their middles are **close enough** in both directions.
+
+- left to right: `abs(a.x - b.x) < (a.width + b.width) / 2`
+- up and down: the same with `y` and `height`
+
+`abs` removes the minus sign: `abs(-5)` is `5`. Programmers call this test **AABB**.
+
+**Your mission:** write `overlap(a, b)`. It returns `True` when both are true. The box turns gold when it works.
+'''
+starter = '''
+player = Box(-100, 0, 60, 60, "skyblue")
+wall = Box(50, 20, 80, 100, "tomato")
+
+def overlap(a, b):
+    return False
+
+def update():
+    if key("right"):
+        player.x += 4
+    if key("left"):
+        player.x -= 4
+    if key("up"):
+        player.y += 4
+    if key("down"):
+        player.y -= 4
+    if overlap(player, wall):
+        player.color = "gold"
+    else:
+        player.color = "skyblue"
+'''
+solution = '''
+player = Box(-100, 0, 60, 60, "skyblue")
+wall = Box(50, 20, 80, 100, "tomato")
+
+def overlap(a, b):
+    close_x = abs(a.x - b.x) < (a.width + b.width) / 2
+    close_y = abs(a.y - b.y) < (a.height + b.height) / 2
+    return close_x and close_y
+
+def update():
+    if key("right"):
+        player.x += 4
+    if key("left"):
+        player.x -= 4
+    if key("up"):
+        player.y += 4
+    if key("down"):
+        player.y -= 4
+    if overlap(player, wall):
+        player.color = "gold"
+    else:
+        player.color = "skyblue"
+'''
+check = '''
+expect("touching" not in me.source, "Write the maths yourself, without touching().")
+a, b = get("player"), get("wall")
+for x, y, good, where in ((50, 20, True, "in the middle of the wall"), (-10, 20, True, "over the left edge"),
+                          (-30, 20, False, "left of the wall"), (130, 20, False, "right of the wall"),
+                          (50, 110, False, "above the wall"), (50, -50, True, "over the bottom edge"),
+                          (-60, 120, False, "far away")):
+    a.x, a.y = x, y
+    expect(bool(call("overlap", a, b)) == good, f"When the player is {where}, overlap should be {good}.")
+'''
+hint = "Put each test in its own variable, then return close_x and close_y"
+
+[[exercise]]
+id = "catch-game"
+title = "Fruit rain"
+view = "2d"
+text = '''
+`random` gives you surprises. `import` brings in tools from Python's big toolbox.
+
+```python
+import random
+dice = random.randint(1, 6)
+```
+
+**Your mission:** when the basket catches the apple, add 1 to `score`. When it is caught **or** falls below `BOTTOM`, send it back to `TOP` at a random `x` between -150 and 150.
+'''
+starter = '''
+import random
+
+basket = Sprite("🧺", 0, -110, 60)
+apple = Sprite("🍎", 0, 150, 40)
+score = 0
+board = Label("0", 0, 110, 40)
+
+def update():
+    global score
+    if key("left"):
+        basket.x -= 7
+    if key("right"):
+        basket.x += 7
+    apple.y -= 5
+    board.text = score
+'''
+solution = '''
+import random
+
+basket = Sprite("🧺", 0, -110, 60)
+apple = Sprite("🍎", 0, 150, 40)
+score = 0
+board = Label("0", 0, 110, 40)
+
+def new_apple():
+    apple.x = random.randint(-150, 150)
+    apple.y = TOP
+
+def update():
+    global score
+    if key("left"):
+        basket.x -= 7
+    if key("right"):
+        basket.x += 7
+    apple.y -= 5
+    if touching(basket, apple):
+        score += 1
+        new_apple()
+    if apple.y < BOTTOM:
+        new_apple()
+    board.text = score
+'''
+check = '''
+apple, basket = get("apple"), get("basket")
+play(60)
+expect(get("score") >= 1, "The first apple falls right into the basket. That should give a point.")
+expect(get("score") <= 2, "Each apple gives only one point. Send it back to the top at once.")
+basket.x = 5000
+score = get("score")
+places = set()
+for i in range(400):
+    play(1)
+    expect(apple.y >= -170, "A missed apple should come back at the top.")
+    places.add(apple.x)
+expect(get("score") == score, "Missed apples should not give points.")
+expect(len(places) >= 3, "Choose a new random x each time.")
+expect(all(-150 <= x <= 150 for x in places), "x should be between -150 and 150.")
+'''
+hint = "Write a function new_apple() that sets apple.x and apple.y. Call it after a catch and after a miss."

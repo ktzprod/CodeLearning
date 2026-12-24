@@ -1,0 +1,182 @@
+world = "arcade"
+title = "The game loop"
+summary = "Make things move, and take control with the keyboard."
+loot = { emoji = "🕹️", name = "Joystick of Slight Stickiness" }
+
+[[exercise]]
+id = "first-update"
+title = "Alive!"
+view = "2d"
+text = '''
+A game is a loop that never sleeps. Write a function called `update` and the stage runs it **30 times per second**.
+
+```python
+def update():
+    cloud.x += 1
+```
+
+Each run is called a **tick**. Small steps, repeated quickly, look like movement.
+
+**Your mission:** make the fish swim 3 to the right on every tick.
+'''
+starter = '''
+background("sea")
+fish = Sprite("🐠", -150, 0, 50)
+
+def update():
+    fish.x += 0
+'''
+solution = '''
+background("sea")
+fish = Sprite("🐠", -150, 0, 50)
+
+def update():
+    fish.x += 3
+'''
+check = '''
+fish = get("fish")
+start = fish.x
+play(10)
+expect(fish.x != start, "The fish is not moving. Change fish.x inside update().")
+expect(fish.x - start == 30, f"In 10 ticks the fish moved {fish.x - start}. It should move 3 per tick.")
+'''
+hint = "Change the 0 to 3."
+
+[[exercise]]
+id = "wrap-around"
+title = "Around the world"
+view = "2d"
+text = '''
+The fish swims away and never returns! The right edge of the stage is `RIGHT` (200) and the left edge is `LEFT` (-200).
+
+**Your mission:** when `fish.x` is bigger than `RIGHT`, put the fish back at `LEFT`.
+'''
+starter = '''
+background("sea")
+fish = Sprite("🐠", 0, 0, 50)
+
+def update():
+    fish.x += 5
+'''
+solution = '''
+background("sea")
+fish = Sprite("🐠", 0, 0, 50)
+
+def update():
+    fish.x += 5
+    if fish.x > RIGHT:
+        fish.x = LEFT
+'''
+check = '''
+fish = get("fish")
+seen = []
+for i in range(200):
+    play(1)
+    seen.append(fish.x)
+expect(max(seen) > 150, "The fish should swim to the right edge.")
+expect(max(seen) <= 210, "The fish escaped on the right! Check fish.x > RIGHT inside update().")
+expect(min(seen) <= -190, "After the right edge, the fish should come back at LEFT.")
+'''
+hint = "Inside update: if fish.x > RIGHT: and then fish.x = LEFT"
+
+[[exercise]]
+id = "keyboard"
+title = "You have control"
+view = "2d"
+text = '''
+`key("right")` is true while the right arrow is held down. There are also `"left"`, `"up"`, `"down"` and `"space"`.
+
+```python
+if key("up"):
+    ship.y += 4
+```
+
+Click the stage, then use your arrow keys. The buttons under the stage work too.
+
+**Your mission:** the ship already goes right. Make it fly in **all four directions**, 4 per tick.
+'''
+starter = '''
+background("space")
+ship = Sprite("🛸", 0, 0, 50)
+
+def update():
+    if key("right"):
+        ship.x += 4
+'''
+solution = '''
+background("space")
+ship = Sprite("🛸", 0, 0, 50)
+
+def update():
+    if key("right"):
+        ship.x += 4
+    if key("left"):
+        ship.x -= 4
+    if key("up"):
+        ship.y += 4
+    if key("down"):
+        ship.y -= 4
+'''
+check = '''
+ship = get("ship")
+play(5)
+expect((ship.x, ship.y) == (0, 0), "Without any key, the ship should not move.")
+for name, dx, dy in (("right", 20, 0), ("left", -20, 0), ("up", 0, 20), ("down", 0, -20)):
+    x, y = ship.x, ship.y
+    play(5, name)
+    expect((ship.x - x, ship.y - y) == (dx, dy), f"The {name} key does not work yet. It should move the ship by 4 per tick.")
+x, y = ship.x, ship.y
+play(5, ("right", "up"))
+expect((ship.x - x, ship.y - y) == (20, 20), "Two keys together should fly diagonally. Use if for each key, not elif.")
+'''
+hint = "Copy the if three times. Left and down use -= instead of +="
+
+[[exercise]]
+id = "stay-inside"
+title = "Invisible walls"
+view = "2d"
+text = '''
+Keeping a value between two limits is called **clamping**. Games do it all the time.
+
+**Your mission:** write `clamp(value, low, high)`. It returns `low` if the value is too small, `high` if it is too big, and otherwise the value itself. Then the crab cannot leave the beach.
+'''
+starter = '''
+crab = Sprite("🦀", 0, -100, 50)
+
+def clamp(value, low, high):
+    return value
+
+def update():
+    if key("right"):
+        crab.x += 8
+    if key("left"):
+        crab.x -= 8
+    crab.x = clamp(crab.x, -175, 175)
+'''
+solution = '''
+crab = Sprite("🦀", 0, -100, 50)
+
+def clamp(value, low, high):
+    if value < low:
+        return low
+    if value > high:
+        return high
+    return value
+
+def update():
+    if key("right"):
+        crab.x += 8
+    if key("left"):
+        crab.x -= 8
+    crab.x = clamp(crab.x, -175, 175)
+'''
+check = '''
+for args, good in (((5, 0, 10), 5), ((-3, 0, 10), 0), ((99, 0, 10), 10), ((10, 0, 10), 10)):
+    answer = call("clamp", *args)
+    expect(answer == good, f"clamp{args} should be {good}, but it returned {answer}.")
+play(100, "right")
+expect(get("crab").x == 175, "The crab should stop at 175.")
+play(100, "left")
+expect(get("crab").x == -175, "The crab should stop at -175.")
+'''
+hint = "Two ifs: one returns low, one returns high. The last line returns value."
