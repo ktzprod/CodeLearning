@@ -172,7 +172,8 @@ const server = spawn(
   'uv', ['run', '--directory', join(ROOT, 'server'), 'python', '-m', 'uvicorn', 'app.main:app', '--port', String(PORT), '--log-level', 'error'],
   { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, CODELEARNING_DB: join(folder, 'book.db') } },
 )
-const browser = await chromium.launch()
+// With a graphics card, the pictures show the full 3D scenes.
+const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] })
 try {
   await waitForServer(`http://localhost:${PORT}/api/me`)
   for (const language of languages) await makeBook(browser, language, folder)
