@@ -205,8 +205,14 @@ export function Stage({ view, opening, grid, result, playing, onPlay, canPlay, e
 
   const live = playing && (result?.live ?? false)
 
+  // On a phone the stage is below the code, so bring it into view, with the keys of a game.
+  const panel = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (playing && matchMedia('(max-width: 760px)').matches) panel.current?.scrollIntoView({ block: 'nearest' })
+  }, [playing, live])
+
   return (
-    <section className="stage-panel" aria-label={t.stage} onPointerDown={wake} onPointerMove={wake} onWheel={wake} onChange={wake}>
+    <section ref={panel} className="stage-panel" aria-label={t.stage} onPointerDown={wake} onPointerMove={wake} onWheel={wake} onChange={wake}>
       <div
         ref={box} className={`stage ${view === '3d' ? 'stage-3d' : ''}`} tabIndex={0} role="group"
         aria-label={live ? t.gameStage : t.stage}

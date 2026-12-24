@@ -124,6 +124,11 @@ function Workshop({ exercise }: { exercise: Exercise }) {
     setCode(text)
     stop()
   }, [stop])
+  const [version, setVersion] = useState(0)
+  const replaceCode = (text: string) => {
+    write(text)
+    setVersion((n) => n + 1)
+  }
 
   // Save the code a moment later, and also when leaving the page.
   const save = useCallback(() => {
@@ -197,7 +202,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
   async function askSolution() {
     if (!confirm(t.confirmSolution)) return
     try {
-      write((await api.solution(exercise.id, language)).solution)
+      replaceCode((await api.solution(exercise.id, language)).solution)
       setAdvice({ mood: 'happy', text: t.readSolution })
     } catch (reason) {
       setAdvice({ mood: 'oops', text: explain(t, reason) })
@@ -205,7 +210,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
   }
 
   function reset() {
-    if (confirm(t.confirmReset)) write(exercise.starter)
+    if (confirm(t.confirmReset)) replaceCode(exercise.starter)
   }
 
   return (
@@ -243,7 +248,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
               ? <button type="button" className="play play-stop" onClick={stop}><span aria-hidden="true">■</span> {t.stop}</button>
               : <button type="button" className="play" onClick={() => void play()} disabled={!!status || busy || checking} title="Ctrl + Enter"><span aria-hidden="true">▶</span> {t.play}</button>}
           </div>
-          <Editor label={t.pythonCode} code={code} onChange={write} onPlay={() => { if (!status && !checking) void play() }} runningLine={error ? null : line} errorLine={error?.line ?? null} />
+          <Editor label={t.pythonCode} symbols={t.symbols} code={code} version={version} onChange={write} onPlay={() => { if (!status && !checking) void play() }} runningLine={error ? null : line} errorLine={error?.line ?? null} />
           <div className="verdict">
             <Mascot chapters={Math.max(1, finished)} mood={advice.mood} size={68} />
             <p role="status" data-testid="advice">{advice.text}</p>

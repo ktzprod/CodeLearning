@@ -1,7 +1,7 @@
 import { indentWithTab } from '@codemirror/commands'
 import { python } from '@codemirror/lang-python'
 import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language'
-import { EditorState, Prec, StateEffect, StateField, Transaction } from '@codemirror/state'
+import { EditorSelection, EditorState, Prec, StateEffect, StateField, Transaction } from '@codemirror/state'
 import { Decoration, EditorView, keymap, type DecorationSet } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 import { basicSetup } from 'codemirror'
@@ -57,9 +57,15 @@ const theme = EditorView.theme({
   '.cm-matchingBracket': { backgroundColor: 'rgba(255,200,46,.25) !important' },
 }, { dark: true })
 
-type Props = { label: string; code: string; onChange: (code: string) => void; onPlay: () => void; runningLine: number | null; errorLine: number | null }
+/** Signs that take many taps on a phone. Only touch screens show them. */
+const SIGNS = ['    ', '(', '"', '=', ':', '[', '+', '-', '*', '<', '>', '_', '#']
 
-export function Editor({ label, code, onChange, onPlay, runningLine, errorLine }: Props) {
+type Props = { label: string; symbols: string; code: string;
+  /** Another number puts `code` in the editor. Typing never does, so no letter is lost when somebody types fast. */
+  version: number
+  onChange: (code: string) => void; onPlay: () => void; runningLine: number | null; errorLine: number | null }
+
+export function Editor({ label, symbols, code, version, onChange, onPlay, runningLine, errorLine }: Props) {
   const parent = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView | null>(null)
   const notify = useRef(onChange)
@@ -85,7 +91,7 @@ export function Editor({ label, code, onChange, onPlay, runningLine, errorLine }
     })
     view.current = editor
     return () => editor.destroy()
-    // The editor owns its text. Later changes from outside arrive in the next effect.
+    // The editor owns its text. A new version from outside arrives in the next effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -97,11 +103,32 @@ export function Editor({ label, code, onChange, onPlay, runningLine, errorLine }
         annotations: Transaction.userEvent.of('input.replace'),
       })
     }
-  }, [code])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version])
 
   useEffect(() => {
     view.current?.dispatch({ effects: setMarks.of({ running: runningLine, error: errorLine }) })
   }, [runningLine, errorLine])
 
-  return <div className="editor" ref={parent} />
+  const type = (sign: string) => {
+    const editor = view.current!
+    // Quotes and brackets come in pairs, with the cursor in between.
+    const pair = { '"': '"', '(': ')', '[': ']' }[sign] ?? ''
+    editor.dispatch(editor.state.changeByRange(({ from, to }) => {
+      const inside = editor.state.sliceDoc(from, to)
+      return { changes: { from, to, insert: sign + inside + pair }, range: EditorSelection.cursor(from + sign.length + inside.length) }
+    }), { userEvent: 'input.type' })
+    editor.focus()
+  }
+
+  return (
+    <>
+      <div className="editor" ref={parent} />
+      <div className="symbols" role="group" aria-label={symbols}>
+        {SIGNS.map((sign) => (
+          <button key={sign} type="button" aria-label={sign.trim() ? undefined : 'Tab'} onPointerDown={(e) => e.preventDefault()} onClick={() => type(sign)}>{sign.trim() || '⇥'}</button>
+        ))}
+      </div>
+    </>
+  )
 }
