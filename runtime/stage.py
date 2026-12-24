@@ -12,6 +12,8 @@ from -150 to 150.
 import math
 import sys
 
+from messages import tell
+
 LEARNER_FILE = "<your code>"
 MAX_FRAMES = 1500
 MAX_THINGS = 600
@@ -25,9 +27,9 @@ class StageError(Exception):
 
 def _number(name, value):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise StageError(f"{name} must be a number, but it is {value!r}.")
+        raise StageError(tell("not_a_number", name=name, value=value))
     if not math.isfinite(value):
-        raise StageError(f"{name} became too big to draw.")
+        raise StageError(tell("too_big", name=name))
     return value
 
 
@@ -58,10 +60,7 @@ class Stage:
 
     def add(self, thing):
         if len(self.things) >= MAX_THINGS:
-            raise StageError(
-                f"The stage is full! It can hold {MAX_THINGS} things. "
-                "Is something being created again and again?"
-            )
+            raise StageError(tell("stage_full", count=MAX_THINGS))
         thing._id = self.next_id
         self.next_id += 1
         self.things.append(thing)
@@ -80,9 +79,7 @@ class Stage:
         if self.live:
             return
         if len(self.frames) >= MAX_FRAMES:
-            raise StageError(
-                "That is a very long show! Try fewer steps, or check that your loop ends."
-            )
+            raise StageError(tell("long_show"))
         self.frames.append(self.snapshot(seconds))
 
 
@@ -128,9 +125,9 @@ class Thing:
     # --- actions that take time, so the learner can watch them ---
 
     def move(self, dx=0, dy=0, dz=0):
-        self.x += _number("The move", dx)
-        self.y += _number("The move", dy)
-        self.z += _number("The move", dz)
+        self.x += _number("move()", dx)
+        self.y += _number("move()", dy)
+        self.z += _number("move()", dz)
         stage.record(0.3)
 
     def go_to(self, x, y, z=None):
@@ -140,7 +137,7 @@ class Thing:
         stage.record(0.3)
 
     def turn(self, degrees):
-        self.angle += _number("The turn", degrees)
+        self.angle += _number("turn()", degrees)
         stage.record(0.3)
 
     def say(self, words):
@@ -172,9 +169,9 @@ class Thing:
             "x": _number("x", self.x),
             "y": _number("y", self.y),
             "z": _number("z", self.z),
-            "w": _number("The width", w),
-            "h": _number("The height", h),
-            "d": _number("The depth", d),
+            "w": _number("width", w),
+            "h": _number("height", h),
+            "d": _number("depth", d),
             "angle": _number("angle", self.angle),
             "color": str(self.color),
             "text": "",
@@ -266,9 +263,9 @@ stage = Stage()
 
 def wait(seconds=0.5):
     """Hold the picture for a moment."""
-    seconds = _number("The waiting time", seconds)
+    seconds = _number("wait()", seconds)
     if not 0 <= seconds <= 10:
-        raise StageError("wait() needs between 0 and 10 seconds.")
+        raise StageError(tell("wait_range"))
     stage.record(seconds)
 
 
@@ -276,7 +273,7 @@ def background(name):
     """Change the scenery: day, night, space, jungle, sea or cave."""
     known = ("day", "night", "space", "jungle", "sea", "cave")
     if name not in known:
-        raise StageError(f"I do not know the background {name!r}. Try one of: {', '.join(known)}.")
+        raise StageError(tell("unknown_background", name=name, known=", ".join(known)))
     stage.scenery = name
 
 
@@ -284,7 +281,7 @@ def key(name):
     """True while a key is held down: left, right, up, down or space."""
     known = ("left", "right", "up", "down", "space")
     if name not in known:
-        raise StageError(f"I do not know the key {name!r}. Try one of: {', '.join(known)}.")
+        raise StageError(tell("unknown_key", name=name, known=", ".join(known)))
     return name in stage.keys
 
 

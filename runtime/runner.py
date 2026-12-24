@@ -13,6 +13,7 @@ import random
 import traceback
 
 import stage as stage_module
+from messages import knows, set_language, tell
 from stage import LEARNER_FILE, PUBLIC, StageError, stage
 
 MAX_OUTPUT = 8000
@@ -28,28 +29,11 @@ class _Output(io.StringIO):
         if room <= 0:
             return len(text)
         if len(text) > room:
-            text = text[:room] + "\n… (too much to show)"
+            text = text[:room] + "\n… " + tell("too_much_output")
         return super().write(text)
 
 
 # --- friendly errors -------------------------------------------------------
-
-_HINTS = {
-    "IndentationError": "Check the spaces at the start of the line. Code inside a block needs 4 spaces.",
-    "NameError": "Python does not know this name. Check the spelling, and that you created it first.",
-    "TypeError": "Two things do not fit together here, like adding a number to words.",
-    "ValueError": "The kind of value is right, but Python cannot use this one.",
-    "IndexError": "You asked for a place that is not in the list. Remember that lists start at 0.",
-    "KeyError": "This key is not in the dictionary.",
-    "AttributeError": "This thing has no part with that name. Check the spelling after the dot.",
-    "ZeroDivisionError": "Nobody can divide by zero, not even a computer!",
-    "RecursionError": "A function keeps calling itself and never stops.",
-    "ModuleNotFoundError": "Python cannot find that module. Check the spelling after import.",
-    "UnboundLocalError": "The function changes a variable from outside. Add a line with 'global' and its name.",
-    "SyntaxError": "Python cannot read this line. Look for a missing bracket, quote or colon.",
-    "EOFError": "input() does not work here. Put the value in a variable instead.",
-}
-
 
 def _explain(error):
     if isinstance(error, SyntaxError):
@@ -63,7 +47,7 @@ def _explain(error):
     name = type(error).__name__
     if isinstance(error, StageError):
         return {"type": "Oops", "message": message, "hint": "", "line": line}
-    hint = next((_HINTS[c.__name__] for c in type(error).__mro__ if c.__name__ in _HINTS), "")
+    hint = next((tell(c.__name__) for c in type(error).__mro__ if knows(c.__name__)), "")
     return {"type": name, "message": message, "hint": hint, "line": line}
 
 
@@ -161,10 +145,10 @@ class Runner:
             return {"passed": False, "message": str(reason)}
         except (Exception, SystemExit) as problem:
             details = _explain(problem)
-            where = f" (line {details['line']})" if details["line"] else ""
-            return {"passed": False,
-                    "message": f"Your code stopped with an error{where}: {details['message']} {details['hint']}".strip()}
-        return {"passed": True, "message": "It works!"}
+            message = f"{details['message']} {details['hint']}".strip()
+            key = "stopped_on_line" if details["line"] else "stopped"
+            return {"passed": False, "message": tell(key, line=details["line"], message=message)}
+        return {"passed": True, "message": tell("works")}
 
 
 # --- checking --------------------------------------------------------------
@@ -183,7 +167,7 @@ class _Replace(ast.NodeTransformer):
                     value = ast.parse(repr(self.values.pop(target.id)), mode="eval").body
                     statement.value = value
         for name in self.values:
-            raise NotYet(f"Keep a variable called {name} in your program.")
+            raise NotYet(tell("keep_variable", name=name))
         return ast.fix_missing_locations(node)
 
 
@@ -230,13 +214,13 @@ class Attempt:
 
     def get(self, name):
         if name not in self.ns:
-            raise NotYet(f"I cannot find anything called {name}. Did you create it?")
+            raise NotYet(tell("missing_name", name=name))
         return self.ns[name]
 
     def call(self, name, *args):
         function = self.get(name)
         if not callable(function):
-            raise NotYet(f"{name} should be a function. Start it with: def {name}(")
+            raise NotYet(tell("not_a_function", name=name))
         with contextlib.redirect_stdout(io.StringIO()):
             return function(*args)
 
@@ -268,7 +252,7 @@ class Attempt:
         """Play a game for some ticks while holding some keys."""
         update = self.ns.get("update")
         if not callable(update):
-            raise NotYet("Your game needs a function called update(). It runs again and again.")
+            raise NotYet(tell("no_update"))
         stage.keys = {keys} if isinstance(keys, str) else set(keys)
         with contextlib.redirect_stdout(io.StringIO()):
             for _ in range(ticks):
@@ -291,7 +275,8 @@ class Attempt:
 _runner = Runner()
 
 
-def run_json(source):
+def run_json(source, language="en"):
+    set_language(language)
     return json.dumps(_runner.run(source))
 
 
@@ -299,5 +284,6 @@ def tick_json(keys_json):
     return json.dumps(_runner.tick(json.loads(keys_json)))
 
 
-def check_json(source, check_source):
+def check_json(source, check_source, language="en"):
+    set_language(language)
     return json.dumps(_runner.check(source, check_source))

@@ -1,5 +1,7 @@
 import json
+from string import Formatter
 
+import messages
 import runner
 from runner import Runner
 
@@ -96,3 +98,18 @@ def test_touching_in_2d_and_3d():
 
 def test_memory_shows_short_numbers():
     assert run("third = 1 / 3")["variables"] == [{"name": "third", "value": "0.333", "type": "float"}]
+
+
+def test_messages_exist_in_every_language():
+    for key, texts in messages._TEXTS.items():
+        assert set(texts) == set(messages.LANGUAGES), key
+        blanks = {tuple(sorted(name for _, name, _, _ in Formatter().parse(t) if name)) for t in texts.values()}
+        assert len({tuple(sorted(set(b))) for b in blanks}) == 1, key
+
+
+def test_errors_are_explained_in_the_learners_language():
+    try:
+        assert "orthographe" in json.loads(runner.run_json("nope", "fr"))["error"]["hint"]
+        assert "línea 1" in json.loads(runner.check_json("nope", "expect(True, '')", "es"))["message"]
+    finally:
+        messages.set_language("en")
