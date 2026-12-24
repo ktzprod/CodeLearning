@@ -94,17 +94,17 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = 308
           tool() { docker compose exec -T site python -m app.manage "$@"; }
           code=$(tool invite CI)
-          join() { curl -s -o /dev/null -w '%{http_code}' --insecure -c cookies -H 'content-type: application/json' https://localhost/api/signup -d "{\"username\":\"$1\",\"password\":\"purple-otter-train\",\"consent\":\"self\",\"invite\":\"$code\"}"; }
+          join() { curl -s -o /dev/null -w '%{http_code}' --insecure -c "cookies-$1" -H 'content-type: application/json' https://localhost/api/signup -d "{\"username\":\"$1\",\"password\":\"purple-otter-train\",\"consent\":\"self\",\"invite\":\"$code\"}"; }
           test "$(join first)" = 201
           test "$(join second)" = 403
-          grep -q TRUE cookies
-          ask -b cookies https://localhost/api/me | grep -q '"first"'
+          grep -q TRUE cookies-first
+          ask -b cookies-first https://localhost/api/me | grep -q '"first"'
           copy=$(tool backup)
           tool backups | grep -q "$copy"
           tool restore "$copy"
-          ask -b cookies https://localhost/api/health | grep -q '"backup":"fresh"'
+          ask -b cookies-first https://localhost/api/health | grep -q '"backup":"fresh"'
           docker compose down && docker compose up -d --wait --wait-timeout 60
-          ask -b cookies https://localhost/api/me | grep -q '"first"'
+          ask -b cookies-first https://localhost/api/me | grep -q '"first"'
       - if: failure()
         working-directory: deploy
         run: docker compose logs
