@@ -68,8 +68,8 @@ def health():
 @app.get("/api/me")
 def me(user: User, lang: Language = "en"):
     with db.connect() as connection:
-        saved = progress.load(connection, user["id"])
-    return {"username": user["username"], "consent_needed": not accounts.agreed(user), **progress.overview(saved, lang)}
+        saved = progress.visible(connection, user)
+    return {"username": user["username"], "admin": bool(user["admin"]), "consent_needed": not accounts.agreed(user), **progress.overview(saved, lang)}
 
 
 def open_exercise(connection, user, exercise_id, language="en"):
@@ -78,7 +78,7 @@ def open_exercise(connection, user, exercise_id, language="en"):
     if found is None:
         raise HTTPException(404, "no_such_exercise")
     chapter, exercise = found
-    saved = progress.load(connection, user["id"])
+    saved = progress.visible(connection, user)
     if chapter.number > progress.unlocked_chapters(saved):
         raise HTTPException(403, "chapter_locked")
     return chapter, exercise, saved
@@ -133,11 +133,11 @@ def complete(exercise_id: str, body: Code, user: Player, lang: Language = "en"):
     """Record a solved exercise. The check itself runs in the learner's browser."""
     with db.connect() as connection:
         chapter, _, saved = open_exercise(connection, user, exercise_id, lang)
-        row = saved.get(exercise_id)
+        row = progress.load(connection, user["id"]).get(exercise_id)  # what was really earned
         was_complete = all(e.id in saved and saved[e.id]["stars"] for e in chapter.exercises)
         stars = max(row["stars"] if row else 0, progress.stars_for(row))
         progress.update(connection, user["id"], exercise_id, code=body.code, stars=stars)
-        saved = progress.load(connection, user["id"])
+        saved = progress.visible(connection, user)
     is_complete = all(e.id in saved and saved[e.id]["stars"] for e in chapter.exercises)
     return {
         "stars": stars,

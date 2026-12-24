@@ -103,3 +103,35 @@ def test_a_new_password_from_the_grown_up(learner, monkeypatch):
     assert learner.get("/api/me").status_code == 401
     assert learner.post("/api/login", json={"username": "Zoe", "password": "purple-otter-train"}).status_code == 200
     assert manage.main(["reset-password", "nobody"])
+
+
+def test_an_admin_has_everything_completed(learner, capsys):
+    learner.post("/api/exercises/hello/hint")
+    learner.post("/api/exercises/hello/complete", json={"code": "print(1)"})
+    before = learner.get("/api/me").json()
+    assert before["admin"] is False
+    last = before["chapters"][-1]["exercises"][-1]["id"]
+    assert learner.get(f"/api/exercises/{last}").status_code == 403
+
+    assert manage.main(["admin", "zoe"]) is None
+    now = learner.get("/api/me").json()  # without a new login
+    assert now["admin"] is True
+    assert all(c["unlocked"] and c["complete"] for c in now["chapters"])
+    exercises = [e for c in now["chapters"] for e in c["exercises"]]
+    assert all(e["stars"] == 3 for e in exercises) and now["stars"] == 3 * len(exercises)
+    assert learner.get(f"/api/exercises/{last}").status_code == 200
+    assert learner.put(f"/api/exercises/{last}/code", json={"code": "x = 1"}).status_code == 204
+    assert learner.get(f"/api/exercises/{last}").json()["code"] == "x = 1"
+    done = learner.post(f"/api/exercises/{last}/complete", json={"code": "x = 1"})
+    assert done.status_code == 200 and done.json()["chapter_completed"] is False
+
+    assert manage.main(["admin", "zoe", "--off"]) is None
+    after = learner.get("/api/me").json()
+    assert after["admin"] is False and after["chapters"][0]["exercises"][0]["stars"] == 2
+    assert not after["chapters"][-1]["unlocked"]
+    assert manage.main(["admin", "nobody"])
+
+
+def test_nobody_can_make_themselves_admin(client):
+    client.post("/api/signup", json={"username": "Eve", "password": "banana-split", "consent": "self", "admin": True})
+    assert client.get("/api/me").json()["admin"] is False

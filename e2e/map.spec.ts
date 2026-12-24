@@ -66,3 +66,21 @@ test('unknown addresses lead back to the map', async ({ page, player }) => {
   await page.goto('/nowhere')
   await expect(page.getByRole('heading', { name: 'This page ran away' })).toBeVisible()
 })
+
+test('an admin has everything completed and sees solutions at once', async ({ page, player }) => {
+  await page.route('**/api/me?*', async (route) => {
+    const answer = await route.fetch()
+    const me = await answer.json()
+    for (const chapter of me.chapters) {
+      Object.assign(chapter, { unlocked: true, complete: true })
+      for (const exercise of chapter.exercises) exercise.stars = 3
+    }
+    await route.fulfill({ response: answer, json: { ...me, admin: true } })
+  })
+  await page.goto('/')
+  await expect(page.getByText('Admin', { exact: true })).toBeVisible()
+  await expect(page.getByText('🔒')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Grand Blob of 3D' })).toBeVisible()
+  await player.open('hello')
+  await expect(page.getByRole('button', { name: 'Show the solution' })).toBeVisible()
+})

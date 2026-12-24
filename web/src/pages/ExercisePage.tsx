@@ -237,7 +237,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
           {hint && <p className="hint"><b>{t.hint}</b> {hint}</p>}
           <div className="lesson-help">
             {!hint && <button type="button" className="button-quiet" onClick={() => void askHint()}>{t.giveHint}</button>}
-            {tries >= TRIES_BEFORE_SOLUTION && <button type="button" className="button-quiet" onClick={() => void askSolution()}>{t.showSolution}</button>}
+            {(learner!.admin || tries >= TRIES_BEFORE_SOLUTION) && <button type="button" className="button-quiet" onClick={() => void askSolution()}>{t.showSolution}</button>}
           </div>
         </section>
 

@@ -46,7 +46,8 @@ def session_user(db, token):
     if not token:
         return None
     return db.execute(
-        "SELECT users.id, users.username, users.last_seen, users.privacy_version FROM sessions JOIN users ON users.id = user_id"
+        "SELECT users.id, users.username, users.last_seen, users.privacy_version, users.admin"
+        " FROM sessions JOIN users ON users.id = user_id"
         " WHERE token_hash = ? AND expires_at >= ?",
         (_token_hash(token), int(time.time())),
     ).fetchone()

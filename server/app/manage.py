@@ -47,6 +47,8 @@ def _parser():
     add("reset-password", "give a learner a new password", learner)
     add("export", "show everything stored about a learner", learner)
     add("delete", "delete a learner and all their progress", learner)
+    add("admin", "open every chapter for somebody, with everything completed", learner,
+        ("--off", {"action": "store_true", "help": "make them a normal learner again"}))
     add("backup", "make a copy of the database now")
     add("backups", "show all copies")
     add("restore", "put a copy back", ("file", {}))
@@ -100,7 +102,10 @@ def _with_database(connection, wanted):
         user = db.find_user(connection, wanted.username)
         if user is None:
             return "There is no learner with that name."
-        if wanted.command == "export":
+        if wanted.command == "admin":
+            connection.execute("UPDATE users SET admin = ? WHERE id = ?", (not wanted.off, user["id"]))
+            print(user["username"], "is a normal learner again." if wanted.off else "is an admin now.")
+        elif wanted.command == "export":
             print(progress.everything_about(connection, user["id"]))
         elif input(f"Delete {user['username']} and all their progress? Type the name again: ") == user["username"]:
             connection.execute("DELETE FROM users WHERE id = ?", (user["id"],))

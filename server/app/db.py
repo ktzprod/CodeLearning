@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS progress (
 """
 
 # Added after the first version. They stay empty for accounts that are older.
-NEW_USER_COLUMNS = {"consent_by": "TEXT", "consent_at": "TEXT", "privacy_version": "TEXT", "last_seen": "TEXT"}
+NEW_USER_COLUMNS = {"consent_by": "TEXT", "consent_at": "TEXT", "privacy_version": "TEXT", "last_seen": "TEXT",
+                    "admin": "INTEGER NOT NULL DEFAULT 0"}
 
 
 def path():

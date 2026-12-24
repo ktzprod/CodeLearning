@@ -10,6 +10,19 @@ def load(db, user_id):
     return {row["exercise_id"]: row for row in rows}
 
 
+def visible(db, user):
+    """What the learner sees. For an admin everything is done, also lessons that are added later.
+
+    Nothing is stored for this, so the admin's own progress is still there when the mark is taken away.
+    """
+    saved = load(db, user["id"])
+    if not user["admin"]:
+        return saved
+    empty = {"code": None, "hint_used": 0, "solution_seen": 0}
+    return {e.id: {**empty, **dict(saved.get(e.id, {})), "stars": 3}
+            for chapter in curriculum().chapters for e in chapter.exercises}
+
+
 def _done(saved, exercise):
     return exercise.id in saved and saved[exercise.id]["stars"] > 0
 
@@ -70,7 +83,7 @@ def update(db, user_id, exercise_id, **values):
 def everything_about(db, user_id):
     """All that is stored about a learner, as readable JSON. The password hash stays here."""
     account = dict(db.execute(
-        "SELECT username, created_at, last_seen, consent_by, consent_at, privacy_version FROM users WHERE id = ?",
+        "SELECT username, created_at, last_seen, consent_by, consent_at, privacy_version, admin FROM users WHERE id = ?",
         (user_id,)).fetchone())
     rows = [dict(row) for row in db.execute(
         "SELECT exercise_id, code, stars, hint_used, solution_seen FROM progress WHERE user_id = ?", (user_id,))]

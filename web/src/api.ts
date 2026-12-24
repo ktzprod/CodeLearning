@@ -20,7 +20,7 @@ export type Chapter = {
 export type Consent = 'self' | 'parent'
 export type Site = { invites: boolean; owner: string; contact: string; host: string }
 
-export type Learner = { consent_needed: boolean; username: string; stars: number; chapters: Chapter[] }
+export type Learner = { consent_needed: boolean; admin: boolean; username: string; stars: number; chapters: Chapter[] }
 
 export type Exercise = {
   id: string

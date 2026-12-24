@@ -309,3 +309,5 @@ button.tool:hover:enabled { background: var(--night-3); color: #fff; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.badge { padding: 2px 8px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; }
