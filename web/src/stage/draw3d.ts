@@ -69,9 +69,30 @@ export class Renderer3D implements Renderer {
   }
 
   private drawsWithoutGraphicsCard() {
-    const gl = this.renderer.getContext()
+    const gl = this.renderer.getContext() as WebGL2RenderingContext
     const info = gl.getExtension('WEBGL_debug_renderer_info')
-    return /swiftshader|llvmpipe|softpipe|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))
+    if (/swiftshader|llvmpipe|softpipe|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) return true
+    // Some browsers hide the name, so measure too: a graphics card needs about 1 ms for this.
+    const target = new THREE.WebGLRenderTarget(512, 512)
+    const work = new THREE.ShaderMaterial({
+      vertexShader: 'void main() { gl_Position = vec4(position.xy * 2., 0., 1.); }',
+      fragmentShader: 'void main() { vec4 v = gl_FragCoord * .01; for (int i = 0; i < 64; i++) v = sin(v.yzwx * 1.3 + float(i)); gl_FragColor = v; }',
+    })
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), work)
+    sheet.frustumCulled = false
+    let best = Infinity
+    this.renderer.setRenderTarget(target)
+    for (let i = 0; i < 4; i++) {
+      const start = performance.now()
+      this.renderer.render(sheet, this.camera)
+      this.renderer.readRenderTargetPixels(target, 0, 0, 1, 1, new Uint8Array(4)) // waits until it is drawn
+      if (i > 0) best = Math.min(best, performance.now() - start) // the first one also prepares the program
+    }
+    this.renderer.setRenderTarget(null)
+    target.dispose()
+    work.dispose()
+    sheet.geometry.dispose()
+    return best > 10
   }
 
   private setQuality(quality: Quality) {
