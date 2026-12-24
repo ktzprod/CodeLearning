@@ -62,7 +62,8 @@ jobs:
       - run: uv sync --locked
         working-directory: server
       - run: npx playwright install --with-deps ${{ matrix.project == 'edge' && 'msedge' || matrix.project == 'firefox' && 'firefox' || (matrix.project == 'safari' || matrix.project == 'tablet') && 'webkit' || 'chromium' }}
-      - run: npm run test:e2e -- --project=${{ matrix.project }}
+      # Firefox has no 3D without a screen, so it gets a virtual one.
+      - run: ${{ matrix.project == 'firefox' && 'xvfb-run -a' || '' }} npm run test:e2e -- --project=${{ matrix.project }} ${{ matrix.project == 'firefox' && '--headed' || '' }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -84,8 +85,9 @@ jobs:
       - name: Use it
         working-directory: deploy
         run: |
-          set -eux
-          ask() { curl --fail-with-body --silent --show-error --insecure --retry 10 --retry-all-errors "$@"; }
+          set -eEux
+          trap 'echo "::error title=Hosting check::Failed at: $BASH_COMMAND"' ERR
+          ask() { curl --fail-with-body --silent --show-error --insecure --retry 5 --retry-max-time 30 --retry-all-errors "$@"; }
           ask https://localhost/ | grep -q '<div id="root">'
           ask -I https://localhost/ | grep -i strict-transport-security
           ask -o /dev/null https://localhost/pyodide/pyodide.asm.wasm
