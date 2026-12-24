@@ -7,16 +7,17 @@ Learners from about 10 years old start with their first `print` in Python and fi
 ![The map, with the mascot and the first chapters](docs/map.png)
 ![An exercise about 3D terrain](docs/exercise-3d.png)
 
-> **Status:** first alpha. It runs on one computer and is not ready for the public internet yet. See [What is missing](#what-is-missing).
+> **Status:** ready for a beta with invited learners. [Put the site online](docs/hosting.md) explains how, and [What is missing](#what-is-missing) what remains.
 
 ## What it does
 
-- **Accounts without email.** A player name and a password are enough.
+- **Accounts without email.** A made-up player name and a password are enough. Learners can change their password, take their data along and delete their account.
 - **20 chapters, 67 exercises.** Finishing a chapter unlocks the next one. The server enforces this too.
 - **Three languages.** Choose Français, English or Español on the first page, or later on the map. Python's own words stay in English, like in real programs.
 - **Code runs when you say so.** Nothing runs while you write. Press Play or Ctrl+Enter, and the page shows the printed output, the variables in memory, and a 2D or 3D stage that marks the line of code it is playing.
 - **Real games.** When a program has an `update()` function, the stage runs it 30 times per second, with keyboard and touch controls.
 - **Funny progress.** A mascot grows from a Suspicious Egg to the Grand Blob of 3D, and each chapter adds strange loot to your shelf.
+- **Phones and tablets too.** Touch screens get bigger buttons, game keys and a row of the signs that Python needs.
 - **Friendly mistakes.** Errors are explained in simple words, and endless loops are stopped.
 
 | World | Chapters | Topics |
@@ -63,9 +64,13 @@ On Windows, first put the project's Node.js on the path of your terminal:
 | `npm run build` | Checks the types and builds the website into `web/dist` |
 | `npm run book` | Makes a PDF of all lessons in each language, in `books/`. See below |
 | `npm run test:server` | Tests the server, the Python runtime and the solution of every exercise |
-| `npm run test:e2e` | Builds the website into a folder for tests, and tests it with Playwright |
+| `npm run test:e2e` | Builds the website into a folder for tests, and tests it in every browser below |
+| `npm test` | Tests the server, then the website in Chromium and on a phone. The fastest full check |
+| `npm run test:load` | Lets 30 learners play at the same time and measures how long they wait |
 
-Playwright needs its browser once: `npx playwright install chromium`.
+The browsers are `chromium`, `edge`, `firefox`, `safari` (its engine, WebKit), `phone` and `tablet`. Add `-- --project=firefox` to test one of them. Playwright downloads them once with `npx playwright install chromium firefox webkit`, and uses the Edge of your computer.
+
+GitHub runs all of this on every push to `main` (`.github/workflows/tests.yml`), and also starts the hosting files as on a real server.
 
 ### Where things are
 
@@ -75,7 +80,8 @@ runtime/   the Python that runs learners' code: the stage, the runner and the ch
 server/    accounts, progress and unlocking (FastAPI and SQLite)
 web/       the website (React, CodeMirror, Pyodide and Three.js)
 e2e/       the Playwright tests
-scripts/   setup helpers and the PDF maker
+scripts/   setup helpers, the PDF maker and the load test
+deploy/    the files to put the site online
 ```
 
 Learners' code runs in their own browser, in Python compiled to WebAssembly ([Pyodide](https://pyodide.org)). It never runs on the server.
@@ -110,19 +116,32 @@ The words of the website are in `web/src/texts.ts`, and the messages of the Pyth
 
 ## Accounts and data
 
-Progress is stored in `data/codelearning.db`, which git ignores. Copy that file to make a backup.
+Everything is stored in `data/codelearning.db`, which git ignores.
 
-There is no email, so a grown-up resets a forgotten password on the computer that runs the server:
+There is no email, so the grown-up who runs the server helps with the rest:
 
 ```
-uv run --directory server python -m app.reset_password <player name>
+uv run --directory server python -m app.manage --help
 ```
+
+It resets passwords, makes admins, makes invitation codes, shows or deletes everything about a learner, and makes and restores backups.
+
+**Admins.** An admin finds every chapter open and completed, and can see every solution at once. Their real progress is kept, and `--off` brings it back:
+
+```
+uv run --directory server python -m app.manage admin <player name>
+```
+
+**Agreement.** Nobody can join without agreeing to the privacy page. Learners under 15 agree together with a parent. When you change `web/src/pages/privacyTexts.ts`, change its date there and in `server/app/accounts.py`: everybody is then asked again.
 
 | Setting | Meaning |
 | --- | --- |
 | `CODELEARNING_DB` | Another place for the database |
 | `CODELEARNING_HTTPS=1` | Sends the login cookie over HTTPS only. Use it when the site has HTTPS |
 | `CODELEARNING_SIGNUPS_PER_HOUR` | New players allowed from one address each hour. 60 if not set |
+| `CODELEARNING_INVITES=1` | Only people with an invitation code can join |
+| `CODELEARNING_OWNER`, `CODELEARNING_CONTACT`, `CODELEARNING_HOST` | Who runs the site, how to reach them, and who hosts it. Shown on the privacy page |
+| `CODELEARNING_BACKUPS` | Another folder for the backups |
 
 ## Security
 
@@ -134,6 +153,6 @@ uv run --directory server python -m app.reset_password <player name>
 
 ## What is missing
 
-- Hosting, HTTPS, automatic backups and a privacy policy. Rules for children's data apply before opening it to the public.
-- Learners cannot change their password or delete their account by themselves.
+- Somebody who knows the law for children's data must check the privacy page before the site opens.
+- The site knows that a parent agreed, but it cannot prove who ticked the box. Giving invitation codes to parents and teachers only makes this stronger.
 - Answers are checked in the browser, so a learner who knows web tools could mark an exercise as solved without solving it.
