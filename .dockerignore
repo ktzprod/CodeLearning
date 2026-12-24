@@ -1,0 +1,15 @@
+# Only what the image needs. Accounts and secrets must never end up in it.
+*
+!package.json
+!package-lock.json
+!scripts/copy-pyodide.mjs
+!runtime
+!web
+!content
+!server/pyproject.toml
+!server/uv.lock
+!server/app
+**/node_modules
+**/dist*
+**/__pycache__
+web/public/pyodide

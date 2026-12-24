@@ -1,0 +1,52 @@
+# The site on one small Linux server. See docs/hosting.md.
+name: codelearning
+
+x-site: &site
+  build: ..
+  image: codelearning
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  volumes: [data:/data]
+  logging: &small-logs
+    options: { max-size: 5m, max-file: "3" }
+
+services:
+  site:
+    <<: *site
+    environment:
+      CODELEARNING_HTTPS: "1"
+      CODELEARNING_INVITES: ${INVITES:-1}
+      CODELEARNING_OWNER: ${OWNER:?Fill in deploy/.env first}
+      CODELEARNING_CONTACT: ${CONTACT:?Fill in deploy/.env first}
+      CODELEARNING_HOST: ${HOSTING_COMPANY:-}
+
+  # Every day: a backup, and forgetting accounts that nobody uses.
+  daily:
+    <<: *site
+    command: ["python", "-m", "app.manage", "daily", "--forever"]
+    healthcheck: { disable: true }
+    depends_on:
+      site: { condition: service_healthy }
+
+  # Gets and renews the HTTPS certificate by itself.
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?Fill in deploy/.env first}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    logging: *small-logs
+    depends_on: [site]
+
+volumes:
+  data:
+  certificates:
