@@ -1,5 +1,6 @@
 """The web server: accounts, lessons and progress. It also serves the built website."""
 
+import mimetypes
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -16,6 +17,11 @@ from .curriculum import curriculum
 SITE = Path(__file__).resolve().parents[2] / "web" / "dist"
 COOKIE = "codelearning_session"
 SECURE_COOKIE = os.environ.get("CODELEARNING_HTTPS") == "1"
+
+# Windows and older Pythons do not know these types, and browsers refuse to run
+# scripts and WebAssembly that are sent with the wrong one.
+for extension, kind in {".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm"}.items():
+    mimetypes.add_type(kind, extension)
 
 
 @asynccontextmanager
