@@ -16,6 +16,7 @@ messages = [
   "No veo ninguna pared. Dibuja un Box para cada #.",
   "Faltan paredes. Cuento {len(mine)} de {len(good)}.",
   "Algunas paredes están mal colocadas o sobre un camino. Revisa x e y.",
+  "Cada pared debe medir 40 por 40 y ser 'gray'.",
 ]
 
 [grid-walls]

@@ -15,7 +15,7 @@ hint = "if ball.y < 0.5: después ball.y = 0.5 y speed_y = -speed_y * 0.8"
 messages = [
   "¡La pelota atravesó el suelo! Ponla otra vez en 0.5.",
   "La pelota debe volver a subir. Dale la vuelta a speed_y.",
-  "Cada rebote debe ser más bajo. Multiplica por 0.8.",
+  "Cada rebote debe conservar 0.8 de la velocidad. Multiplica por 0.8.",
   "Los rebotes deben ser cada vez más pequeños.",
 ]
 

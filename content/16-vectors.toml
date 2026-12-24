@@ -264,7 +264,7 @@ check = '''
 for a, b, good in (((1, 2, 3), (4, 5, 6), 32), ((1, 0, 0), (0, 1, 0), 0), ((0, 0, 1), (0, 0, -1), -1)):
     answer = call("dot", a, b)
     expect(close(answer, good), f"dot({a}, {b}) should be {good}, but it returned {answer}.")
-for to_player, good in (((0, 0, 1), True), ((0.6, 0, 0.8), True), ((1, 0, 0), False), ((0, 0, -1), False)):
+for to_player, good in (((0, 0, 1), True), ((0.6, 0, 0.8), True), ((1, 0, 0), False), ((0, 0, -1), False), ((0.8, 0, 0.6), False), ((0.6, 0.4, 0.69), False), ((0.6, 0.35, 0.72), True)):
     expect(bool(call("can_see", (0, 0, 1), to_player)) == good, f"can_see((0, 0, 1), {to_player}) should be {good}.")
 '''
 hint = "dot adds three products. can_see returns dot(looking, to_player) > 0.7"

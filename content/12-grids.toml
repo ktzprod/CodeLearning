@@ -50,6 +50,7 @@ mine = {(b.x, b.y) for b in things("box")}
 expect(mine, "I don't see any walls. Draw a Box for every #.")
 expect(len(mine) >= len(good), f"Some walls are missing. I count {len(mine)} of {len(good)}.")
 expect(mine == good, "Some walls are in the wrong place, or are on a path. Check x and y.")
+expect(all((b.width, b.height, b.color) == (40, 40, "gray") for b in things("box")), "Each wall should be 40 by 40 and 'gray'.")
 '''
 hint = "Replace print with: if level[row][column] == \"#\": and draw the Box under it."
 

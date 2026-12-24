@@ -156,5 +156,7 @@ expect(get("dino").size == 100, f"The dino's size is {get('dino').size}. It shou
 expect(get("power") == 120, f"power is {get('power')}. It should be 20 plus 100.")
 rerun(power=1)
 expect(get("power") == 101, "Add 100 to power with +=")
+big = [f for f in me.frames if any(t["id"] == get("dino")._id and t["w"] == 100 for t in f["things"])]
+expect(any(f["seconds"] >= 1 for f in big), "Add wait(1) at the end, so we can admire the big dino.")
 '''
 hint = "dino.size *= 2 multiplies the size by 2."

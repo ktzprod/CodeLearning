@@ -191,11 +191,12 @@ expect(get("score") >= 1, "The first apple falls right into the basket. That sho
 expect(get("score") <= 2, "Each apple gives only one point. Send it back to the top at once.")
 basket.x = 5000
 score = get("score")
-places = set()
+places, heights = set(), []
 for i in range(400):
     play(1)
-    expect(apple.y >= -170, "A missed apple should come back at the top.")
     places.add(apple.x)
+    heights.append(apple.y)
+expect(min(heights) >= -170 and max(heights) >= 140, "A missed apple should come back at the top.")
 expect(get("score") == score, "Missed apples should not give points.")
 expect(len(places) >= 3, "Choose a new random x each time.")
 expect(all(-150 <= x <= 150 for x in places), "x should be between -150 and 150.")

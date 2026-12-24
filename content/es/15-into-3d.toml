@@ -15,6 +15,7 @@ hint = "Copia la línea dos veces. El segundo número es y, y el cuarto es el ta
 messages = [
   "Veo {len(cubes)} cubos. Un muñeco de nieve necesita 3.",
   "Revisa los números: y es 0, 1.75, 3 y los tamaños son 2, 1.5, 1. x y z se quedan en 0.",
+  "Un muñeco de nieve se hace con cubos 'white'.",
 ]
 
 [staircase]

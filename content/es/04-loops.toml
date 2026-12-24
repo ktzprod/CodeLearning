@@ -20,6 +20,7 @@ hint = "Escribe for i in range(10): encima del movimiento, y pon 4 espacios dela
 messages = [
   "Usa un bucle for.",
   "El caracol se detuvo en {get('snail').x}. La bandera está en 150.",
+  "El caracol debe hacer 10 movimientos de 30.",
   "Basta con un movimiento dentro del bucle.",
 ]
 
@@ -87,4 +88,5 @@ messages = [
   "Veo {len(places)} extraterrestres en lugares diferentes. Necesitamos 4 x 6 = 24.",
   "Debe haber 6 columnas y 4 filas.",
   "Deja 40 entre las filas.",
+  "Deja 50 entre las columnas.",
 ]

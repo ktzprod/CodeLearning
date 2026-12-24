@@ -138,9 +138,12 @@ hero, zombie = get("hero"), get("zombie")
 zombie.x, zombie.y, hero.x, hero.y = 0, 0, 30, 40
 call("chase", zombie, hero, 5)
 expect(close((zombie.x, zombie.y), (3, 4)), f"From (0, 0) towards (30, 40) with speed 5, the zombie should be at (3, 4), not ({zombie.x:.1f}, {zombie.y:.1f}).")
-zombie.x, zombie.y = hero.x, hero.y
-call("chase", zombie, hero, 5)
-expect((zombie.x, zombie.y) == (hero.x, hero.y), "When the zombie has arrived, it should stay there.")
+places = []
+for gap in (0, 3):
+    zombie.x, zombie.y = hero.x - gap, hero.y
+    call("chase", zombie, hero, 5)
+    places.append(hero.x - zombie.x)
+expect(places == [0, 3] and zombie.y == hero.y, "When the zombie has arrived, it should stay there.")
 '''
 hint = "if distance >= speed: then hunter.x += dx / distance * speed, and the same for y"
 
@@ -216,7 +219,8 @@ def update():
 '''
 check = '''
 for mood, distance, good in (("patrol", 200, "patrol"), ("patrol", 100, "patrol"), ("patrol", 50, "chase"),
-                             ("chase", 50, "chase"), ("chase", 100, "chase"), ("chase", 200, "patrol")):
+                             ("chase", 50, "chase"), ("chase", 100, "chase"), ("chase", 200, "patrol"),
+                             ("patrol", 81, "patrol"), ("patrol", 79, "chase"), ("chase", 149, "chase"), ("chase", 151, "patrol")):
     answer = call("next_mood", mood, distance)
     expect(answer == good, f"In mood {mood!r} at distance {distance}, the next mood is {good!r}, but you returned {answer!r}.")
 '''

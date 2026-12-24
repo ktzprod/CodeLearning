@@ -15,6 +15,7 @@ hint = "Copie la ligne deux fois. Le deuxième nombre est y, et le quatrième es
 messages = [
   "Je vois {len(cubes)} cubes. Un bonhomme de neige en a besoin de 3.",
   "Vérifie les nombres : y vaut 0, 1.75, 3 et les tailles sont 2, 1.5, 1. x et z restent à 0.",
+  "Un bonhomme de neige est fait de cubes 'white'.",
 ]
 
 [staircase]

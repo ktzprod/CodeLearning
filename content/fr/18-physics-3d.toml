@@ -15,7 +15,7 @@ hint = "if ball.y < 0.5: puis ball.y = 0.5 et speed_y = -speed_y * 0.8"
 messages = [
   "La balle a traversé le sol ! Remets-la à 0.5.",
   "La balle doit remonter en rebondissant. Inverse speed_y.",
-  "Chaque rebond doit être plus bas. Multiplie par 0.8.",
+  "Chaque rebond doit garder 0.8 de la vitesse. Multiplie par 0.8.",
   "Les rebonds doivent devenir de plus en plus petits.",
 ]
 

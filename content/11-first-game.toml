@@ -40,8 +40,12 @@ expect(sorted(m.x for m in meteors) == [-160, -80, 0, 80, 160], "Put them at x =
 start = [m.y for m in meteors]
 play(1)
 expect(all(a - m.y == 4 for a, m in zip(start, meteors)), "Every meteor should fall by 4 per tick.")
-play(300)
-expect(all(-160 <= m.y <= 160 for m in meteors), "Meteors below BOTTOM should return to TOP.")
+highest = []
+for i in range(300):
+    play(1)
+    inside = all(-160 <= m.y <= 160 for m in meteors)
+    highest.append(max(m.y for m in meteors) if inside else 999)
+expect(140 <= max(highest[60:]) <= 160, "Meteors below BOTTOM should return to TOP.")
 '''
 hint = "Use for i in range(5) and x = -160 + i * 80. Add an if inside the loop of update."
 
@@ -194,7 +198,7 @@ play(1)
 expect(bullets and bullets[0].y - y == 8, "A bullet should fly up by 8 per tick.")
 play(40)
 expect(get("score") == 1, f"A hit should give 1 point, but score is {get('score')}.")
-expect(alien.x != 0, "After a hit, the alien should jump to a random x.")
+expect(alien.x != 0 and -150 <= alien.x <= 150, "After a hit, the alien should jump to a random x.")
 expect(len(bullets) == 0, "Remove the bullet from the list after a hit.")
 expect(len(things("sprite")) == 2, "Take the bullet off the stage too, with bullet.remove().")
 alien.x = 5000

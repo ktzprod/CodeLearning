@@ -58,7 +58,7 @@ messages = [
   "Sin la tecla espacio, el canguro se queda en el suelo.",
   "Al pulsar espacio, el canguro debe saltar.",
   "¡El canguro está volando! Solo puede saltar cuando hero.y == -100.",
-  "Salta más alto: pon speed_y en 12.",
+  "El salto no tiene la altura correcta. Pon speed_y en 12.",
   "El canguro debe volver a caer al suelo.",
 ]
 [jump.code]

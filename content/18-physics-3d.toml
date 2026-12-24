@@ -47,7 +47,7 @@ expect(min(heights) >= 0.5, "The ball fell through the floor! Put it back at 0.5
 first = heights.index(0.5)
 second_top = max(heights[first:])
 expect(second_top > 1.5, "The ball should bounce up again. Turn speed_y around.")
-expect(second_top < 4.5, "Each bounce should be lower. Multiply by 0.8.")
+expect(2.9 < second_top < 3.35, "Each bounce should keep 0.8 of the speed. Multiply by 0.8.")
 expect(max(heights[-60:]) < second_top, "The bounces should become smaller and smaller.")
 '''
 hint = "if ball.y < 0.5: then ball.y = 0.5 and speed_y = -speed_y * 0.8"

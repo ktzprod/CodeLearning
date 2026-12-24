@@ -96,7 +96,7 @@ check = '''
 fox, pizza = get("fox"), get("pizza")
 expect((pizza.x, pizza.y) == (100, 80), "No cheating! The pizza must stay at 100, 80.")
 expect(len(me.frames) > 1, "The fox did not move. Use fox.move().")
-expect(touching(fox, pizza), f"The fox stopped at {fox.x}, {fox.y}. The pizza is at 100, 80.")
+expect(close((fox.x, fox.y), (100, 80)), f"The fox stopped at {fox.x}, {fox.y}. The pizza is at 100, 80.")
 '''
 hint = "One move can go right by 100, and another can go up by 80."
 

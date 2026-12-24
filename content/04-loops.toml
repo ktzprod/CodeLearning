@@ -35,6 +35,8 @@ for i in range(10):
 check = '''
 expect(uses("for"), "Use a for loop.")
 expect(get("snail").x == 150, f"The snail stopped at {get('snail').x}. The flag is at 150.")
+places = {t["x"] for f in me.frames for t in f["things"] if t["id"] == get("snail")._id}
+expect(places == set(range(-120, 151, 30)), "The snail should make 10 moves of 30.")
 expect(me.source.count("move") <= 2, "One move inside the loop is enough.")
 '''
 hint = "Write for i in range(10): above the move, and put 4 spaces before the move."
@@ -156,6 +158,7 @@ places = {(t.x, t.y) for t in things("sprite")}
 expect(len(places) == 24, f"I see {len(places)} aliens in different places. We need 4 x 6 = 24.")
 xs, ys = sorted({x for x, y in places}), sorted({y for x, y in places})
 expect(len(xs) == 6 and len(ys) == 4, "There should be 6 columns and 4 rows.")
-expect(ys[1] - ys[0] == 40, "Leave 40 between the rows.")
+expect(all(b - a == 40 for a, b in zip(ys, ys[1:])), "Leave 40 between the rows.")
+expect(all(b - a == 50 for a, b in zip(xs, xs[1:])), "Leave 50 between the columns.")
 '''
 hint = "Put for row in range(4): around your loop, and use 100 - row * 40 for y."

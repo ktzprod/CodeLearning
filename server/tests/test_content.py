@@ -87,3 +87,42 @@ def test_translations_have_no_leftovers():
 def test_a_missing_message_is_noticed():
     with pytest.raises(ValueError, match="2 messages, but 1"):
         translate_check("expect(a, 'x')\nexpect(b, 'y')", ["z"])
+
+
+# Answers that are nearly right. Each one changes something in the solution.
+NEARLY_RIGHT = [
+    ("fox-walk", "fox.move(0, 80)", "fox.move(0, 100)"),
+    ("change-variable", "power += 100\nwait(1)", "power += 100"),
+    ("for-range", "range(10):\n    snail.move(30, 0)", "range(1):\n    snail.move(300, 0)"),
+    ("nested-loops", "column * 50", "column * 45"),
+    ("jump", "speed_y = 12", "speed_y = 11"),
+    ("jump", "speed_y = 12", "speed_y = 13"),
+    ("catch-game", "apple.y = TOP", "apple.y = 0"),
+    ("enemy-list", "meteor.y = TOP", "meteor.y = 0"),
+    ("draw-map", "40, 40, \"gray\"", "30, 30, \"gray\""),
+    ("draw-map", "\"gray\"", "\"red\""),
+    ("chase", "distance >= speed", "distance > 0"),
+    ("state-machine", "distance < 80", "distance < 60"),
+    ("state-machine", "distance > 150", "distance > 180"),
+    ("first-cube", "1.5, \"white\"", "1.5, \"red\""),
+    ("dot-product", "> 0.7", "> 0.5"),
+    ("bounce-3d", "* 0.8", "* 0.9"),
+    ("bounce-3d", "* 0.8", "* 0.7"),
+]
+
+
+@pytest.mark.parametrize(("exercise_id", "right", "wrong"), NEARLY_RIGHT)
+def test_nearly_right_is_not_right(exercise_id, right, wrong):
+    exercise = curriculum().find(exercise_id)[1]
+    assert right in exercise.solution
+    assert not Runner().check(exercise.solution.replace(right, wrong), exercise.check)["passed"]
+
+
+def test_the_fox_may_take_another_way_to_the_pizza():
+    exercise = curriculum().find("fox-walk")[1]
+    start = 'pizza = Sprite("🍕", 100, 80)\nfox = Sprite("🦊", 0, 0)\n'
+    steps = "fox.move(50, 0)\nfox.move(50, 0)\nfox.move(0, 50)\nfox.move(0, {})"
+    assert Runner().check(start + steps.format(30), exercise.check)["passed"]
+    verdict = Runner().check(start + steps.format(50), exercise.check)
+    assert not verdict["passed"]
+    assert "100, 100" in verdict["message"]

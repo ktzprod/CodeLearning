@@ -86,6 +86,7 @@ messages = [
   "La taille du dino est {get('dino').size}. Elle devrait être le double de 50.",
   "power vaut {get('power')}. Ça devrait être 20 plus 100.",
   "Ajoute 100 à power avec +=",
+  "Ajoute wait(1) à la fin, pour qu'on puisse admirer le grand dino.",
 ]
 [change-variable.code]
 "# Double dino.size and add 100 to power" = "# Double dino.size et ajoute 100 à power"

@@ -158,7 +158,7 @@ for i in range(20):
     play(1, "space")
     top = max(top, hero.y)
 expect(top < 10, "The kangaroo is flying! It may only jump when hero.y == -100.")
-expect(top > -50, "Jump higher: set speed_y to 12.")
+expect(-20 < top < -10, "The jump has the wrong height. Set speed_y to 12.")
 play(60)
 expect(hero.y == -100, "The kangaroo should land again.")
 '''

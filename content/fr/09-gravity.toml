@@ -58,7 +58,7 @@ messages = [
   "Sans la touche espace, le kangourou reste au sol.",
   "Appuyer sur espace doit faire sauter le kangourou.",
   "Le kangourou vole ! Il ne peut sauter que quand hero.y == -100.",
-  "Saute plus haut : mets speed_y à 12.",
+  "Le saut n'a pas la bonne hauteur. Mets speed_y à 12.",
   "Le kangourou doit retomber au sol.",
 ]
 [jump.code]

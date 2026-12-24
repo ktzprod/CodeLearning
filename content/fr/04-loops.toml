@@ -20,6 +20,7 @@ hint = "Écris for i in range(10): au-dessus du déplacement, et mets 4 espaces 
 messages = [
   "Utilise une boucle for.",
   "L'escargot s'est arrêté en {get('snail').x}. Le drapeau est en 150.",
+  "L'escargot doit faire 10 déplacements de 30.",
   "Un seul déplacement dans la boucle suffit.",
 ]
 
@@ -87,4 +88,5 @@ messages = [
   "Je vois {len(places)} extraterrestres à des endroits différents. Il en faut 4 x 6 = 24.",
   "Il doit y avoir 6 colonnes et 4 rangées.",
   "Laisse 40 entre les rangées.",
+  "Laisse 50 entre les colonnes.",
 ]
