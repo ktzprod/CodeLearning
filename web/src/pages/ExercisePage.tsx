@@ -18,7 +18,6 @@ const ENDLESS: PythonError = {
   hint: 'Look at your while loop. Does something change inside it?',
   line: null,
 }
-const RUN_DELAY = 450
 const SAVE_DELAY = 1200
 const TRIES_BEFORE_SOLUTION = 2
 
@@ -65,7 +64,10 @@ function Workshop({ exercise }: { exercise: Exercise }) {
   const [variables, setVariables] = useState<Variable[]>([])
   const [line, setLine] = useState<number | null>(null)
   const [status, setStatus] = useState('Python is waking up…')
-  const [advice, setAdvice] = useState<Advice>({ mood: 'happy', text: 'Change the code and watch the stage!' })
+  const [playing, setPlaying] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const lastRun = useRef(0)
+  const [advice, setAdvice] = useState<Advice>({ mood: 'happy', text: 'Press Play to see what your code does.' })
   const [tries, setTries] = useState(0)
   const [checking, setChecking] = useState(false)
   const [hint, setHint] = useState(exercise.hint)
@@ -81,30 +83,46 @@ function Workshop({ exercise }: { exercise: Exercise }) {
   useEffect(() => {
     const created = new PythonEngine()
     setEngine(created)
+    created.whenReady().then(() => setStatus(''), () => setStatus('Python could not start. Try to reload the page.'))
     return () => created.close()
   }, [])
 
-  // Run the program a moment after the last change.
-  useEffect(() => {
+  /** Run the program from its first line. Only the learner starts this. */
+  const play = useCallback(async () => {
     if (!engine) return
-    let cancelled = false
-    const timer = setTimeout(async () => {
-      try {
-        const next = await engine.run(code)
-        if (cancelled) return
-        setResult(next)
-        setOutput(next.output)
-        setError(next.error)
-        setVariables(next.variables)
-        setStatus('')
-      } catch (reason) {
-        if (cancelled || reason instanceof RestartedError) return
-        if (reason instanceof TooSlowError) setError(ENDLESS)
-        else setStatus('Python could not start. Try to reload the page.')
+    const run = ++lastRun.current
+    setBusy(true)
+    try {
+      const next = await engine.run(latest.current)
+      if (run !== lastRun.current) return
+      setResult(next)
+      setOutput(next.output)
+      setError(next.error)
+      setVariables(next.variables)
+      setPlaying(next.frames.length > 0)
+    } catch (reason) {
+      if (run !== lastRun.current) return
+      if (reason instanceof TooSlowError) {
+        setPlaying(false)
+        setError(ENDLESS)
       }
-    }, RUN_DELAY)
-    return () => { cancelled = true; clearTimeout(timer) }
-  }, [code, engine])
+    } finally {
+      if (run === lastRun.current) setBusy(false)
+    }
+  }, [engine])
+
+  const stop = useCallback(() => {
+    lastRun.current++ // forget a run that is still on its way
+    setBusy(false)
+    setPlaying(false)
+    setLine(null)
+  }, [])
+
+  // Nothing runs while the learner is writing.
+  const write = useCallback((text: string) => {
+    setCode(text)
+    stop()
+  }, [stop])
 
   // Save the code a moment later, and also when leaving the page.
   const save = useCallback(() => {
@@ -121,17 +139,24 @@ function Workshop({ exercise }: { exercise: Exercise }) {
 
   const onTick = useCallback((tick: TickResult) => {
     if (tick.output) setOutput((before) => (before + tick.output).slice(-4000))
-    if (tick.error) setError(tick.error)
+    if (tick.error) {
+      setError(tick.error)
+      setPlaying(false)
+    }
     setVariables((before) => (JSON.stringify(before) === JSON.stringify(tick.variables) ? before : tick.variables))
   }, [])
   const onTickFailed = useCallback((reason: Error) => {
+    setPlaying(false)
     if (reason instanceof TooSlowError) setError(ENDLESS)
   }, [])
+  const onEnd = useCallback(() => setPlaying(false), [])
 
   async function check() {
     if (!engine || checking) return
+    stop()
     setChecking(true)
     const answer = code
+    let endless = false
     try {
       const verdict = await engine.check(answer, exercise.check)
       if (verdict.passed) {
@@ -146,15 +171,17 @@ function Workshop({ exercise }: { exercise: Exercise }) {
         setAdvice({ mood: 'oops', text: verdict.message })
       }
     } catch (reason) {
-      const text = reason instanceof TooSlowError ? `${ENDLESS.message} ${ENDLESS.hint}`
+      endless = reason instanceof TooSlowError
+      if (endless) setError(ENDLESS)
+      const text = endless ? `${ENDLESS.message} ${ENDLESS.hint}`
         : reason instanceof RestartedError ? 'Python had to restart. Try again!'
         : (reason as Error).message
       setTries((n) => n + 1)
       setAdvice({ mood: 'oops', text })
     } finally {
-      // The check used the same stage, so start the learner's program again.
-      engine.run(latest.current).then(setResult, () => {})
       setChecking(false)
+      // Show the program that was just checked.
+      if (!endless) void play()
     }
   }
 
@@ -169,7 +196,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
   async function askSolution() {
     if (!confirm('See the solution? It replaces your code, and this exercise then gives 1 star.')) return
     try {
-      setCode((await api.solution(exercise.id)).solution)
+      write((await api.solution(exercise.id)).solution)
       setAdvice({ mood: 'happy', text: 'Read it line by line. Can you explain each one?' })
     } catch (reason) {
       setAdvice({ mood: 'oops', text: (reason as Error).message })
@@ -177,7 +204,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
   }
 
   function reset() {
-    if (confirm('Start again with the first code? Your changes will be lost.')) setCode(exercise.starter)
+    if (confirm('Start again with the first code? Your changes will be lost.')) write(exercise.starter)
   }
 
   return (
@@ -209,8 +236,13 @@ function Workshop({ exercise }: { exercise: Exercise }) {
         </section>
 
         <section className="coding" aria-label="Your code">
-          <div className="panel-title"><h2>Your code</h2><button type="button" className="tool" onClick={reset}>Start again</button></div>
-          <Editor code={code} onChange={setCode} runningLine={error ? null : line} errorLine={error?.line ?? null} />
+          <div className="panel-title"><h2>Your code</h2>
+            <button type="button" className="tool" onClick={reset}>Start again</button>
+            {playing
+              ? <button type="button" className="play play-stop" onClick={stop}><span aria-hidden="true">■</span> Stop</button>
+              : <button type="button" className="play" onClick={() => void play()} disabled={!!status || busy || checking} title="Ctrl + Enter"><span aria-hidden="true">▶</span> Play</button>}
+          </div>
+          <Editor code={code} onChange={write} onPlay={() => { if (!status && !checking) void play() }} runningLine={error ? null : line} errorLine={error?.line ?? null} />
           <div className="verdict">
             <Mascot chapters={Math.max(1, finished)} mood={advice.mood} size={68} />
             <p role="status" data-testid="advice">{advice.text}</p>
@@ -219,11 +251,12 @@ function Workshop({ exercise }: { exercise: Exercise }) {
         </section>
 
         <div className="effects">
-          {engine && <Stage view={exercise.view} result={result} engine={engine} onLine={setLine} onTick={onTick} onTickFailed={onTickFailed} />}
+          {engine && <Stage view={exercise.view} result={result} playing={playing} onPlay={() => void play()} canPlay={!status && !busy && !checking}
+            engine={engine} onLine={setLine} onTick={onTick} onTickFailed={onTickFailed} onEnd={onEnd} />}
           <section className="console" aria-label="Output">
             <h2>Output</h2>
             {status && <p className="console-status" role="status">{status}</p>}
-            <pre data-testid="output" tabIndex={0}>{output || (!status && !error ? <span className="quiet">Nothing printed yet.</span> : '')}</pre>
+            <pre data-testid="output" tabIndex={0}>{output || (!status && !error ? <span className="quiet">{result ? 'Nothing printed.' : 'Press Play to run your code.'}</span> : '')}</pre>
             {error && (
               <div className="python-error" role="alert">
                 <b>{error.type}{error.line ? ` on line ${error.line}` : ''}</b>

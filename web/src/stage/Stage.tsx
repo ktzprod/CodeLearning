@@ -14,17 +14,29 @@ const BUTTONS = [
   { name: 'right', sign: '→' }, { name: 'space', sign: 'space' },
 ]
 
+/** What the stage shows before the first run. */
+const EMPTY: RunResult = {
+  output: '', error: null, variables: [], live: false,
+  frames: [{ things: [], camera: { x: 6, y: 6, z: 10, target: [0, 0, 0] }, background: 'day', seconds: 0, line: null }],
+}
+
 type Props = {
   view: View
   result: RunResult | null
+  /** False freezes the picture, for example while the learner is writing. */
+  playing: boolean
+  onPlay: () => void
+  canPlay: boolean
   engine: PythonEngine
   /** The line of code behind the picture on stage, or null. */
   onLine: (line: number | null) => void
   onTick: (tick: TickResult) => void
   onTickFailed: (error: Error) => void
+  /** The last picture of a program that ends has been shown. */
+  onEnd: () => void
 }
 
-export function Stage({ view, result, engine, onLine, onTick, onTickFailed }: Props) {
+export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, onTick, onTickFailed, onEnd }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
   const box = useRef<HTMLDivElement>(null)
@@ -35,14 +47,13 @@ export function Stage({ view, result, engine, onLine, onTick, onTickFailed }: Pr
   const [showGrid, setShowGrid] = useState(true)
   const [slow, setSlow] = useState(false)
   const [focused, setFocused] = useState(false)
-  const [round, setRound] = useState(0)
   const [summary, setSummary] = useState('The stage is empty.')
 
   // The animation loop reads these without having to start again.
-  const options = useRef({ showGrid, slow })
-  options.current = { showGrid, slow }
-  const handlers = useRef({ onLine, onTick, onTickFailed })
-  handlers.current = { onLine, onTick, onTickFailed }
+  const options = useRef({ showGrid, slow, playing })
+  options.current = { showGrid, slow, playing }
+  const handlers = useRef({ onLine, onTick, onTickFailed, onEnd })
+  handlers.current = { onLine, onTick, onTickFailed, onEnd }
 
   useEffect(() => {
     let cancelled = false
@@ -68,8 +79,10 @@ export function Stage({ view, result, engine, onLine, onTick, onTickFailed }: Pr
   }, [view])
 
   useEffect(() => {
-    if (!result || !rendererReady || result.frames.length === 0) return
-    const frames = result.frames
+    if (!rendererReady) return
+    const shown = result ?? EMPTY
+    const frames = shown.frames
+    if (frames.length === 0) return
     let animation = 0
     let stopped = false
     let described = -1
@@ -82,6 +95,7 @@ export function Stage({ view, result, engine, onLine, onTick, onTickFailed }: Pr
     // --- a program that ends: play its frames like a film ---
     let index = 0
     let startedAt = performance.now()
+    let ended = shown === EMPTY
     const film = (now: number) => {
       const pace = options.current.slow ? 3 : 1
       let duration = frames[index].seconds * 1000 * pace
@@ -98,6 +112,10 @@ export function Stage({ view, result, engine, onLine, onTick, onTickFailed }: Pr
       if (described !== index) {
         described = index
         announce(frames[index])
+      }
+      if (!ended && index === frames.length - 1) {
+        ended = true
+        handlers.current.onEnd()
       }
     }
 
@@ -141,9 +159,16 @@ export function Stage({ view, result, engine, onLine, onTick, onTickFailed }: Pr
       }
     }
 
+    let frozen: Frame | null = null
     const loop = (now: number) => {
-      if (result.live) game(now)
-      else film(now)
+      if (options.current.playing || ended) {
+        if (shown.live) game(now)
+        else film(now)
+      } else {
+        // Stopped: keep the picture, but still allow looking around it.
+        frozen ??= shown.live ? current : frames[index]
+        renderer.current?.draw(frozen, options.current.showGrid)
+      }
       animation = requestAnimationFrame(loop)
     }
     animation = requestAnimationFrame(loop)
@@ -151,7 +176,7 @@ export function Stage({ view, result, engine, onLine, onTick, onTickFailed }: Pr
       stopped = true
       cancelAnimationFrame(animation)
     }
-  }, [result, rendererReady, engine, view, round])
+  }, [result, rendererReady, engine, view])
 
   const press = useCallback((name: string, down: boolean) => {
     if (down) keys.current.add(name)
@@ -165,7 +190,7 @@ export function Stage({ view, result, engine, onLine, onTick, onTickFailed }: Pr
     press(name, event.type === 'keydown')
   }
 
-  const live = result?.live ?? false
+  const live = playing && (result?.live ?? false)
 
   return (
     <section className="stage-panel" aria-label="Stage">
@@ -178,11 +203,13 @@ export function Stage({ view, result, engine, onLine, onTick, onTickFailed }: Pr
       >
         <canvas ref={canvas} role="img" aria-label={summary} data-testid="stage" />
         {view === '3d' && <canvas ref={overlay} aria-hidden="true" />}
-        {live && !focused && <p className="stage-tip">Click here to play</p>}
+        {!result && canPlay && (
+          <button type="button" className="stage-play" onClick={() => { box.current?.focus(); onPlay() }} aria-label="Play on the stage"><span aria-hidden="true">▶</span></button>
+        )}
+        {live && !focused && <p className="stage-tip">Click here to use the keys</p>}
         {problem && <p className="stage-problem" role="alert">{problem}</p>}
       </div>
       <div className="stage-tools">
-        <button type="button" className="tool" onClick={() => setRound((n) => n + 1)} disabled={live || !result}>↻ Replay</button>
         <label className="tool"><input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /> Slow motion</label>
         <label className="tool"><input type="checkbox" checked={showGrid} onChange={(e) => setShowGrid(e.target.checked)} /> Grid</label>
         {view === '3d' && <span className="stage-axes"><b className="x">x</b> <b className="y">y</b> <b className="z">z</b> drag to look around</span>}

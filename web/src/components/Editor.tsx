@@ -1,7 +1,7 @@
 import { indentWithTab } from '@codemirror/commands'
 import { python } from '@codemirror/lang-python'
 import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language'
-import { EditorState, StateEffect, StateField, Transaction } from '@codemirror/state'
+import { EditorState, Prec, StateEffect, StateField, Transaction } from '@codemirror/state'
 import { Decoration, EditorView, keymap, type DecorationSet } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 import { basicSetup } from 'codemirror'
@@ -57,13 +57,15 @@ const theme = EditorView.theme({
   '.cm-matchingBracket': { backgroundColor: 'rgba(255,200,46,.25) !important' },
 }, { dark: true })
 
-type Props = { code: string; onChange: (code: string) => void; runningLine: number | null; errorLine: number | null }
+type Props = { code: string; onChange: (code: string) => void; onPlay: () => void; runningLine: number | null; errorLine: number | null }
 
-export function Editor({ code, onChange, runningLine, errorLine }: Props) {
+export function Editor({ code, onChange, onPlay, runningLine, errorLine }: Props) {
   const parent = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView | null>(null)
   const notify = useRef(onChange)
   notify.current = onChange
+  const play = useRef(onPlay)
+  play.current = onPlay
 
   useEffect(() => {
     const editor = new EditorView({
@@ -71,6 +73,7 @@ export function Editor({ code, onChange, runningLine, errorLine }: Props) {
       state: EditorState.create({
         doc: code,
         extensions: [
+          Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => { play.current(); return true } }])),
           basicSetup, python(), indentUnit.of('    '), keymap.of([indentWithTab]), lineMarks, theme,
           syntaxHighlighting(colors), EditorView.lineWrapping,
           EditorView.contentAttributes.of({ 'aria-label': 'Python code' }),

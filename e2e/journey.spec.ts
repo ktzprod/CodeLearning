@@ -18,7 +18,7 @@ for (let number = 1; number <= 20; number++) {
 
         const { solution } = await (await page.request.post(`/api/exercises/${exercise.id}/solution`)).json()
         const run = page.getByTestId('output')
-        await player.write(solution)
+        await player.play(solution)
         await expect(run).toBeVisible()
         await player.check()
         await expect(player.victory).toBeVisible()

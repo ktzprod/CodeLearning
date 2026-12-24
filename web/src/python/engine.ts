@@ -22,6 +22,7 @@ export class PythonEngine {
     this.boot()
   }
 
+  /** Resolves when Python can run programs. */
   whenReady() {
     return this.ready
   }

@@ -22,7 +22,7 @@ test('the map is accessible', async ({ page, player }) => {
 
 test('the exercise page is accessible', async ({ page, player }) => {
   await player.open('hello')
-  await player.write('print(oops)')
+  await player.play('print(oops)')
   await expect(player.errorBox).toBeVisible()
   await expectAccessible(page)
 })

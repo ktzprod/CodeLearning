@@ -36,6 +36,12 @@ export class Player {
     await this.page.getByRole('textbox', { name: 'Python code' }).fill(code)
   }
 
+  /** Write a program and press Play. Without code, play what is there. */
+  async play(code?: string) {
+    if (code !== undefined) await this.write(code)
+    await this.page.getByRole('button', { name: 'Play', exact: true }).click()
+  }
+
   check() {
     return this.page.getByRole('button', { name: 'Check my code' }).click()
   }
