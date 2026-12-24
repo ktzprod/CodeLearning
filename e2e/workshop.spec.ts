@@ -119,8 +119,12 @@ test('code is saved, and can go back to the start', async ({ page, player }) => 
   await expect(player.output).toHaveText('...')
 })
 
-test('code is saved when leaving right after typing', async ({ page, player }) => {
+test('code is saved when leaving right after typing, also on a slow connection', async ({ page, player }) => {
   await player.open('hello')
+  await page.route('**/api/exercises/hello/code', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
   await player.write('print("quick")')
   await page.getByRole('link', { name: '← Map' }).click()
   await page.getByRole('link', { name: 'Start: Say hello' }).click()

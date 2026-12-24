@@ -68,6 +68,9 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 
 const exercise = (id: string) => `exercises/${encodeURIComponent(id)}`
 
+/** The last save. Opening an exercise waits for it, or a quick return would show the code of before. */
+let saving: Promise<void> = Promise.resolve()
+
 export const api = {
   me: (lang: Language) => call<Learner>('GET', `me?lang=${lang}`),
   site: () => call<Site>('GET', 'site'),
@@ -77,8 +80,12 @@ export const api = {
   deleteAccount: (password: string) => call<void>('POST', 'account/delete', { password }),
   logIn: (username: string, password: string) => call('POST', 'login', { username, password }),
   logOut: () => call<void>('POST', 'logout'),
-  exercise: (id: string, lang: Language) => call<Exercise>('GET', `${exercise(id)}?lang=${lang}`),
-  save: (id: string, code: string) => call<void>('PUT', `${exercise(id)}/code`, { code }),
+  exercise: (id: string, lang: Language) => saving.then(() => call<Exercise>('GET', `${exercise(id)}?lang=${lang}`)),
+  save: (id: string, code: string) => {
+    const save = call<void>('PUT', `${exercise(id)}/code`, { code })
+    saving = save.catch(() => {})
+    return save
+  },
   hint: (id: string, lang: Language) => call<{ hint: string }>('POST', `${exercise(id)}/hint?lang=${lang}`),
   solution: (id: string, lang: Language) => call<{ solution: string }>('POST', `${exercise(id)}/solution?lang=${lang}`),
   complete: (id: string, code: string, lang: Language) => call<Completion>('POST', `${exercise(id)}/complete?lang=${lang}`, { code }),
