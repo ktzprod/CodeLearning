@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { View } from '../api'
 import { useLanguage } from '../i18n'
 import type { PythonEngine } from '../python/engine'
@@ -57,12 +57,14 @@ export function Stage({ view, opening, grid, result, playing, onPlay, canPlay, e
 
   // The animation loop reads these without having to start again.
   const options = useRef({ showGrid, slow, playing })
-  options.current = { showGrid, slow, playing }
   // A picture that stands still is drawn only now and then, which saves a lot of power in 3D.
   const awakeUntil = useRef(0)
   const wake = () => { awakeUntil.current = performance.now() + 1000 }
   const handlers = useRef({ onLine, onTick, onTickFailed, onEnd })
-  handlers.current = { onLine, onTick, onTickFailed, onEnd }
+  useLayoutEffect(() => {
+    options.current = { showGrid, slow, playing }
+    handlers.current = { onLine, onTick, onTickFailed, onEnd }
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -87,7 +89,9 @@ export function Stage({ view, opening, grid, result, playing, onPlay, canPlay, e
     }
   }, [view])
 
-  useEffect(() => {
+  // A layout effect, so that the old program stops before the new one is on the page.
+  // With a moment in between, the end of the old film would stop the new one.
+  useLayoutEffect(() => {
     if (!rendererReady) return
     const shown = result ?? opening ?? EMPTY
     const frames = shown.frames

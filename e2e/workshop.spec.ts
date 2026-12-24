@@ -185,3 +185,15 @@ test('the robot of the first lesson says what is printed', async ({ page, player
   await player.play('fox = Sprite("🦊")')
   await expect(player.stage).toHaveAccessibleName(/🦊 at 0, 0, 0/)
 })
+
+test('a new program replaces an animation that was interrupted by writing', async ({ page, player }) => {
+  await player.open('hello')
+  for (const animal of ['🦊', '🐸', '🐼']) {
+    await player.play(`star = Sprite("⭐")\nwait(2)\nstar.x = 20\nwait(0.5)`)
+    await expect(player.stage).toHaveAccessibleName(/⭐/)
+    await player.write(`Sprite("${animal}")`)
+    await page.waitForTimeout(2600) // the old animation would have ended by now
+    await player.play()
+    await expect(player.stage).toHaveAccessibleName(new RegExp(`${animal} at 0, 0, 0`))
+  }
+})

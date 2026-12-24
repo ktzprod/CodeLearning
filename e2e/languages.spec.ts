@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, newName, PASSWORD, test } from './helpers'
+import { expect, newName, PASSWORD, Player, test } from './helpers'
 
 const IN = {
   fr: { name: 'Français', newName: 'Nom de joueur', password: 'Mot de passe', signUp: "Commencer l'aventure", egg: 'Œuf suspect', check: 'Vérifier mon code', play: 'Jouer', code: 'Code Python' },
@@ -30,15 +30,16 @@ test('French is chosen on the first page and used everywhere', async ({ page }) 
   const check = page.getByRole('button', { name: 'Vérifier mon code' })
   await expect(check).toBeEnabled({ timeout: 30_000 })
   await expect(page.getByText('fais dire')).toBeVisible()
-  const code = page.getByRole('textbox', { name: 'Code Python' })
-  await code.fill('prnt("oups")')
+  const code = new Player(page)
+  await expect(page.getByRole('textbox', { name: 'Code Python' })).toBeVisible()
+  await code.write('prnt("oups")')
   await page.getByRole('button', { name: 'Jouer', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('NameError à la ligne 1')
   await expect(page.getByRole('alert')).toContainText("Vérifie l'orthographe")
-  await code.fill('print("Bonjour")')
+  await code.write('print("Bonjour")')
   await check.click()
   await expect(page.getByTestId('advice')).toHaveText('Écris exactement : Bonjour, le monde !')
-  await code.fill('print("Bonjour, le monde !")')
+  await code.write('print("Bonjour, le monde !")')
   await check.click()
   await expect(page.getByRole('dialog')).toContainText('Tu as réussi')
 })
