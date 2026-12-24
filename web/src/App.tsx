@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Link, Navigate, Route, Routes, useParams } from 'react-router'
 import { Mascot } from './components/Mascot'
+import { useLanguage } from './i18n'
 import { LoginPage } from './pages/LoginPage'
 import { MapPage } from './pages/MapPage'
 import { useSession } from './session'
@@ -8,7 +9,8 @@ import { useSession } from './session'
 const ExercisePage = lazy(() => import('./pages/ExercisePage'))
 
 function Loading() {
-  return <main className="message"><Mascot chapters={1} mood="sleepy" size={120} /><p role="status">Waking up…</p></main>
+  const { t } = useLanguage()
+  return <main className="message"><Mascot chapters={1} mood="sleepy" size={120} /><p role="status">{t.wakingUp}</p></main>
 }
 
 function Exercise() {
@@ -19,12 +21,13 @@ function Exercise() {
 
 export function App() {
   const { learner, problem, refresh } = useSession()
+  const { t } = useLanguage()
   if (problem && !learner) {
     return (
       <main className="message">
         <Mascot chapters={1} mood="oops" size={140} />
         <p role="alert">{problem}</p>
-        <button className="button" onClick={() => void refresh()}>Try again</button>
+        <button className="button" onClick={() => void refresh()}>{t.tryAgain}</button>
       </main>
     )
   }
@@ -39,8 +42,8 @@ export function App() {
         <Route path="*" element={
           <main className="message">
             <Mascot chapters={1} mood="oops" size={140} />
-            <h1>This page ran away</h1>
-            <Link className="button" to="/">Back to the map</Link>
+            <h1>{t.lost}</h1>
+            <Link className="button" to="/">{t.backToMap}</Link>
           </main>
         } />
       </Routes>

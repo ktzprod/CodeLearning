@@ -1,13 +1,14 @@
 /// <reference lib="webworker" />
 // Runs Python away from the page, so a learner's endless loop never freezes it.
+import messagesSource from '../../../runtime/messages.py?raw'
 import runnerSource from '../../../runtime/runner.py?raw'
 import stageSource from '../../../runtime/stage.py?raw'
 import type { Reply, Request } from './types'
 
 type PythonModule = {
-  run_json(code: string): string
+  run_json(code: string, language: string): string
   tick_json(keys: string): string
-  check_json(code: string, check: string): string
+  check_json(code: string, check: string, language: string): string
 }
 
 const reply = (message: Reply) => self.postMessage(message)
@@ -16,6 +17,7 @@ async function start(): Promise<PythonModule> {
   const base = new URL('/pyodide/', self.location.origin).href
   const { loadPyodide } = await import(/* @vite-ignore */ `${base}pyodide.mjs`)
   const pyodide = await loadPyodide({ indexURL: base })
+  pyodide.FS.writeFile('messages.py', messagesSource)
   pyodide.FS.writeFile('stage.py', stageSource)
   pyodide.FS.writeFile('runner.py', runnerSource)
   const runner = pyodide.pyimport('runner')
@@ -35,8 +37,8 @@ python.then(
 self.onmessage = async ({ data }: MessageEvent<Request>) => {
   const runner = await python
   const result =
-    data.kind === 'run' ? runner.run_json(data.code)
+    data.kind === 'run' ? runner.run_json(data.code, data.language)
     : data.kind === 'tick' ? runner.tick_json(JSON.stringify(data.keys))
-    : runner.check_json(data.code, data.check)
+    : runner.check_json(data.code, data.check, data.language)
   reply({ id: data.id, result })
 }

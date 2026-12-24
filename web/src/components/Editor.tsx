@@ -57,9 +57,9 @@ const theme = EditorView.theme({
   '.cm-matchingBracket': { backgroundColor: 'rgba(255,200,46,.25) !important' },
 }, { dark: true })
 
-type Props = { code: string; onChange: (code: string) => void; onPlay: () => void; runningLine: number | null; errorLine: number | null }
+type Props = { label: string; code: string; onChange: (code: string) => void; onPlay: () => void; runningLine: number | null; errorLine: number | null }
 
-export function Editor({ code, onChange, onPlay, runningLine, errorLine }: Props) {
+export function Editor({ label, code, onChange, onPlay, runningLine, errorLine }: Props) {
   const parent = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView | null>(null)
   const notify = useRef(onChange)
@@ -76,7 +76,7 @@ export function Editor({ code, onChange, onPlay, runningLine, errorLine }: Props
           Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => { play.current(); return true } }])),
           basicSetup, python(), indentUnit.of('    '), keymap.of([indentWithTab]), lineMarks, theme,
           syntaxHighlighting(colors), EditorView.lineWrapping,
-          EditorView.contentAttributes.of({ 'aria-label': 'Python code' }),
+          EditorView.contentAttributes.of({ 'aria-label': label }),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) notify.current(update.state.doc.toString())
           }),

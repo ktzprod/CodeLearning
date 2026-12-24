@@ -18,7 +18,7 @@ export class PythonEngine {
   private nextId = 1
   private closed = false
 
-  constructor() {
+  constructor(private readonly language: string) {
     this.boot()
   }
 
@@ -27,9 +27,9 @@ export class PythonEngine {
     return this.ready
   }
 
-  run = (code: string) => this.ask<RunResult>({ kind: 'run', code })
+  run = (code: string) => this.ask<RunResult>({ kind: 'run', code, language: this.language })
   tick = (keys: string[]) => this.ask<TickResult>({ kind: 'tick', keys })
-  check = (code: string, check: string) => this.ask<Verdict>({ kind: 'check', code, check })
+  check = (code: string, check: string) => this.ask<Verdict>({ kind: 'check', code, check, language: this.language })
 
   close() {
     this.closed = true

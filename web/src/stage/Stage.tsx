@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { View } from '../api'
+import { useLanguage } from '../i18n'
 import type { PythonEngine } from '../python/engine'
 import type { Frame, RunResult, TickResult } from '../python/types'
 import { Renderer2D, type Renderer } from './draw2d'
@@ -11,8 +12,8 @@ const KEY_NAMES: Record<string, string> = {
 }
 const BUTTONS = [
   { name: 'left', sign: '←' }, { name: 'up', sign: '↑' }, { name: 'down', sign: '↓' },
-  { name: 'right', sign: '→' }, { name: 'space', sign: 'space' },
-]
+  { name: 'right', sign: '→' }, { name: 'space', sign: '␣' },
+] as const
 
 /** What the stage shows before the first run. */
 const EMPTY: RunResult = {
@@ -37,21 +38,25 @@ type Props = {
 }
 
 export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, onTick, onTickFailed, onEnd }: Props) {
+  const { t } = useLanguage()
   const canvas = useRef<HTMLCanvasElement>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const renderer = useRef<Renderer | null>(null)
   const keys = useRef(new Set<string>())
   const [rendererReady, setRendererReady] = useState(false)
-  const [problem, setProblem] = useState('')
+  const [no3d, setNo3d] = useState(false)
   const [showGrid, setShowGrid] = useState(true)
   const [slow, setSlow] = useState(false)
   const [focused, setFocused] = useState(false)
-  const [summary, setSummary] = useState('The stage is empty.')
+  const [summary, setSummary] = useState(t.scene.empty)
 
   // The animation loop reads these without having to start again.
   const options = useRef({ showGrid, slow, playing })
   options.current = { showGrid, slow, playing }
+  // A picture that stands still is drawn only now and then, which saves a lot of power in 3D.
+  const awakeUntil = useRef(0)
+  const wake = () => { awakeUntil.current = performance.now() + 1000 }
   const handlers = useRef({ onLine, onTick, onTickFailed, onEnd })
   handlers.current = { onLine, onTick, onTickFailed, onEnd }
 
@@ -68,7 +73,7 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
         renderer.current = created
         setRendererReady(true)
       },
-      () => setProblem('This browser cannot show 3D. Try a newer one, or turn on hardware acceleration.'),
+      () => setNo3d(true),
     )
     return () => {
       cancelled = true
@@ -88,7 +93,7 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
     let described = -1
 
     const announce = (frame: Frame) => {
-      setSummary(describe(frame, view))
+      setSummary(describe(frame, view, t.scene))
       handlers.current.onLine(frame.line)
     }
 
@@ -160,7 +165,12 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
     }
 
     let frozen: Frame | null = null
+    let drawnAt = -Infinity
     const loop = (now: number) => {
+      animation = requestAnimationFrame(loop)
+      if (options.current.playing) awakeUntil.current = now + 1000
+      if (now > awakeUntil.current && now - drawnAt < 500) return
+      drawnAt = now
       if (options.current.playing || ended) {
         if (shown.live) game(now)
         else film(now)
@@ -169,14 +179,13 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
         frozen ??= shown.live ? current : frames[index]
         renderer.current?.draw(frozen, options.current.showGrid)
       }
-      animation = requestAnimationFrame(loop)
     }
     animation = requestAnimationFrame(loop)
     return () => {
       stopped = true
       cancelAnimationFrame(animation)
     }
-  }, [result, rendererReady, engine, view])
+  }, [result, rendererReady, engine, view, t])
 
   const press = useCallback((name: string, down: boolean) => {
     if (down) keys.current.add(name)
@@ -193,10 +202,10 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
   const live = playing && (result?.live ?? false)
 
   return (
-    <section className="stage-panel" aria-label="Stage">
+    <section className="stage-panel" aria-label={t.stage} onPointerDown={wake} onPointerMove={wake} onWheel={wake} onChange={wake}>
       <div
         ref={box} className={`stage ${view === '3d' ? 'stage-3d' : ''}`} tabIndex={0} role="group"
-        aria-label={live ? 'Game stage. Use the arrow keys and space.' : 'Stage'}
+        aria-label={live ? t.gameStage : t.stage}
         onKeyDown={onKey} onKeyUp={onKey}
         onFocus={() => setFocused(true)}
         onBlur={() => { setFocused(false); keys.current.clear() }}
@@ -204,25 +213,25 @@ export function Stage({ view, result, playing, onPlay, canPlay, engine, onLine, 
         <canvas ref={canvas} role="img" aria-label={summary} data-testid="stage" />
         {view === '3d' && <canvas ref={overlay} aria-hidden="true" />}
         {!result && canPlay && (
-          <button type="button" className="stage-play" onClick={() => { box.current?.focus(); onPlay() }} aria-label="Play on the stage"><span aria-hidden="true">▶</span></button>
+          <button type="button" className="stage-play" onClick={() => { box.current?.focus(); onPlay() }} aria-label={t.playOnStage}><span aria-hidden="true">▶</span></button>
         )}
-        {live && !focused && <p className="stage-tip">Click here to use the keys</p>}
-        {problem && <p className="stage-problem" role="alert">{problem}</p>}
+        {live && !focused && <p className="stage-tip">{t.clickForKeys}</p>}
+        {no3d && <p className="stage-problem" role="alert">{t.no3d}</p>}
       </div>
       <div className="stage-tools">
-        <label className="tool"><input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /> Slow motion</label>
-        <label className="tool"><input type="checkbox" checked={showGrid} onChange={(e) => setShowGrid(e.target.checked)} /> Grid</label>
-        {view === '3d' && <span className="stage-axes"><b className="x">x</b> <b className="y">y</b> <b className="z">z</b> drag to look around</span>}
+        <label className="tool"><input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /> {t.slowMotion}</label>
+        <label className="tool"><input type="checkbox" checked={showGrid} onChange={(e) => setShowGrid(e.target.checked)} /> {t.grid}</label>
+        {view === '3d' && <span className="stage-axes"><b className="x">x</b> <b className="y">y</b> <b className="z">z</b> {t.dragToLook}</span>}
       </div>
       {live && (
-        <div className="game-keys" role="group" aria-label="Game keys">
+        <div className="game-keys" role="group" aria-label={t.gameKeys}>
           {BUTTONS.map(({ name, sign }) => (
             <button
-              key={name} type="button" aria-label={name === 'space' ? undefined : `${name} key`} className={`game-key game-key-${name}`}
+              key={name} type="button" aria-label={t.keys[name]} className={`game-key game-key-${name}`}
               onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); press(name, true) }}
               onPointerUp={() => press(name, false)} onPointerCancel={() => press(name, false)}
               onContextMenu={(e) => e.preventDefault()}
-            >{sign}</button>
+            >{name === 'space' ? t.keys.space : sign}</button>
           ))}
         </div>
       )}

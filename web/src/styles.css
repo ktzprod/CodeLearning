@@ -22,7 +22,7 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; letter-sp
 p { margin: 0; }
 ul, ol { list-style: none; margin: 0; padding: 0; }
 a { color: inherit; }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 /* Beginners must see <= and != as the characters they type. */
 code, pre, .cm-editor, .memory { font-variant-ligatures: none; }
 button { cursor: pointer; }
@@ -61,6 +61,11 @@ button { cursor: pointer; }
 /* login */
 .login { min-height: 100dvh; display: grid; grid-template-columns: 1.15fr 1fr; }
 .login-story { background: #9be0f7; padding: 40px clamp(24px, 6vw, 88px) 0; display: flex; flex-direction: column; overflow: hidden; }
+.login-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.languages { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #fff; }
+.languages button { border: 0; border-radius: 10px; background: none; padding: 8px 14px; font: 600 16px/1.2 var(--display); }
+.languages button:hover { background: #e3f5fc; }
+.languages button[aria-pressed=true] { background: var(--ink); color: #fff; }
 .login-story h1 { font-size: clamp(38px, 5vw, 68px); font-weight: 800; margin: auto 0 18px; padding-top: 32px; }
 .lead { font-size: 19px; max-width: 34em; }
 .login-scene { display: flex; align-items: flex-end; justify-content: space-between; margin: 28px calc(-1 * clamp(24px, 6vw, 88px)) 0; padding: 0 clamp(24px, 6vw, 88px); background: linear-gradient(transparent 72%, #7ccf6a 72%); }
@@ -84,6 +89,7 @@ button { cursor: pointer; }
 .top { display: flex; align-items: center; gap: 18px; padding: 12px clamp(16px, 4vw, 48px); }
 .top-player { margin-left: auto; font-weight: 700; }
 .top-player b { background: var(--sun); border-radius: 99px; padding: 3px 11px; margin-left: 8px; white-space: nowrap; }
+.language-menu { border: 2px solid currentColor; border-radius: 12px; background: transparent; padding: 5px 8px; font: 600 15px/1.3 var(--display); color: inherit; cursor: pointer; }
 .top-dark { padding: 10px 16px; color: #eef1ff; }
 .top-chapter { font: 600 17px var(--display); margin-right: auto; }
 
@@ -233,6 +239,7 @@ button.tool:hover:enabled { background: var(--night-3); color: #fff; }
   .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 20px; }
   .hero-text, .loot { width: 100%; }
   .loot ul { grid-template-columns: repeat(5, 1fr); }
+  .top { flex-wrap: wrap; gap: 10px 14px; }
   .top-chapter { font-size: 15px; }
   .top-dark { flex-wrap: wrap; }
   .step { min-height: 0; padding: 0 0 26px 76px; }

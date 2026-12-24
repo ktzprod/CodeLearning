@@ -1,3 +1,5 @@
+import type { Language } from './texts'
+
 export type Loot = { emoji: string; name: string }
 export type ExerciseSummary = { id: string; title: string; view: View; stars: number }
 export type View = '2d' | '3d'
@@ -32,9 +34,10 @@ export type Exercise = {
 
 export type Completion = { stars: number; chapter_completed: boolean; loot: Loot | null }
 
+/** The message is a code. `explain` in i18n.tsx turns it into a sentence. */
 export class ApiError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message)
+  constructor(readonly status: number, code: string) {
+    super(code)
   }
 }
 
@@ -47,13 +50,12 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new ApiError(0, 'I cannot reach the server. Is it running?')
+    throw new ApiError(0, 'offline')
   }
   if (response.status === 204) return undefined as T
   const data = await response.json().catch(() => null)
   if (!response.ok) {
-    const message = typeof data?.detail === 'string' ? data.detail : 'Something went wrong. Please try again.'
-    throw new ApiError(response.status, message)
+    throw new ApiError(response.status, typeof data?.detail === 'string' ? data.detail : 'unknown')
   }
   return data as T
 }
@@ -61,13 +63,13 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 const exercise = (id: string) => `exercises/${encodeURIComponent(id)}`
 
 export const api = {
-  me: () => call<Learner>('GET', 'me'),
+  me: (lang: Language) => call<Learner>('GET', `me?lang=${lang}`),
   signUp: (username: string, password: string) => call('POST', 'signup', { username, password }),
   logIn: (username: string, password: string) => call('POST', 'login', { username, password }),
   logOut: () => call<void>('POST', 'logout'),
-  exercise: (id: string) => call<Exercise>('GET', exercise(id)),
+  exercise: (id: string, lang: Language) => call<Exercise>('GET', `${exercise(id)}?lang=${lang}`),
   save: (id: string, code: string) => call<void>('PUT', `${exercise(id)}/code`, { code }),
-  hint: (id: string) => call<{ hint: string }>('POST', `${exercise(id)}/hint`),
-  solution: (id: string) => call<{ solution: string }>('POST', `${exercise(id)}/solution`),
-  complete: (id: string, code: string) => call<Completion>('POST', `${exercise(id)}/complete`, { code }),
+  hint: (id: string, lang: Language) => call<{ hint: string }>('POST', `${exercise(id)}/hint?lang=${lang}`),
+  solution: (id: string, lang: Language) => call<{ solution: string }>('POST', `${exercise(id)}/solution?lang=${lang}`),
+  complete: (id: string, code: string, lang: Language) => call<Completion>('POST', `${exercise(id)}/complete?lang=${lang}`, { code }),
 }

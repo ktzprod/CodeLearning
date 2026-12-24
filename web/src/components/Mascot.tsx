@@ -1,20 +1,14 @@
+import { useLanguage } from '../i18n'
+
 export type Mood = 'happy' | 'party' | 'oops' | 'sleepy'
 
-const FORMS = [
-  { from: 0, name: 'Suspicious Egg', line: 'Something in here wants to learn Python.' },
-  { from: 1, name: 'Wobbly Blob', line: 'It hatched! It has no idea what legs are.' },
-  { from: 4, name: 'Blob With Legs', line: 'It found legs. It still falls over.' },
-  { from: 7, name: 'Arcade Blob', line: 'It refuses to take off the headphones.' },
-  { from: 11, name: 'Jungle Blob', line: 'It wears a leaf. It calls it fashion.' },
-  { from: 14, name: 'Astro Blob', line: 'It packed 40 sandwiches for space.' },
-  { from: 20, name: 'Grand Blob of 3D', line: 'All bow before the blob!' },
-]
+/** The number of finished chapters that each form needs. Their names are in texts.ts. */
+const FORMS = [0, 1, 4, 7, 11, 14, 20]
 
 /** The mascot grows with the number of finished chapters. */
 export function formOf(chapters: number) {
-  let level = 0
-  FORMS.forEach((form, index) => { if (chapters >= form.from) level = index })
-  return { level, next: FORMS[level + 1]?.from ?? null, ...FORMS[level] }
+  const level = FORMS.findLastIndex((from) => chapters >= from)
+  return { level, next: FORMS[level + 1] ?? null }
 }
 
 const INK = '#1b2140'
@@ -38,9 +32,10 @@ const MOUTHS: Record<Mood, string> = {
 }
 
 export function Mascot({ chapters, mood = 'happy', size = 160 }: { chapters: number; mood?: Mood; size?: number }) {
-  const { level, name } = formOf(chapters)
+  const { t } = useLanguage()
+  const { level } = formOf(chapters)
   return (
-    <svg className={`mascot mascot-${mood}`} viewBox="0 0 200 200" width={size} height={size} role="img" aria-label={`Your mascot, the ${name}`}>
+    <svg className={`mascot mascot-${mood}`} viewBox="0 0 200 200" width={size} height={size} role="img" aria-label={t.mascot(t.forms[level].name)}>
       <ellipse cx="100" cy="184" rx="58" ry="8" fill={INK} opacity=".16" />
       <g className="mascot-body">
         {level === 6 && <path d="M52 96Q14 170 34 182H166Q186 170 148 96Z" fill="#8b5cf6" />}

@@ -1,4 +1,5 @@
 import type { Frame, Thing } from '../python/types'
+import type { Texts } from '../texts'
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
@@ -30,13 +31,13 @@ export function between(from: Frame, to: Frame, t: number, longestJump = Infinit
 const round = (n: number) => Math.round(n * 100) / 100
 
 /** Words for people who cannot see the stage. */
-export function describe(frame: Frame, view: '2d' | '3d') {
-  if (frame.things.length === 0) return 'The stage is empty.'
+export function describe(frame: Frame, view: '2d' | '3d', words: Texts['scene']) {
+  if (frame.things.length === 0) return words.empty
   const shown = frame.things.slice(0, 12).map((thing) => {
-    const name = thing.text || `${thing.color} ${thing.kind}`
+    const name = thing.text || words.painted(thing.color, words.kinds[thing.kind])
     const place = [thing.x, thing.y, ...(view === '3d' ? [thing.z] : [])].map(round).join(', ')
-    return `${name} at ${place}${thing.speech ? ` saying "${thing.speech}"` : ''}`
+    return words.at(name, place) + (thing.speech ? words.saying(thing.speech) : '')
   })
   const more = frame.things.length - shown.length
-  return `On stage: ${shown.join('; ')}${more > 0 ? `; and ${more} more` : ''}.`
+  return words.all(shown.join('; '), more)
 }

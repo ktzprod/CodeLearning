@@ -149,3 +149,19 @@ def test_a_grown_up_can_reset_a_password(learner):
 def test_database_refuses_orphan_progress(learner):
     with pytest.raises(sqlite3.IntegrityError), db.connect() as connection:
         connection.execute("INSERT INTO progress (user_id, exercise_id) VALUES (999, 'hello')")
+
+
+def test_lessons_come_in_the_chosen_language(learner):
+    assert learner.get("/api/me?lang=fr").json()["chapters"][0]["title"] == "Premiers mots"
+    data = learner.get("/api/exercises/hello?lang=es").json()
+    assert data["title"] == "Di hola"
+    assert "¡Hola, mundo!" in data["text"]
+    assert "Remplace" in learner.post("/api/exercises/hello/hint?lang=fr").json()["hint"]
+    assert "¡Hola, mundo!" in learner.post("/api/exercises/hello/solution?lang=es").json()["solution"]
+    assert learner.get("/api/me?lang=xx").status_code == 422
+
+
+def test_loot_is_named_in_the_chosen_language(learner):
+    for exercise in CHAPTERS[0].exercises:
+        answer = learner.post(f"/api/exercises/{exercise.id}/complete?lang=fr", json={"code": ""}).json()
+    assert answer["loot"]["name"] == "La chaussette gauche porte-bonheur"

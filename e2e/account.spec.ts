@@ -57,10 +57,10 @@ test('lessons ask visitors to log in, then open', async ({ page, player }) => {
 })
 
 test('a broken connection is explained and can be retried', async ({ page, player }) => {
-  await page.route('**/api/me', (route) => route.abort())
+  await page.route('**/api/me?*', (route) => route.abort())
   await page.goto('/')
   await expect(page.getByRole('alert')).toContainText('cannot reach the server')
-  await page.unroute('**/api/me')
+  await page.unroute('**/api/me?*')
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByText(player.name)).toBeVisible()
 })
