@@ -1,0 +1,24 @@
+# Looks at the online site every hour. GitHub sends an email when it fails.
+# It does nothing until the repository has a variable SITE_URL. See docs/hosting.md.
+name: Watch the site
+
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  look:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          answer=$(curl --fail --silent --show-error --max-time 20 --retry 3 --retry-delay 20 --retry-all-errors "${SITE_URL%/}/api/health")
+          echo "$answer"
+          grep -q '"ok":true' <<< "$answer"
+          if ! grep -q '"backup":"fresh"' <<< "$answer"; then echo "::error::The site works, but the last backup is too old."; exit 1; fi
