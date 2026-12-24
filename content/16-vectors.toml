@@ -16,7 +16,7 @@ Adding a vector to a place gives a new place. Add x to x, y to y and z to z.
 '''
 starter = '''
 background("space")
-drone = Ball(0, 0, 0, 0.5, "cyan")
+drone = Ball(0, 0, 0, 0.5, "cyan", look="drone")
 arrows = [(3, 0, 0), (0, 2, 0), (0, 0, -4), (-3, 1, 2)]
 
 def add(a, b):
@@ -25,12 +25,12 @@ def add(a, b):
 place = (0, 0, 0)
 for arrow in arrows:
     place = add(place, arrow)
-    Cube(place[0], place[1], place[2], 0.3, "gold")
+    Cube(place[0], place[1], place[2], 0.4, "gold", look="crystal")
     drone.go_to(place[0], place[1], place[2])
 '''
 solution = '''
 background("space")
-drone = Ball(0, 0, 0, 0.5, "cyan")
+drone = Ball(0, 0, 0, 0.5, "cyan", look="drone")
 arrows = [(3, 0, 0), (0, 2, 0), (0, 0, -4), (-3, 1, 2)]
 
 def add(a, b):
@@ -39,7 +39,7 @@ def add(a, b):
 place = (0, 0, 0)
 for arrow in arrows:
     place = add(place, arrow)
-    Cube(place[0], place[1], place[2], 0.3, "gold")
+    Cube(place[0], place[1], place[2], 0.4, "gold", look="crystal")
     drone.go_to(place[0], place[1], place[2])
 '''
 check = '''
@@ -66,7 +66,7 @@ starter = '''
 import math
 
 background("space")
-rocket = Cube(0, 0, 0, 0.6, "white")
+rocket = Cube(0, 0, 0, 1.2, "tomato", look="rocket")
 planets = [Ball(4, 1, 0, 0.8, "tomato"), Ball(-2, 0, 1, 0.6, "skyblue"), Ball(0, 3, -4, 1, "violet")]
 
 def length(v):
@@ -74,6 +74,9 @@ def length(v):
 
 def between(a, b):
     return (0, 0, 0)
+
+for planet in planets:
+    planet.look = "planet"
 
 closest = planets[0]
 for planet in planets:
@@ -85,7 +88,7 @@ solution = '''
 import math
 
 background("space")
-rocket = Cube(0, 0, 0, 0.6, "white")
+rocket = Cube(0, 0, 0, 1.2, "tomato", look="rocket")
 planets = [Ball(4, 1, 0, 0.8, "tomato"), Ball(-2, 0, 1, 0.6, "skyblue"), Ball(0, 3, -4, 1, "violet")]
 
 def length(v):
@@ -93,6 +96,9 @@ def length(v):
 
 def between(a, b):
     return (b.x - a.x, b.y - a.y, b.z - a.z)
+
+for planet in planets:
+    planet.look = "planet"
 
 closest = planets[0]
 for planet in planets:
@@ -128,8 +134,8 @@ starter = '''
 import math
 
 background("space")
-target = Ball(3, 2, 0, 0.6, "gold")
-missile = Cube(-5, -2, -3, 0.5, "tomato")
+target = Ball(3, 2, 0, 0.6, "gold", look="drone")
+missile = Cube(-5, -2, -3, 1, "tomato", look="rocket")
 
 def normalize(v):
     return (0, 0, 0)
@@ -152,8 +158,8 @@ solution = '''
 import math
 
 background("space")
-target = Ball(3, 2, 0, 0.6, "gold")
-missile = Cube(-5, -2, -3, 0.5, "tomato")
+target = Ball(3, 2, 0, 0.6, "gold", look="drone")
+missile = Cube(-5, -2, -3, 1, "tomato", look="rocket")
 
 def normalize(v):
     length = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
@@ -201,9 +207,10 @@ For arrows of length 1: `1` is the same direction, `0` is sideways and `-1` is t
 starter = '''
 import math
 
-guard = Cube(0, 0, 0, 1, "tomato")
-nose = Cube(0, 0, 0.7, 0.4, "gold")
-player = Ball(4, 0, 0, 0.4, "cyan")
+background("cave")
+floor = Cube(0, -0.7, 0, 1, "lightslategray", 11, 0.4, 11, look="rock")
+guard = Cube(0, 0.25, 0, 1.5, "tomato", look="robot")
+player = Ball(4, 0, 0, 0.5, "cyan", look="drone")
 looking = (0, 0, 1)
 
 def dot(a, b):
@@ -232,9 +239,10 @@ def update():
 solution = '''
 import math
 
-guard = Cube(0, 0, 0, 1, "tomato")
-nose = Cube(0, 0, 0.7, 0.4, "gold")
-player = Ball(4, 0, 0, 0.4, "cyan")
+background("cave")
+floor = Cube(0, -0.7, 0, 1, "lightslategray", 11, 0.4, 11, look="rock")
+guard = Cube(0, 0.25, 0, 1.5, "tomato", look="robot")
+player = Ball(4, 0, 0, 0.5, "cyan", look="drone")
 looking = (0, 0, 1)
 
 def dot(a, b):

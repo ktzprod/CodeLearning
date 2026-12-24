@@ -9,7 +9,7 @@ Vas a construir **Asteroid Runner** en tres pasos. ¡Ya sabes todo lo que necesi
 
 **Tu misión:** haz que la nave se mueva con `left`, `right`, `up` y `down`, 0.15 por tick. Mantén `ship.x` entre -4 y 4, y `ship.y` entre -2 y 3.
 
-Idea extra: inclina la nave con `ship.angle` cuando gira.
+Con `ship.angle = 180`, la nave mira hacia las estrellas. Idea extra: cambia un poco `ship.angle` cuando gira.
 '''
 hint = "Cuatro if como en «Tú tienes el control», después ship.x = clamp(ship.x, -4, 4) y lo mismo para y."
 messages = [
@@ -22,7 +22,7 @@ messages = [
 [runner-asteroids]
 title = "Paso 2: ahí vienen"
 text = '''
-Los asteroides vuelan hacia ti: su `z` crece. Cuando uno ha pasado la cámara, mándalo otra vez muy lejos. Reutilizar cosas así se llama **object pooling**, y hace que los juegos vayan rápido.
+Los asteroides vuelan hacia ti: su `z` crece. Cuando uno ha pasado la nave, mándalo otra vez muy lejos. Reutilizar cosas así se llama **object pooling**, y hace que los juegos vayan rápido.
 
 **Tu misión:** en `update`, suma `speed` a la `z` de cada asteroide. Cuando `z > 8`, llama a `send_away(asteroid)` y suma 1 a `score`. Escribe también `send_away`: `z` pasa a ser -40, y `x` e `y` son al azar (x de -4 a 4, y de -2 a 3).
 '''
@@ -47,7 +47,7 @@ text = '''
 
 1. Si la partida ha terminado, `update` acaba enseguida. Pero si se pulsa `space`, llama antes a `restart()`.
 2. Cuando pasa un asteroide, la velocidad sube `0.01`.
-3. Cuando la nave toca un asteroide (`touching`), pon `state` en `"over"` y `ship.color` en `"red"`.
+3. Cuando la nave toca un asteroide (`touching`), pon `state` en `"over"` y `ship.color` en `"red"`. Extra: ¡`ship.burst()` lanza chispas!
 4. `restart()` pone `score` en 0, `speed` en 0.3 y `state` en `"playing"`, vuelve la nave cian y manda lejos todos los asteroides.
 
 Después cambia todo lo que quieras. **¡Ahora es tu juego!**

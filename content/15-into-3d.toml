@@ -39,18 +39,20 @@ view = "3d"
 text = '''
 Everything you know still works in 3D, loops included.
 
+A cube can wear a **look**. `look="neon"` makes it glow. Try `"metal"`, `"glass"`, `"crystal"` or `"robot"` too!
+
 **Your mission:** build a staircase of **8 cubes**. Step `i` is at x = `i - 4`, y = `i * 0.5` and z = `0`.
 '''
 starter = '''
 background("space")
 for i in range(8):
-    Cube(0, 0, 0, 1, "gold")
+    Cube(0, 0, 0, 1, "gold", look="neon")
     wait(0.15)
 '''
 solution = '''
 background("space")
 for i in range(8):
-    Cube(i - 4, i * 0.5, 0, 1, "gold")
+    Cube(i - 4, i * 0.5, 0, 1, "gold", look="neon")
     wait(0.15)
 '''
 check = '''
@@ -58,7 +60,7 @@ cubes = [(c.x, c.y, c.z) for c in things("cube")]
 expect(len(cubes) == 8, f"I see {len(cubes)} cubes instead of 8.")
 expect(sorted(cubes) == [(i - 4, i * 0.5, 0) for i in range(8)], "Use i to calculate x and y for each step.")
 '''
-hint = "Cube(i - 4, i * 0.5, 0, 1, \"gold\")"
+hint = "Cube(i - 4, i * 0.5, 0, 1, \"gold\", look=\"neon\")"
 
 [[exercise]]
 id = "terrain"
@@ -84,7 +86,7 @@ for x in range(-5, 6):
         y = height(x, z)
         color = "limegreen"
         # High blocks get snow
-        Cube(x, y, z, 1, color)
+        Cube(x, y, z, 1, color, look="grass")
 '''
 solution = '''
 import math
@@ -101,7 +103,7 @@ for x in range(-5, 6):
         # High blocks get snow
         if y > 0.8:
             color = "white"
-        Cube(x, y, z, 1, color)
+        Cube(x, y, z, 1, color, look="grass")
 '''
 check = '''
 import math

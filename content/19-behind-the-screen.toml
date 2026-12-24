@@ -157,6 +157,8 @@ import math
 
 background("space")
 balls = [Ball(0, 0, -3, 0.8, "violet"), Ball(3, 1, -4, 1, "violet"), Ball(-3, 0, -5, 1, "violet")]
+for ball in balls:
+    ball.look = "planet"
 
 def distance(x, y, z, ball):
     dx = x - ball.x
@@ -173,10 +175,11 @@ def shoot(start, direction, balls):
 
 direction = (0, 0, -1)
 for i in range(12):
-    Cube(direction[0] * i / 3, direction[1] * i / 3, 4 + direction[2] * i / 3, 0.08, "red")
+    Cube(direction[0] * i / 3, direction[1] * i / 3, 4 + direction[2] * i / 3, 0.08, "red", look="neon")
 hit = shoot((0, 0, 4), direction, balls)
 if hit is not None:
     hit.color = "gold"
+    hit.burst()
     hit.say("Ouch!")
 '''
 solution = '''
@@ -184,6 +187,8 @@ import math
 
 background("space")
 balls = [Ball(0, 0, -3, 0.8, "violet"), Ball(3, 1, -4, 1, "violet"), Ball(-3, 0, -5, 1, "violet")]
+for ball in balls:
+    ball.look = "planet"
 
 def distance(x, y, z, ball):
     dx = x - ball.x
@@ -205,10 +210,11 @@ def shoot(start, direction, balls):
 
 direction = (0, 0, -1)
 for i in range(12):
-    Cube(direction[0] * i / 3, direction[1] * i / 3, 4 + direction[2] * i / 3, 0.08, "red")
+    Cube(direction[0] * i / 3, direction[1] * i / 3, 4 + direction[2] * i / 3, 0.08, "red", look="neon")
 hit = shoot((0, 0, 4), direction, balls)
 if hit is not None:
     hit.color = "gold"
+    hit.burst()
     hit.say("Ouch!")
 '''
 check = '''

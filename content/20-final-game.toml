@@ -12,15 +12,16 @@ You will build **Asteroid Runner** in three steps. You know everything you need!
 
 **Your mission:** make the ship steer with `left`, `right`, `up` and `down`, 0.15 per tick. Keep `ship.x` between -4 and 4, and `ship.y` between -2 and 3.
 
-Bonus idea: tilt the ship with `ship.angle` while it turns.
+`ship.angle = 180` makes the ship look towards the stars. Bonus idea: change `ship.angle` a little while it turns.
 '''
 starter = '''
 background("space")
 camera.x = 0
 camera.y = 3
-camera.z = 8
+camera.z = 11
 
-ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+ship = Cube(0, 0, 3, 1, "cyan", 1.2, 0.4, 1.4, look="spaceship")
+ship.angle = 180
 
 def clamp(value, low, high):
     return max(low, min(high, value))
@@ -33,9 +34,10 @@ solution = '''
 background("space")
 camera.x = 0
 camera.y = 3
-camera.z = 8
+camera.z = 11
 
-ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+ship = Cube(0, 0, 3, 1, "cyan", 1.2, 0.4, 1.4, look="spaceship")
+ship.angle = 180
 
 def clamp(value, low, high):
     return max(low, min(high, value))
@@ -70,7 +72,7 @@ id = "runner-asteroids"
 title = "Step 2: here they come"
 view = "3d"
 text = '''
-Asteroids fly towards you: their `z` grows. When one has passed the camera, send it far away again. Reusing things like this is called **object pooling**, and it keeps games fast.
+Asteroids fly towards you: their `z` grows. When one has flown past the ship, send it far away again. Reusing things like this is called **object pooling**, and it keeps games fast.
 
 **Your mission:** in `update`, add `speed` to the `z` of each asteroid. When `z > 8`, call `send_away(asteroid)` and add 1 to `score`. Write `send_away` too: `z` becomes -40, and `x` and `y` are random (x from -4 to 4, y from -2 to 3).
 '''
@@ -80,11 +82,12 @@ import random
 background("space")
 camera.x = 0
 camera.y = 3
-camera.z = 8
-ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+camera.z = 11
+ship = Cube(0, 0, 3, 1, "cyan", 1.2, 0.4, 1.4, look="spaceship")
+ship.angle = 180
 asteroids = []
 for i in range(6):
-    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange"))
+    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange", look="asteroid"))
 speed = 0.3
 score = 0
 
@@ -109,11 +112,12 @@ import random
 background("space")
 camera.x = 0
 camera.y = 3
-camera.z = 8
-ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+camera.z = 11
+ship = Cube(0, 0, 3, 1, "cyan", 1.2, 0.4, 1.4, look="spaceship")
+ship.angle = 180
 asteroids = []
 for i in range(6):
-    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange"))
+    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange", look="asteroid"))
 speed = 0.3
 score = 0
 
@@ -171,7 +175,7 @@ The last step! A crash should end the game, and the game should get harder.
 
 1. If the game is over, `update` returns at once. But if `space` is held, call `restart()` first.
 2. When an asteroid passes, speed goes up by `0.01`.
-3. When the ship is `touching` an asteroid, set `state` to `"over"`, and `ship.color` to `"red"`.
+3. When the ship is `touching` an asteroid, set `state` to `"over"`, and `ship.color` to `"red"`. Bonus: `ship.burst()` throws sparks!
 4. `restart()` sets `score` to 0, `speed` to 0.3 and `state` to `"playing"`, makes the ship cyan and sends every asteroid away.
 
 Then change anything you like. **It is your game now!**
@@ -182,11 +186,12 @@ import random
 background("space")
 camera.x = 0
 camera.y = 3
-camera.z = 8
-ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+camera.z = 11
+ship = Cube(0, 0, 3, 1, "cyan", 1.2, 0.4, 1.4, look="spaceship")
+ship.angle = 180
 asteroids = []
 for i in range(6):
-    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange"))
+    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange", look="asteroid"))
 speed = 0.3
 score = 0
 state = "playing"
@@ -223,11 +228,12 @@ import random
 background("space")
 camera.x = 0
 camera.y = 3
-camera.z = 8
-ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+camera.z = 11
+ship = Cube(0, 0, 3, 1, "cyan", 1.2, 0.4, 1.4, look="spaceship")
+ship.angle = 180
 asteroids = []
 for i in range(6):
-    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange"))
+    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange", look="asteroid"))
 speed = 0.3
 score = 0
 state = "playing"
@@ -269,6 +275,7 @@ def update():
         if touching(ship, asteroid):
             state = "over"
             ship.color = "red"
+            ship.burst()
     ship.speech = f"Score {score}"
     if state == "over":
         ship.speech = f"Crash! Score {score}. Press space"

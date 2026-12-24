@@ -21,8 +21,8 @@ starter = '''
 import math
 
 background("space")
-sun = Ball(0, 0, 0, 1.2, "gold")
-earth = Ball(4, 0, 0, 0.5, "dodgerblue")
+sun = Ball(0, 0, 0, 1.2, "gold", look="star")
+earth = Ball(4, 0, 0, 0.5, "dodgerblue", look="planet")
 angle = 0
 
 def update():
@@ -33,8 +33,8 @@ solution = '''
 import math
 
 background("space")
-sun = Ball(0, 0, 0, 1.2, "gold")
-earth = Ball(4, 0, 0, 0.5, "dodgerblue")
+sun = Ball(0, 0, 0, 1.2, "gold", look="star")
+earth = Ball(4, 0, 0, 0.5, "dodgerblue", look="planet")
 angle = 0
 
 def update():
@@ -72,7 +72,8 @@ In 3D games you turn, then drive **forward**, wherever you are facing.
 starter = '''
 import math
 
-tank = Cube(0, 0, 0, 1, "olive", 1, 0.8, 1.8)
+field = Cube(0, -0.7, 0, 1, "yellowgreen", 14, 0.5, 14, look="grass")
+tank = Cube(0, 0, 0, 1, "olivedrab", 1.2, 0.9, 1.8, look="tank")
 
 def update():
     if key("left"):
@@ -86,7 +87,8 @@ def update():
 solution = '''
 import math
 
-tank = Cube(0, 0, 0, 1, "olive", 1, 0.8, 1.8)
+field = Cube(0, -0.7, 0, 1, "yellowgreen", 14, 0.5, 14, look="grass")
+tank = Cube(0, 0, 0, 1, "olivedrab", 1.2, 0.9, 1.8, look="tank")
 
 def update():
     if key("left"):
@@ -123,10 +125,14 @@ This trick is called **smoothing**. `camera.look_at(car)` aims the camera at the
 **Your mission:** make the camera glide towards `x = car.x` and `z = car.z + 7` with a factor of 0.1, and look at the car.
 '''
 starter = '''
+land = Cube(0, -0.9, -22, 1, "yellowgreen", 16, 1, 60, look="grass")
+road = Cube(0, -0.38, -22, 1, "dimgray", 4, 0.1, 60)
 for i in range(12):
-    Cube(-3, 0, -i * 4, 1, "seagreen")
-    Cube(3, 0, -i * 4, 1, "seagreen")
-car = Cube(0, 0, 0, 1, "tomato", 1, 0.6, 2)
+    Cube(-4, 0.9, -i * 4, 2.6, "seagreen", look="tree")
+    Cube(4, 0.9, -i * 4, 2.6, "seagreen", look="tree")
+    Cube(0, -0.32, -i * 4, 1, "white", 0.15, 0.02, 1.5)
+car = Cube(0, 0, 0, 1, "crimson", 1.1, 0.7, 2, look="car")
+car.angle = 180
 camera.x = 0
 camera.y = 3
 camera.z = 7
@@ -143,10 +149,14 @@ def update():
     # Move the camera here
 '''
 solution = '''
+land = Cube(0, -0.9, -22, 1, "yellowgreen", 16, 1, 60, look="grass")
+road = Cube(0, -0.38, -22, 1, "dimgray", 4, 0.1, 60)
 for i in range(12):
-    Cube(-3, 0, -i * 4, 1, "seagreen")
-    Cube(3, 0, -i * 4, 1, "seagreen")
-car = Cube(0, 0, 0, 1, "tomato", 1, 0.6, 2)
+    Cube(-4, 0.9, -i * 4, 2.6, "seagreen", look="tree")
+    Cube(4, 0.9, -i * 4, 2.6, "seagreen", look="tree")
+    Cube(0, -0.32, -i * 4, 1, "white", 0.15, 0.02, 1.5)
+car = Cube(0, 0, 0, 1, "crimson", 1.1, 0.7, 2, look="car")
+car.angle = 180
 camera.x = 0
 camera.y = 3
 camera.z = 7

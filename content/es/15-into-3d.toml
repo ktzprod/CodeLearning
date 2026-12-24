@@ -23,9 +23,11 @@ title = "Escalera al espacio"
 text = '''
 Todo lo que sabes también funciona en 3D, incluso los bucles.
 
+Un cubo puede llevar un **aspecto**, `look` en inglés. `look="neon"` lo hace brillar. ¡Prueba también `"metal"`, `"glass"`, `"crystal"` o `"robot"`!
+
 **Tu misión:** construye una escalera de **8 cubos**. El escalón `i` está en x = `i - 4`, y = `i * 0.5` y z = `0`.
 '''
-hint = "Cube(i - 4, i * 0.5, 0, 1, \"gold\")"
+hint = "Cube(i - 4, i * 0.5, 0, 1, \"gold\", look=\"neon\")"
 messages = [
   "Veo {len(cubes)} cubos en vez de 8.",
   "Usa i para calcular la x y la y de cada escalón.",

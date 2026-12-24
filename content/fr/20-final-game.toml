@@ -9,7 +9,7 @@ Tu vas construire **Asteroid Runner** en trois étapes. Tu sais déjà tout ce q
 
 **Ta mission :** fais bouger le vaisseau avec `left`, `right`, `up` et `down`, de 0.15 par tick. Garde `ship.x` entre -4 et 4, et `ship.y` entre -2 et 3.
 
-Idée bonus : incline le vaisseau avec `ship.angle` quand il tourne.
+Avec `ship.angle = 180`, le vaisseau regarde vers les étoiles. Idée bonus : change un peu `ship.angle` quand il tourne.
 '''
 hint = "Quatre if comme dans « À toi les commandes », puis ship.x = clamp(ship.x, -4, 4) et pareil pour y."
 messages = [
@@ -22,7 +22,7 @@ messages = [
 [runner-asteroids]
 title = "Étape 2 : les voilà"
 text = '''
-Les astéroïdes volent vers toi : leur `z` augmente. Quand l'un d'eux a dépassé la caméra, renvoie-le très loin. Réutiliser les objets comme ça s'appelle l'**object pooling**, et ça garde les jeux rapides.
+Les astéroïdes volent vers toi : leur `z` augmente. Quand l'un d'eux a dépassé le vaisseau, renvoie-le très loin. Réutiliser les objets comme ça s'appelle l'**object pooling**, et ça garde les jeux rapides.
 
 **Ta mission :** dans `update`, ajoute `speed` au `z` de chaque astéroïde. Quand `z > 8`, appelle `send_away(asteroid)` et ajoute 1 à `score`. Écris aussi `send_away` : `z` devient -40, et `x` et `y` sont au hasard (x de -4 à 4, y de -2 à 3).
 '''
@@ -47,7 +47,7 @@ La dernière étape ! Un accident doit terminer la partie, et le jeu doit deveni
 
 1. Si la partie est finie, `update` s'arrête tout de suite. Mais si `space` est appuyé, appelle d'abord `restart()`.
 2. Quand un astéroïde passe, la vitesse augmente de `0.01`.
-3. Quand le vaisseau touche un astéroïde (`touching`), mets `state` à `"over"` et `ship.color` à `"red"`.
+3. Quand le vaisseau touche un astéroïde (`touching`), mets `state` à `"over"` et `ship.color` à `"red"`. Bonus : `ship.burst()` lance des étincelles !
 4. `restart()` remet `score` à 0, `speed` à 0.3 et `state` à `"playing"`, rend le vaisseau cyan et renvoie tous les astéroïdes au loin.
 
 Ensuite, change tout ce que tu veux. **C'est ton jeu maintenant !**

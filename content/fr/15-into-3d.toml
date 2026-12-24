@@ -23,9 +23,11 @@ title = "Un escalier vers l'espace"
 text = '''
 Tout ce que tu sais marche aussi en 3D, même les boucles.
 
+Un cube peut porter une **apparence**, `look` en anglais. `look="neon"` le fait briller. Essaie aussi `"metal"`, `"glass"`, `"crystal"` ou `"robot"` !
+
 **Ta mission :** construis un escalier de **8 cubes**. La marche `i` est à x = `i - 4`, y = `i * 0.5` et z = `0`.
 '''
-hint = "Cube(i - 4, i * 0.5, 0, 1, \"gold\")"
+hint = "Cube(i - 4, i * 0.5, 0, 1, \"gold\", look=\"neon\")"
 messages = [
   "Je vois {len(cubes)} cubes au lieu de 8.",
   "Utilise i pour calculer x et y de chaque marche.",
