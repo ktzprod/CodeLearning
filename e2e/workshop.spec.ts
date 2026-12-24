@@ -83,9 +83,19 @@ test('the memory window shows the variables', async ({ page, player }) => {
 
 test('the running line is marked while the stage plays', async ({ page, player }) => {
   await player.open('fox-talks')
+  // Notes every marked line, because a slow browser can miss one that is marked only for a moment.
+  await page.evaluate(() => {
+    const seen: string[] = []
+    Object.assign(window, { seen })
+    new MutationObserver(() => {
+      const line = document.querySelector('.line-running')?.textContent
+      if (line && line !== seen.at(-1)) seen.push(line)
+    }).observe(document.querySelector('.cm-content')!, { subtree: true, childList: true, attributes: true })
+  })
+  const marked = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen)
   await player.play('fox = Sprite("🦊")\nwait(2)\nfox.say("done")')
-  await expect(page.locator('.line-running')).toHaveText('wait(2)')
-  await expect(page.locator('.line-running')).toHaveText('fox.say("done")')
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  await expect.poll(marked).toEqual(expect.arrayContaining(['wait(2)', 'fox.say("done")']))
   await expect(page.locator('.line-running')).toHaveCount(0)
   await player.play()
   await expect(page.locator('.line-running')).toHaveText('wait(2)')
