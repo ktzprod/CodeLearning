@@ -1,0 +1,71 @@
+title = "Tu juego en 3D"
+summary = "Junta todo lo que sabes: construye Asteroid Runner."
+loot = "El punto y coma de oro (inútil en Python)"
+
+[runner-steer]
+title = "Paso 1: pilota la nave"
+text = '''
+Vas a construir **Asteroid Runner** en tres pasos. ¡Ya sabes todo lo que necesitas!
+
+**Tu misión:** haz que la nave se mueva con `left`, `right`, `up` y `down`, 0.15 por tick. Mantén `ship.x` entre -4 y 4, y `ship.y` entre -2 y 3.
+
+Idea extra: inclina la nave con `ship.angle` cuando gira.
+'''
+hint = "Cuatro if como en «Tú tienes el control», después ship.x = clamp(ship.x, -4, 4) y lo mismo para y."
+messages = [
+  "La tecla {name} debe mover la nave 0.15 por tick.",
+  "Con {name}, ship.{part} debe pararse en {limit}.",
+]
+[runner-steer.code]
+"# Steer, then clamp" = "# Pilota y después acota con clamp"
+
+[runner-asteroids]
+title = "Paso 2: ahí vienen"
+text = '''
+Los asteroides vuelan hacia ti: su `z` crece. Cuando uno ha pasado la cámara, mándalo otra vez muy lejos. Reutilizar cosas así se llama **object pooling**, y hace que los juegos vayan rápido.
+
+**Tu misión:** en `update`, suma `speed` a la `z` de cada asteroide. Cuando `z > 8`, llama a `send_away(asteroid)` y suma 1 a `score`. Escribe también `send_away`: `z` pasa a ser -40, y `x` e `y` son al azar (x de -4 a 4, y de -2 a 3).
+'''
+hint = "for asteroid in asteroids: suma speed a z, después if asteroid.z > 8: llama a send_away y suma a score."
+messages = [
+  "La z de cada asteroide debe crecer speed en cada tick.",
+  "send_away debe poner z en -40.",
+  "x debe ir de -4 a 4, e y de -2 a 3.",
+  "Elige una x y una y al azar cada vez.",
+  "Un asteroide con z > 8 debe irse lejos.",
+  "Suma 1 a score por cada asteroide que pasa.",
+]
+[runner-asteroids.code]
+"# Move the asteroids here" = "# Mueve los asteroides aquí"
+
+[runner-game]
+title = "Paso 3: el juego terminado"
+text = '''
+¡El último paso! Un choque debe terminar la partida, y el juego debe volverse más difícil.
+
+**Tu misión:**
+
+1. Si la partida ha terminado, `update` acaba enseguida. Pero si se pulsa `space`, llama antes a `restart()`.
+2. Cuando pasa un asteroide, la velocidad sube `0.01`.
+3. Cuando la nave toca un asteroide (`touching`), pon `state` en `"over"` y `ship.color` en `"red"`.
+4. `restart()` pone `score` en 0, `speed` en 0.3 y `state` en `"playing"`, vuelve la nave cian y manda lejos todos los asteroides.
+
+Después cambia todo lo que quieras. **¡Ahora es tu juego!**
+'''
+hint = "Empieza update con if state == \"over\": y dentro otro if para la tecla espacio, y después return."
+messages = [
+  "Cuando pasa un asteroide debe seguir dando 1 punto.",
+  "Cada asteroide que pasa debe sumar 0.01 a speed.",
+  "El juego debe seguir mientras nada toque la nave.",
+  "Tocar un asteroide debe poner state en \"over\".",
+  "Después de un choque, la nave debe ser roja.",
+  "Cuando la partida ha terminado, nada debe moverse.",
+  "Pulsar espacio después de un choque debe reiniciar el juego.",
+  "restart() debe poner score en 0.",
+  "restart() debe poner speed en 0.3.",
+  "restart() debe volver la nave cian otra vez.",
+  "restart() debe mandar lejos todos los asteroides.",
+]
+[runner-game.code]
+"Crash! Score {score}. Press space" = "¡Choque! Puntos {score}. Pulsa espacio"
+"Score {score}" = "Puntos {score}"

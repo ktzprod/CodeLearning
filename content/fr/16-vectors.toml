@@ -1,0 +1,72 @@
+title = "Les vecteurs"
+summary = "Les flèches qui font marcher tous les jeux en 3D."
+loot = "La flèche toujours en retard"
+
+[vector-add]
+title = "Suis la flèche"
+text = '''
+Un **vecteur** est une flèche. Il dit de combien aller en x, y et z. On peut l'écrire comme un tuple : `(3, 0, -2)`.
+
+Ajouter un vecteur à une position donne une nouvelle position. Additionne x avec x, y avec y et z avec z.
+
+**Ta mission :** écris `add(a, b)`. Elle renvoie un nouveau tuple. Le drone suit alors les flèches.
+'''
+hint = "return (a[0] + b[0], a[1] + b[1], a[2] + b[2])"
+messages = [
+  "add({a}, {b}) devrait donner {good}, mais a renvoyé {answer}.",
+  "Le drone doit finir en (0, 3, -2).",
+]
+
+[vector-length]
+title = "Quelle longueur, cette flèche ?"
+text = '''
+Pythagore marche aussi en 3D. Ajoute juste z :
+
+`longueur = racine carrée de (x*x + y*y + z*z)`
+
+**Ta mission :** écris `length(v)`. Écris ensuite `between(a, b)`, la flèche de a vers b : `b - a` pour chaque partie. La planète la plus proche de la fusée deviendra dorée.
+'''
+hint = "length utilise math.sqrt avec v[0], v[1] et v[2]. between utilise b.x - a.x et ainsi de suite."
+messages = [
+  "length({v}) devrait donner {good}, mais a renvoyé {answer}.",
+  "between(a, b), c'est b moins a : (b.x - a.x, b.y - a.y, b.z - a.z)",
+  "La planète bleue est la plus proche, elle doit donc devenir dorée.",
+]
+
+[normalize]
+title = "Missile à tête chercheuse"
+text = '''
+Divise un vecteur par sa propre longueur, et tu obtiens une flèche de **longueur 1**. Elle garde seulement la direction. Ça s'appelle **normaliser**.
+
+La direction multipliée par la vitesse donne un pas parfait, dans tous les sens.
+
+**Ta mission :** écris `normalize(v)`. Une flèche de longueur 0 n'a pas de direction : renvoie `(0, 0, 0)` pour elle.
+
+Pilote la cible avec les flèches !
+'''
+hint = "Calcule d'abord la longueur. Si elle vaut 0, renvoie (0, 0, 0). Sinon, divise chaque partie par elle."
+messages = [
+  "normalize({v}) devrait donner environ {tuple(round(n, 2) for n in good)}, mais a renvoyé {answer}.",
+  "Pour (0, 0, 0), renvoie (0, 0, 0).",
+  "Le missile doit atteindre la cible.",
+]
+
+[dot-product]
+title = "Des yeux devant"
+text = '''
+Le **produit scalaire** (*dot product*) dit à quel point deux flèches vont dans la même direction :
+
+`a[0]*b[0] + a[1]*b[1] + a[2]*b[2]`
+
+Pour des flèches de longueur 1 : `1` est la même direction, `0` est sur le côté et `-1` est le sens opposé.
+
+**Ta mission :** écris `dot(a, b)`. Écris ensuite `can_see(looking, to_player)`. Elle vaut `True` quand le produit scalaire est plus grand que `0.7`. Faufile-toi derrière le garde avec les flèches !
+'''
+hint = "dot additionne trois produits. can_see renvoie dot(looking, to_player) > 0.7"
+messages = [
+  "dot({a}, {b}) devrait donner {good}, mais a renvoyé {answer}.",
+  "can_see((0, 0, 1), {to_player}) devrait donner {good}.",
+]
+[dot-product.code]
+"I see you!" = "Je te vois !"
+"Hmm?" = "Hmm ?"

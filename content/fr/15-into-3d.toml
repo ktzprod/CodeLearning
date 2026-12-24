@@ -1,0 +1,49 @@
+title = "La troisième dimension"
+summary = "Découvre z, et construis des mondes avec des cubes."
+loot = "Un glaçon de Mars"
+
+[first-cube]
+title = "Bonjour, z !"
+text = '''
+Un monde en 3D a trois directions : `x` va à droite, `y` va vers le **haut** et `z` vient **vers toi**.
+
+`Cube(x, y, z, size, color)` construit un bloc. **Fais glisser la scène** avec ta souris pour regarder autour.
+
+**Ta mission :** construis un bonhomme de neige avec 3 cubes blancs. Leurs milieux sont à y = 0, y = 1.75 et y = 3. Leurs tailles sont 2, 1.5 et 1.
+'''
+hint = "Copie la ligne deux fois. Le deuxième nombre est y, et le quatrième est la taille."
+messages = [
+  "Je vois {len(cubes)} cubes. Un bonhomme de neige en a besoin de 3.",
+  "Vérifie les nombres : y vaut 0, 1.75, 3 et les tailles sont 2, 1.5, 1. x et z restent à 0.",
+]
+
+[staircase]
+title = "Un escalier vers l'espace"
+text = '''
+Tout ce que tu sais marche aussi en 3D, même les boucles.
+
+**Ta mission :** construis un escalier de **8 cubes**. La marche `i` est à x = `i - 4`, y = `i * 0.5` et z = `0`.
+'''
+hint = "Cube(i - 4, i * 0.5, 0, 1, \"gold\")"
+messages = [
+  "Je vois {len(cubes)} cubes au lieu de 8.",
+  "Utilise i pour calculer x et y de chaque marche.",
+]
+
+[terrain]
+title = "Le monde des blocs"
+text = '''
+Les célèbres jeux de blocs créent leurs collines avec des maths. Ça s'appelle la **génération procédurale**.
+
+`math.sin` fait des vagues douces, entre -1 et 1. Mélange deux vagues, et tu obtiens des collines !
+
+**Ta mission :** écris `height(x, z)`. Elle renvoie `math.sin(x * 0.8) + math.cos(z * 0.6)`. Donne ensuite aux blocs hauts (y au-dessus de 0.8) la couleur `"white"`, pour la neige.
+'''
+hint = "Renvoie la formule depuis height. Dans la boucle : if y > 0.8: color = \"white\""
+messages = [
+  "height({x}, {z}) devrait donner {good:.2f}.",
+  "Garde les deux boucles, pour avoir 11 x 11 blocs.",
+  "Les blocs avec y au-dessus de 0.8 doivent être blancs, et les autres non.",
+]
+[terrain.code]
+"# High blocks get snow" = "# Les blocs hauts ont de la neige"

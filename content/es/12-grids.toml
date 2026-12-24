@@ -1,0 +1,57 @@
+title = "Mundos de casillas"
+summary = "Guarda un mapa entero en una lista de listas."
+loot = "La estatua de la sonrisa secreta"
+
+[draw-map]
+title = "Dibuja el mapa"
+text = '''
+Muchos juegos están hechos sobre una **cuadrícula**. Aquí cada letra es una casilla: `#` es una pared y `.` es un camino.
+
+`level[row][column]` da una casilla (fila, columna). La fila 0 está **arriba** del todo.
+
+**Tu misión:** dibuja un `Box` gris (`"gray"`) de 40 por 40 para cada `#`. El centro de una casilla está en `x = -140 + column * 40` e `y = 80 - row * 40`.
+'''
+hint = "Cambia print por: if level[row][column] == \"#\": y dibuja el Box debajo."
+messages = [
+  "No veo ninguna pared. Dibuja un Box para cada #.",
+  "Faltan paredes. Cuento {len(mine)} de {len(good)}.",
+  "Algunas paredes están mal colocadas o sobre un camino. Revisa x e y.",
+]
+
+[grid-walls]
+title = "Prohibido atravesar paredes"
+text = '''
+En una cuadrícula es fácil comprobar las paredes: mira la casilla **antes** de pisarla.
+
+**Tu misión:** escribe `can_walk(row, column)`. Devuelve `True` cuando la casilla **no** es una pared.
+
+El explorador da un paso cada vez que pulsas una flecha.
+'''
+hint = "Devuelve si level[row][column] es diferente de \"#\". Usa !="
+messages = [
+  "La casilla [{r}][{c}] es {level[r][c]!r}, así que can_walk debería ser {good}.",
+  "¡El explorador atravesó la pared de arriba!",
+  "El explorador debe pararse en la pared derecha, en la columna 6.",
+]
+
+[neighbours]
+title = "Buenos vecinos"
+text = '''
+En un laberinto, un robot se pregunta: *«¿Adónde puedo ir desde aquí?»*
+
+Una pareja como `(2, 5)` es una **tupla**. Es como una lista pequeña que nunca cambia. Puedes desempaquetarla:
+
+```python
+for down, right in [(1, 0), (0, 1)]:
+    print(down, right)
+```
+
+**Tu misión:** escribe `neighbours(row, column)`. Devuelve una lista con el `(row, column)` de cada casilla de arriba, abajo, izquierda y derecha que no sea una pared.
+'''
+hint = "if level[new_row][new_column] != \"#\": y después result.append((new_row, new_column)). ¡Ojo con los paréntesis dobles!"
+messages = [
+  "neighbours debe devolver una lista.",
+  "Los vecinos de {start} son {sorted(good)}, pero devolviste {answer}.",
+]
+[neighbours.code]
+"# Is this tile free? Then append (new_row, new_column)" = "# ¿Esta casilla está libre? Entonces añade (new_row, new_column)"

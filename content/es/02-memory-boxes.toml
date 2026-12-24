@@ -1,0 +1,92 @@
+title = "Cajas de memoria"
+summary = "Usa variables para recordar números y palabras."
+loot = "Una caja con una caja más pequeña dentro"
+
+[first-variable]
+title = "Ponle nombre a tu héroe"
+text = '''
+Una **variable** es una caja con un nombre. `=` mete algo en la caja.
+
+```python
+pet = "Rex"
+print(pet)      # escribe Rex
+```
+
+No hay comillas alrededor de `pet` en `print(pet)`, porque queremos lo que está *dentro de la caja*.
+
+**Tu misión:** pon el nombre de tu héroe en la variable `name` y haz que el héroe lo diga usando la variable.
+'''
+hint = "Dentro de los paréntesis de say, escribe name sin comillas."
+messages = [
+  "Escribe un nombre entre las comillas.",
+  "Haz que el héroe diga la variable: hero.say(name), sin comillas.",
+]
+[first-variable.code]
+"Captain Noodle" = "Capitán Fideo"
+
+[coin-maths]
+title = "Cuentas con monedas"
+text = '''
+Python es una gran calculadora: `+` suma, `-` resta, `*` multiplica y `/` divide.
+
+```python
+legs = 4
+spider = legs * 2
+```
+
+**Tu misión:** cada cofre tiene 25 monedas y has encontrado 4 cofres. Después, un dragón te quita 10 monedas. Calcula `total` **usando las variables**.
+'''
+hint = "Multiplica chests por coins_per_chest y después resta stolen."
+messages = [
+  "total es {get('total')}, pero esa no es la respuesta. Primero multiplica y después resta.",
+  "Usa las variables en tu cálculo, para que también funcione con 10 cofres.",
+]
+
+[f-strings]
+title = "Rellena los huecos"
+text = '''
+Pon una `f` delante de las comillas y Python rellena todo lo que está entre `{ }`.
+
+```python
+age = 10
+print(f"Tengo {age} años")
+```
+
+**Tu misión:** haz que el robot diga `Tengo 3 vidas y 50 puntos` usando las dos variables.
+'''
+hint = "Empieza con f\" y cambia cada signo de interrogación por el nombre de una variable entre { y }."
+messages = [
+  "El robot debe decir: Tengo 3 vidas y 50 puntos",
+  "Usa {lives} y {points}, con una f delante de las comillas.",
+]
+[f-strings.code]
+"I have " = "Tengo "
+" lives and " = " vidas y "
+" points\"" = " puntos\""
+
+[change-variable]
+title = "¡Más poder!"
+text = '''
+Una variable puede cambiar. `+=` suma algo a lo que ya está en la caja.
+
+```python
+score = 10
+score += 5     # ahora 15
+```
+
+Las cosas del escenario también tienen variables, como `size` (el tamaño), `x` e `y`:
+
+```python
+cat.size += 20
+```
+
+**Tu misión:** la seta duplica el tamaño del dino y suma 100 a `power`. Después usa `wait(1)` para que podamos admirarlo.
+'''
+hint = "dino.size *= 2 multiplica el tamaño por 2."
+messages = [
+  "El tamaño del dino es {get('dino').size}. Debería ser el doble de 50.",
+  "power es {get('power')}. Debería ser 20 más 100.",
+  "Suma 100 a power con +=",
+]
+[change-variable.code]
+"# Double dino.size and add 100 to power" = "# Duplica dino.size y suma 100 a power"

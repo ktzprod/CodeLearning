@@ -1,0 +1,57 @@
+title = "Encuentra el camino"
+summary = "Los famosos algoritmos con los que los monstruos te encuentran."
+loot = "El mapa dibujado en papel higiénico"
+
+[flood-fill]
+title = "Zumo derramado"
+text = '''
+Imagina zumo que se derrama por un laberinto. Llega primero a las casillas cercanas, después a sus vecinas, y así sucesivamente. Es la **búsqueda en anchura**, o **BFS** en inglés.
+
+Necesitamos una **cola**: se entra por el final con `append` y se sale por el principio con `pop(0)`.
+
+**Tu misión:** para cada vecina que todavía **no** está en `seen` (ya vista), añádela a `seen` y a `queue`.
+'''
+hint = "Cambia print(tile) por: if tile not in seen: y dos append."
+messages = [
+  "Algunas casillas están dos veces en seen. Compruébalo con: if tile not in seen",
+  "El zumo llegó a {len(set(seen))} casillas. Debería llegar a las {len(free)}.",
+  "Las casillas cercanas deben ir antes que las lejanas. Usa queue.append y queue.pop(0).",
+]
+
+[shortest-path]
+title = "La hormiga lista"
+text = '''
+Si cada casilla recuerda **de dónde vino el zumo**, podemos volver desde la meta hasta la salida. ¡Así obtenemos el **camino más corto**!
+
+`came_from` es un diccionario: `came_from[tile]` es la casilla anterior.
+
+**Tu misión:** completa el camino de vuelta. Empieza en `goal` (la meta). Mientras `tile` no sea `start` (la salida), añade `tile` a `path` y ve a `came_from[tile]`. El camino queda al revés, así que usa `path.reverse()` antes de devolverlo.
+'''
+hint = "while tile != start: añade tile a path, después tile = came_from[tile]. Tras el bucle: path.reverse()"
+messages = [
+  "El camino está vacío. Vuelve desde la meta hasta la salida.",
+  "El camino debe terminar en la meta. ¿Le has dado la vuelta?",
+  "El camino debe empezar al lado de la salida. Usa path.reverse().",
+  "El camino más corto tiene 6 pasos, pero el tuyo tiene {len(path)}.",
+  "También debe encontrar otras metas.",
+]
+[shortest-path.code]
+"# Walk back to the start here" = "# Vuelve a la salida aquí"
+
+[a-star]
+title = "A*, la superestrella"
+text = '''
+BFS mira por todas partes. **A\*** (di «A estrella») es más listo: prueba primero las casillas que parecen **más cerca de la meta**. La mayoría de los juegos lo usan.
+
+Cada casilla recibe una nota: *los pasos dados* + *una estimación de los pasos que faltan*. En una cuadrícula, la **distancia de Manhattan** es una buena estimación: filas de diferencia más columnas de diferencia.
+
+**Tu misión:** escribe `guess(tile, goal)` y después `pick_best(options)`. Devuelve la opción con la nota **más pequeña**. Cada opción es así: `(nota, casilla)`.
+
+Las casillas amarillas son las que miró A\*.
+'''
+hint = "guess: abs(tile[0] - goal[0]) + abs(tile[1] - goal[1]). pick_best funciona como best_score, pero busca el option[0] más pequeño."
+messages = [
+  "guess({a}, {b}) debería ser {good}, pero devolvió {answer}. Recuerda abs().",
+  "pick_best debe devolver la opción entera con la nota más pequeña.",
+  "A* debería encontrar un camino de 10 pasos, no de {steps}.",
+]

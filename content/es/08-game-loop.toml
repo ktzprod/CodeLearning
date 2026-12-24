@@ -1,0 +1,72 @@
+title = "El bucle del juego"
+summary = "Haz que las cosas se muevan y toma el control con el teclado."
+loot = "El joystick un poco pegajoso"
+
+[first-update]
+title = "¡Está vivo!"
+text = '''
+Un juego es un bucle que nunca duerme. Escribe una función llamada `update` y el escenario la ejecuta **30 veces por segundo**.
+
+```python
+def update():
+    cloud.x += 1
+```
+
+Cada vez se llama **tick**. Muchos pasos pequeños y rápidos parecen movimiento.
+
+**Tu misión:** haz que el pez nade 3 a la derecha en cada tick.
+'''
+hint = "Cambia el 0 por 3."
+messages = [
+  "El pez no se mueve. Cambia fish.x dentro de update().",
+  "En 10 ticks el pez avanzó {fish.x - start}. Debe avanzar 3 por tick.",
+]
+
+[wrap-around]
+title = "La vuelta al mundo"
+text = '''
+¡El pez se va nadando y no vuelve nunca! El borde derecho del escenario es `RIGHT` (200) y el izquierdo es `LEFT` (-200).
+
+**Tu misión:** cuando `fish.x` sea mayor que `RIGHT`, pon el pez otra vez en `LEFT`.
+'''
+hint = "Dentro de update: if fish.x > RIGHT: y después fish.x = LEFT"
+messages = [
+  "El pez debe nadar hasta el borde derecho.",
+  "¡El pez se escapó por la derecha! Comprueba fish.x > RIGHT dentro de update().",
+  "Después del borde derecho, el pez debe volver a LEFT.",
+]
+
+[keyboard]
+title = "Tú tienes el control"
+text = '''
+`key("right")` es verdad mientras se pulsa la flecha derecha. También existen `"left"` (izquierda), `"up"` (arriba), `"down"` (abajo) y `"space"` (espacio).
+
+```python
+if key("up"):
+    ship.y += 4
+```
+
+Haz clic en el escenario y usa las flechas del teclado. Los botones debajo del escenario también funcionan.
+
+**Tu misión:** la nave ya va a la derecha. Haz que vuele en **las cuatro direcciones**, 4 por tick.
+'''
+hint = "Copia el if tres veces. Izquierda y abajo usan -= en vez de +="
+messages = [
+  "Sin pulsar ninguna tecla, la nave no debe moverse.",
+  "La tecla {name} todavía no funciona. Debe mover la nave 4 por tick.",
+  "Dos teclas juntas deben volar en diagonal. Usa un if para cada tecla, no elif.",
+]
+
+[stay-inside]
+title = "Paredes invisibles"
+text = '''
+Mantener un valor entre dos límites se llama **acotar** (*clamp* en inglés). Los juegos lo hacen todo el tiempo.
+
+**Tu misión:** escribe `clamp(value, low, high)`. Devuelve `low` si el valor es demasiado pequeño, `high` si es demasiado grande y, si no, el propio valor. Así el cangrejo no podrá salir de la playa.
+'''
+hint = "Dos if: uno devuelve low y el otro devuelve high. La última línea devuelve value."
+messages = [
+  "clamp{args} debería ser {good}, pero devolvió {answer}.",
+  "El cangrejo debe pararse en 175.",
+  "El cangrejo debe pararse en -175.",
+]

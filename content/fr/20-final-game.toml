@@ -1,0 +1,70 @@
+title = "Ton jeu en 3D"
+summary = "Rassemble tout ce que tu sais : construis Asteroid Runner."
+loot = "Le point-virgule d'or (inutile en Python)"
+
+[runner-steer]
+title = "Étape 1 : pilote le vaisseau"
+text = '''
+Tu vas construire **Asteroid Runner** en trois étapes. Tu sais déjà tout ce qu'il faut !
+
+**Ta mission :** fais bouger le vaisseau avec `left`, `right`, `up` et `down`, de 0.15 par tick. Garde `ship.x` entre -4 et 4, et `ship.y` entre -2 et 3.
+
+Idée bonus : incline le vaisseau avec `ship.angle` quand il tourne.
+'''
+hint = "Quatre if comme dans « À toi les commandes », puis ship.x = clamp(ship.x, -4, 4) et pareil pour y."
+messages = [
+  "La touche {name} doit déplacer le vaisseau de 0.15 par tick.",
+  "Avec {name}, ship.{part} doit s'arrêter à {limit}.",
+]
+[runner-steer.code]
+"# Steer, then clamp" = "# Pilote, puis borne avec clamp"
+
+[runner-asteroids]
+title = "Étape 2 : les voilà"
+text = '''
+Les astéroïdes volent vers toi : leur `z` augmente. Quand l'un d'eux a dépassé la caméra, renvoie-le très loin. Réutiliser les objets comme ça s'appelle l'**object pooling**, et ça garde les jeux rapides.
+
+**Ta mission :** dans `update`, ajoute `speed` au `z` de chaque astéroïde. Quand `z > 8`, appelle `send_away(asteroid)` et ajoute 1 à `score`. Écris aussi `send_away` : `z` devient -40, et `x` et `y` sont au hasard (x de -4 à 4, y de -2 à 3).
+'''
+hint = "for asteroid in asteroids: ajoute speed à z, puis if asteroid.z > 8: appelle send_away et augmente score."
+messages = [
+  "Le z de chaque astéroïde doit augmenter de speed à chaque tick.",
+  "send_away doit mettre z à -40.",
+  "x doit aller de -4 à 4, et y de -2 à 3.",
+  "Choisis x et y au hasard à chaque fois.",
+  "Un astéroïde avec z > 8 doit être renvoyé au loin.",
+  "Ajoute 1 à score pour chaque astéroïde qui passe.",
+]
+[runner-asteroids.code]
+"# Move the asteroids here" = "# Déplace les astéroïdes ici"
+
+[runner-game]
+title = "Étape 3 : le jeu terminé"
+text = '''
+La dernière étape ! Un accident doit terminer la partie, et le jeu doit devenir plus difficile.
+
+**Ta mission :**
+
+1. Si la partie est finie, `update` s'arrête tout de suite. Mais si `space` est appuyé, appelle d'abord `restart()`.
+2. Quand un astéroïde passe, la vitesse augmente de `0.01`.
+3. Quand le vaisseau touche un astéroïde (`touching`), mets `state` à `"over"` et `ship.color` à `"red"`.
+4. `restart()` remet `score` à 0, `speed` à 0.3 et `state` à `"playing"`, rend le vaisseau cyan et renvoie tous les astéroïdes au loin.
+
+Ensuite, change tout ce que tu veux. **C'est ton jeu maintenant !**
+'''
+hint = "Commence update par if state == \"over\": et mets dedans un autre if pour la touche espace, puis return."
+messages = [
+  "Laisser passer un astéroïde doit toujours donner 1 point.",
+  "Chaque astéroïde qui passe doit ajouter 0.01 à speed.",
+  "Le jeu doit continuer tant que rien ne touche le vaisseau.",
+  "Toucher un astéroïde doit mettre state à \"over\".",
+  "Après un accident, le vaisseau doit être rouge.",
+  "Quand la partie est finie, rien ne doit bouger.",
+  "Appuyer sur espace après un accident doit relancer le jeu.",
+  "restart() doit remettre score à 0.",
+  "restart() doit remettre speed à 0.3.",
+  "restart() doit rendre le vaisseau cyan.",
+  "restart() doit renvoyer tous les astéroïdes au loin.",
+]
+[runner-game.code]
+"Crash! Score {score}. Press space" = "Boum ! Score {score}. Appuie sur espace"

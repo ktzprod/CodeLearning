@@ -1,0 +1,52 @@
+title = "Detrás de la pantalla"
+summary = "¿Cómo muestra una pantalla plana un mundo en 3D?"
+loot = "Las gafas 4D (versión de prueba)"
+
+[projection]
+title = "Lo lejano se ve pequeño"
+text = '''
+Un motor 3D convierte puntos en 3D en puntos planos. El secreto es sencillo: **dividir entre la distancia**.
+
+- `screen_x = x / z * zoom`
+- `screen_y = y / z * zoom`
+
+Una `z` grande está muy lejos, así que el punto se acerca al centro. Es la **proyección en perspectiva**.
+
+**Tu misión:** escribe `project(x, y, z)`. Devuelve la tupla `(screen_x, screen_y)`. Entonces las estrellas volarán hacia ti.
+'''
+hint = "return (x / z * zoom, y / z * zoom)"
+messages = ["project{point} debería ser {good}, pero devolvió {answer}."]
+
+[wire-cube]
+title = "Tu propio motor 3D"
+text = '''
+Ahora gira un cubo **tú solo**, ¡sin ninguna herramienta 3D! Para girar un punto alrededor del eje y:
+
+- `new_x = x * cos - z * sin`
+- `new_z = x * sin + z * cos`
+
+Todos los juegos en 3D hacen esto, millones de veces por segundo.
+
+**Tu misión:** escribe `rotate(x, z, angle)`. Devuelve `(new_x, new_z)`. Usa `math.cos(angle)` y `math.sin(angle)`.
+'''
+hint = "Guarda math.cos(angle) y math.sin(angle) en variables, y devuelve las dos fórmulas en una tupla."
+messages = ["rotate({x}, {z}, {angle:.2f}) debería ser ({good[0]:.2f}, {good[1]:.2f}), pero devolvió {answer}."]
+
+[raycast]
+title = "Rayo láser"
+text = '''
+¿Cómo sabe un juego a qué has apuntado? Lanza un **rayo** invisible y avanza por él con pasos pequeños. Se llama **ray marching**.
+
+**Tu misión:** escribe `shoot(start, direction, balls)`. Da 100 pasos de 0.1. En cada paso, el punto es `start + direction * walked` para x, y y z. Si el punto está dentro de una bola (su distancia al centro es menor que `radius`), devuelve esa bola. Si no toca nada, devuelve `None`, que significa *nada*.
+'''
+hint = "y y z funcionan como x. Después: for ball in balls: if distance(x, y, z, ball) < ball.radius: return ball"
+messages = [
+  "Al disparar recto se debe tocar la primera bola.",
+  "Desde (3, 1, 4), el rayo debe tocar la segunda bola.",
+  "Al disparar hacia arriba no se toca nada, así que devuelve None.",
+  "El rayo debe devolver la primera bola que encuentra.",
+  "Usa la dirección también para y y z.",
+]
+[raycast.code]
+"# Calculate y and z, then look at every ball" = "# Calcula y y z, y después mira cada bola"
+"Ouch!" = "¡Ay!"

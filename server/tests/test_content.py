@@ -1,15 +1,20 @@
 """Proves that every exercise can be solved, and that none is solved from the start."""
 
+import ast
+import re
+
 import pytest
 from runner import Runner
 
-from app.curriculum import curriculum
+from app.curriculum import CONTENT, LANGUAGES, curriculum, message_nodes, translate_check
 
-EXERCISES = [e for chapter in curriculum().chapters for e in chapter.exercises]
+EXERCISES = [pytest.param(e, id=f"{language}-{e.id}")
+             for language in LANGUAGES for chapter in curriculum(language).chapters for e in chapter.exercises]
+MISSION = ("**Your mission:**", "**Ta mission\u00a0:**", "**Tu misión:**")
 BUGGY_ON_PURPOSE = {"bug-hunt"}
 
 
-@pytest.mark.parametrize("exercise", EXERCISES, ids=lambda e: e.id)
+@pytest.mark.parametrize("exercise", EXERCISES)
 def test_solution_passes(exercise):
     runner = Runner()
     result = runner.run(exercise.solution)
@@ -21,7 +26,7 @@ def test_solution_passes(exercise):
     assert verdict["passed"], verdict["message"]
 
 
-@pytest.mark.parametrize("exercise", EXERCISES, ids=lambda e: e.id)
+@pytest.mark.parametrize("exercise", EXERCISES)
 def test_starter_does_not_pass_but_gives_feedback(exercise):
     verdict = Runner().check(exercise.starter, exercise.check)
     assert not verdict["passed"]
@@ -31,10 +36,10 @@ def test_starter_does_not_pass_but_gives_feedback(exercise):
         assert "stopped with an error" not in verdict["message"], verdict["message"]
 
 
-@pytest.mark.parametrize("exercise", EXERCISES, ids=lambda e: e.id)
+@pytest.mark.parametrize("exercise", EXERCISES)
 def test_texts_are_complete(exercise):
     assert exercise.title and exercise.hint
-    assert "Your mission" in exercise.text
+    assert any(mission in exercise.text for mission in MISSION)
 
 
 def test_the_path_goes_from_basics_to_3d():
@@ -42,3 +47,43 @@ def test_the_path_goes_from_basics_to_3d():
     assert len(chapters) == 20
     assert [c.world for c in chapters] == ["village"] * 7 + ["arcade"] * 4 + ["jungle"] * 3 + ["galaxy"] * 6
     assert all(c.loot["emoji"] and c.loot["name"] for c in chapters)
+
+
+@pytest.mark.parametrize("language", [x for x in LANGUAGES if x != "en"])
+def test_every_part_is_translated(language):
+    for english, other in zip(curriculum().chapters, curriculum(language).chapters):
+        assert other.title != english.title
+        assert other.summary != english.summary
+        assert other.loot["name"] != english.loot["name"]
+        assert other.loot["emoji"] == english.loot["emoji"]
+        for one, two in zip(english.exercises, other.exercises):
+            assert two.id == one.id
+            assert two.title != one.title and two.text != one.text
+            # Emoji and code examples in a lesson must survive the translation.
+            assert two.text.count("```") == one.text.count("```"), two.id
+            for before, after in zip(message_nodes(one.check), message_nodes(two.check)):
+                assert ast.unparse(before) != ast.unparse(after), two.id
+                assert _values(before) == _values(after), f"{two.id}: {ast.unparse(after)}"
+
+
+def _values(message):
+    """The {values} that an f-string message shows."""
+    return sorted(ast.unparse(n) for n in ast.walk(message) if isinstance(n, ast.FormattedValue))
+
+
+@pytest.mark.parametrize("language", [x for x in LANGUAGES if x != "en"])
+def test_code_comments_are_translated(language):
+    for one, two in zip(EXERCISES[:67], [e for c in curriculum(language).chapters for e in c.exercises]):
+        comments = re.findall(r"# [A-Z].*", one.values[0].starter)
+        assert not [c for c in comments if c in two.starter], two.id
+
+
+def test_translations_have_no_leftovers():
+    names = {p.name for p in CONTENT.glob("*.toml")}
+    for language in ("fr", "es"):
+        assert {p.name for p in (CONTENT / language).glob("*.toml")} == names
+
+
+def test_a_missing_message_is_noticed():
+    with pytest.raises(ValueError, match="2 messages, but 1"):
+        translate_check("expect(a, 'x')\nexpect(b, 'y')", ["z"])

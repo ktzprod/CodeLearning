@@ -1,0 +1,54 @@
+title = "La physique en 3D"
+summary = "Rebondis, percute et roule en trois dimensions."
+loot = "La boule de bowling sensible"
+
+[bounce-3d]
+title = "Château gonflable"
+text = '''
+Une vraie balle perd un peu d'énergie à chaque rebond. Quand elle touche le sol, sa vitesse s'inverse **et** diminue :
+
+`speed_y = -speed_y * 0.8`
+
+**Ta mission :** la balle tombe déjà. Quand elle descend sous son rayon (`y < 0.5`), place-la à 0.5 et fais-la rebondir avec 0.8.
+'''
+hint = "if ball.y < 0.5: puis ball.y = 0.5 et speed_y = -speed_y * 0.8"
+messages = [
+  "La balle a traversé le sol ! Remets-la à 0.5.",
+  "La balle doit remonter en rebondissant. Inverse speed_y.",
+  "Chaque rebond doit être plus bas. Multiplie par 0.8.",
+  "Les rebonds doivent devenir de plus en plus petits.",
+]
+
+[sphere-collision]
+title = "Alerte aux astéroïdes"
+text = '''
+Les boules sont les formes les plus faciles à faire se percuter. Deux boules se touchent quand la distance entre leurs milieux est **plus petite que leurs deux rayons ensemble**.
+
+**Ta mission :** écris `crash(a, b)` pour deux boules. Utilise `a.radius` et `b.radius`. Vole avec les flèches et esquive !
+'''
+hint = "Calcule dx, dy, dz et la distance. Puis return distance < a.radius + b.radius"
+messages = [
+  "Écris les calculs toi-même, sans touching().",
+  "Avec le vaisseau en ({x}, {y}, {z}) et un astéroïde de rayon 1 en (0, 0, 0), crash devrait donner {good}.",
+]
+
+[platforms-3d]
+title = "Atterris sur la plateforme"
+text = '''
+Pour tenir sur un bloc, le héros doit être **au-dessus** (assez proche en x et en z) et doit **être descendu jusqu'à son sommet**.
+
+Le sommet d'un bloc est à `block.y + block.height / 2`.
+
+**Ta mission :** écris `floor_under(hero, blocks)`. Elle renvoie le sommet du plus haut bloc sous le héros : `abs(hero.x - block.x) < block.width / 2`, et pareil pour z avec `depth`. S'il n'y a pas de bloc, renvoie `-10`.
+'''
+hint = "Commence avec best = -10. Fais une boucle sur blocks. Si le héros est proche en x et en z et que le sommet est plus haut que best, retiens-le."
+messages = [
+  "Quand le héros est {where}, floor_under devrait donner {good}, mais a renvoyé {answer}.",
+  "Le héros doit atterrir sur le bloc vert.",
+]
+[platforms-3d.code]
+"above the green block" = "au-dessus du bloc vert"
+"above the gold block" = "au-dessus du bloc doré"
+"above the red block" = "au-dessus du bloc rouge"
+"above the gap" = "au-dessus du trou"
+"too far in z" = "trop loin en z"

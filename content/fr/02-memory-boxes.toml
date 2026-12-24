@@ -1,0 +1,91 @@
+title = "Boîtes à mémoire"
+summary = "Utilise des variables pour retenir des nombres et des mots."
+loot = "Une boîte qui contient une boîte plus petite"
+
+[first-variable]
+title = "Nomme ton héros"
+text = '''
+Une **variable** est une boîte avec un nom dessus. `=` met quelque chose dans la boîte.
+
+```python
+pet = "Rex"
+print(pet)      # affiche Rex
+```
+
+Il n'y a pas de guillemets autour de `pet` dans `print(pet)`, car on veut ce qui est *dans la boîte*.
+
+**Ta mission :** mets le nom de ton héros dans la variable `name`, puis fais-le dire au héros en utilisant la variable.
+'''
+hint = "Entre les parenthèses de say, écris name sans guillemets."
+messages = [
+  "Écris un nom entre les guillemets.",
+  "Fais dire la variable au héros : hero.say(name), sans guillemets.",
+]
+[first-variable.code]
+"Captain Noodle" = "Capitaine Nouille"
+
+[coin-maths]
+title = "Le calcul des pièces"
+text = '''
+Python est une super calculatrice : `+` additionne, `-` soustrait, `*` multiplie et `/` divise.
+
+```python
+legs = 4
+spider = legs * 2
+```
+
+**Ta mission :** chaque coffre contient 25 pièces et tu as trouvé 4 coffres. Ensuite, un dragon te prend 10 pièces. Calcule `total` **avec les variables**.
+'''
+hint = "Multiplie chests par coins_per_chest, puis soustrais stolen."
+messages = [
+  "total vaut {get('total')}, mais ce n'est pas la bonne réponse. Multiplie d'abord, puis soustrais.",
+  "Utilise les variables dans ton calcul, pour qu'il marche aussi avec 10 coffres.",
+]
+
+[f-strings]
+title = "Remplis les trous"
+text = '''
+Mets un `f` devant les guillemets, et Python remplit tout ce qui est entre `{ }`.
+
+```python
+age = 10
+print(f"J'ai {age} ans")
+```
+
+**Ta mission :** fais dire au robot `J'ai 3 vies et 50 points` en utilisant les deux variables.
+'''
+hint = "Commence par f\" et remplace chaque point d'interrogation par un nom de variable entre { et }."
+messages = [
+  "Le robot doit dire : J'ai 3 vies et 50 points",
+  "Utilise {lives} et {points}, avec un f devant les guillemets.",
+]
+[f-strings.code]
+"I have " = "J'ai "
+" lives and " = " vies et "
+
+[change-variable]
+title = "Encore plus fort !"
+text = '''
+Une variable peut changer. `+=` ajoute à ce qui est déjà dans la boîte.
+
+```python
+score = 10
+score += 5     # maintenant 15
+```
+
+Les objets sur la scène ont aussi des variables, comme `size` (la taille), `x` et `y` :
+
+```python
+cat.size += 20
+```
+
+**Ta mission :** le champignon double la taille du dino et ajoute 100 à `power`. Ensuite, utilise `wait(1)` pour qu'on puisse l'admirer.
+'''
+hint = "dino.size *= 2 multiplie la taille par 2."
+messages = [
+  "La taille du dino est {get('dino').size}. Elle devrait être le double de 50.",
+  "power vaut {get('power')}. Ça devrait être 20 plus 100.",
+  "Ajoute 100 à power avec +=",
+]
+[change-variable.code]
+"# Double dino.size and add 100 to power" = "# Double dino.size et ajoute 100 à power"

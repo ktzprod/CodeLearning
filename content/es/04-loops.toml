@@ -1,0 +1,90 @@
+title = "Los bucles"
+summary = "Deja que el ordenador repita lo aburrido."
+loot = "El pretzel infinito"
+
+[for-range]
+title = "Diez pasitos"
+text = '''
+Un bucle `for` repite las líneas que le pertenecen.
+
+```python
+for i in range(3):
+    print("Boing")
+```
+
+Esto escribe *Boing* 3 veces.
+
+**Tu misión:** el caracol necesita **10 movimientos** de 30 para llegar a la bandera. ¡Usa un bucle, no diez líneas!
+'''
+hint = "Escribe for i in range(10): encima del movimiento, y pon 4 espacios delante del movimiento."
+messages = [
+  "Usa un bucle for.",
+  "El caracol se detuvo en {get('snail').x}. La bandera está en 150.",
+  "Basta con un movimiento dentro del bucle.",
+]
+
+[loop-counter]
+title = "Planta un jardín"
+text = '''
+La variable del bucle cuenta por ti, **empezando en 0**.
+
+```python
+for i in range(4):
+    print(i)       # 0, 1, 2, 3
+```
+
+Puedes usarla para calcular una posición.
+
+**Tu misión:** planta **7 flores** en fila, separadas por 50. La primera está en x = -150, la siguiente en -100, y así sucesivamente.
+'''
+hint = "La flor número i está en -150 + i * 50."
+messages = [
+  "Cuento {len(places)} flores en vez de 7.",
+  "¡Las flores están unas encima de otras! Usa i para calcular x.",
+  "Las flores están en {places}.",
+]
+
+[while-loop]
+title = "Lanzamiento del cohete"
+text = '''
+Un bucle `while` se repite **mientras** algo es verdad.
+
+```python
+energy = 3
+while energy > 0:
+    print("¡Baila!")
+    energy -= 1
+```
+
+Algo tiene que cambiar dentro del bucle, o no terminará nunca. Tranquilidad: si eso pasa, lo paramos por ti.
+
+**Tu misión:** escribe la cuenta atrás 5, 4, 3, 2, 1 y después `¡Despegue!`
+'''
+hint = "Escribe count, y cambia la última línea del bucle por count -= 1."
+messages = [
+  "Usa un bucle while.",
+  "El resultado debe ser 5, 4, 3, 2, 1 y ¡Despegue!, uno por línea.",
+  "Escribe la variable count y réstale 1 en cada vuelta.",
+]
+[while-loop.code]
+"Lift off!" = "¡Despegue!"
+
+[nested-loops]
+title = "Invasores del espacio"
+text = '''
+Un bucle puede vivir **dentro** de otro bucle. Para cada fila, el bucle interior hace todas las columnas.
+
+```python
+for row in range(2):
+    for column in range(3):
+        print(row, column)
+```
+
+**Tu misión:** construye un ejército de extraterrestres de **4 filas** y **6 columnas**. Deja 50 entre las columnas y 40 entre las filas.
+'''
+hint = "Pon for row in range(4): alrededor de tu bucle, y usa 100 - row * 40 para y."
+messages = [
+  "Veo {len(places)} extraterrestres en lugares diferentes. Necesitamos 4 x 6 = 24.",
+  "Debe haber 6 columnas y 4 filas.",
+  "Deja 40 entre las filas.",
+]

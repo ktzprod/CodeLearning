@@ -1,0 +1,57 @@
+title = "Trouve le chemin"
+summary = "Les algorithmes célèbres qui permettent aux monstres de te trouver."
+loot = "La carte dessinée sur du papier toilette"
+
+[flood-fill]
+title = "Le jus renversé"
+text = '''
+Imagine du jus qui coule dans un labyrinthe. Il atteint d'abord les cases proches, puis leurs voisines, et ainsi de suite. C'est le **parcours en largeur**, ou **BFS** en anglais.
+
+On a besoin d'une **file d'attente** : on arrive à la fin avec `append`, on part du début avec `pop(0)`.
+
+**Ta mission :** pour chaque case voisine qui n'est **pas** encore dans `seen` (déjà vu), ajoute-la à `seen` et à `queue`.
+'''
+hint = "Remplace print(tile) par : if tile not in seen: et deux append."
+messages = [
+  "Certaines cases sont deux fois dans seen. Vérifie avec : if tile not in seen",
+  "Le jus a atteint {len(set(seen))} cases. Il devrait atteindre les {len(free)}.",
+  "Les cases proches doivent venir avant les cases lointaines. Utilise queue.append et queue.pop(0).",
+]
+
+[shortest-path]
+title = "La fourmi maligne"
+text = '''
+Si chaque case se souvient **d'où venait le jus**, on peut revenir du but jusqu'au départ. On obtient le **chemin le plus court** !
+
+`came_from` est un dictionnaire : `came_from[tile]` est la case d'avant.
+
+**Ta mission :** complète le retour. Pars de `goal` (le but). Tant que `tile` n'est pas `start` (le départ), ajoute `tile` à `path` et va à `came_from[tile]`. Le chemin est alors à l'envers : utilise `path.reverse()` avant de le renvoyer.
+'''
+hint = "while tile != start: ajoute tile à path, puis tile = came_from[tile]. Après la boucle : path.reverse()"
+messages = [
+  "Le chemin est vide. Reviens du but jusqu'au départ.",
+  "Le chemin doit finir au but. L'as-tu inversé ?",
+  "Le chemin doit commencer à côté du départ. Utilise path.reverse().",
+  "Le chemin le plus court fait 6 pas, mais le tien en fait {len(path)}.",
+  "Il doit aussi trouver d'autres buts.",
+]
+[shortest-path.code]
+"# Walk back to the start here" = "# Reviens au départ ici"
+
+[a-star]
+title = "A* la superstar"
+text = '''
+BFS regarde partout. **A\*** (dis « A étoile ») est plus malin : il essaie d'abord les cases qui semblent **plus proches du but**. La plupart des jeux l'utilisent.
+
+Chaque case reçoit une note : *les pas déjà faits* + *une estimation des pas qui restent*. Sur une grille, la **distance de Manhattan** est une bonne estimation : l'écart de rangées plus l'écart de colonnes.
+
+**Ta mission :** écris `guess(tile, goal)`, puis `pick_best(options)`. Elle renvoie l'option avec la **plus petite** note. Chaque option ressemble à `(note, case)`.
+
+Les cases jaunes sont celles que A\* a regardées.
+'''
+hint = "guess : abs(tile[0] - goal[0]) + abs(tile[1] - goal[1]). pick_best marche comme best_score, mais cherche le plus petit option[0]."
+messages = [
+  "guess({a}, {b}) devrait donner {good}, mais a renvoyé {answer}. N'oublie pas abs().",
+  "pick_best doit renvoyer l'option entière avec la plus petite note.",
+  "A* devrait trouver un chemin de 10 pas, pas {steps}.",
+]

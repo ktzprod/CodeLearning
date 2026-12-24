@@ -1,0 +1,81 @@
+title = "Listas y diccionarios"
+summary = "Guarda muchas cosas juntas en una mochila."
+loot = "La mochila que se come los deberes"
+
+[list-basics]
+title = "Prepara la mochila"
+text = '''
+Una **lista** guarda muchos valores, en orden. Los lugares se cuentan **desde 0**.
+
+```python
+pets = ["🐶", "🐱"]
+pets.append("🐹")     # añade al final
+print(pets[0])        # 🐶
+print(len(pets))      # 3
+```
+
+**Tu misión:** añade una `"🔦"` a la mochila y cambia el **primer** objeto por una `"🍎"` con `bag[0] = ...`
+'''
+hint = "bag.append(\"🔦\") y después bag[0] = \"🍎\""
+messages = [
+  "Añade la linterna 🔦 con bag.append().",
+  "El primer objeto es {bag[0]}. Debería ser 🍎",
+  "Debería haber 4 objetos en la mochila, no {len(bag)}.",
+  "append() pone la linterna al final.",
+]
+[list-basics.code]
+"# Your code here" = "# Tu código aquí"
+
+[loop-list]
+title = "Cuenta el tesoro"
+text = '''
+Un bucle `for` puede visitar cada elemento de una lista:
+
+```python
+for pet in pets:
+    print(pet)
+```
+
+**Tu misión:** suma todas las gemas. Empieza con `total = 0` y suma cada número dentro del bucle.
+'''
+hint = "Dentro del bucle, escribe total += amount"
+messages = [
+  "total es {get('total')}, pero 5 + 12 + 3 + 20 son 40.",
+  "Usa el bucle para sumar, así funciona con cualquier lista.",
+]
+
+[find-best]
+title = "La mejor puntuación"
+text = '''
+¿Cómo encuentra un juego la mejor puntuación? Recuerda la **mejor hasta ahora** y la compara con cada una.
+
+**Tu misión:** escribe `best_score(scores)`. Devuelve el número más grande de la lista, **sin** usar `max`.
+'''
+hint = "Haz un bucle sobre scores. Si score > best, entonces best = score."
+messages = [
+  "Inténtalo sin max. ¡Tú puedes!",
+  "Para {scores}, el mejor es {max(scores)}, pero devolviste {answer}.",
+]
+[find-best.code]
+"# Look at every score. Is it better than best?" = "# Mira cada puntuación. ¿Es mejor que best?"
+
+[dictionaries]
+title = "La tienda de pociones"
+text = '''
+Un **diccionario** encuentra un valor por su **clave**, como una palabra en un diccionario de verdad.
+
+```python
+ages = {"Mia": 10, "Tom": 12}
+print(ages["Mia"])     # 10
+ages["Zoe"] = 11       # añade uno nuevo
+```
+
+`"Tom" in ages` te dice si la clave existe.
+
+**Tu misión:** escribe `price(potion)`. Devuelve el precio que está en `shop`, o `0` si la tienda no vende esa poción.
+'''
+hint = "if potion in shop: return shop[potion]. Después del if, return 0."
+messages = ["price({potion!r}) debería ser {good}, pero devolvió {answer}."]
+[dictionaries.code]
+"Speed costs" = "La velocidad cuesta"
+"Burps cost" = "Los eructos cuestan"

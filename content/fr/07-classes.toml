@@ -1,0 +1,82 @@
+title = "Les classes"
+summary = "Crée tes propres types de personnages."
+loot = "L'ADN d'un canard en plastique"
+
+[first-class]
+title = "Plan de monstre"
+text = '''
+Une **classe** est un plan de construction. Avec un seul plan, tu peux construire beaucoup d'**objets**.
+
+```python
+class Robot:
+    def __init__(self, name):
+        self.name = name
+
+bob = Robot("Bob")
+print(bob.name)
+```
+
+`__init__` s'exécute quand on construit un objet. `self` veut dire *« cet objet-là »*.
+
+**Ta mission :** donne à chaque `Monster` un nom (`name`) **et** des points de vie (`health`).
+'''
+hint = "Ajoute self.health = health sous self.name = name"
+messages = [
+  "Range le nom dans self.name",
+  "Range la vie dans self.health, exactement comme le nom.",
+]
+
+[methods]
+title = "Aïe !"
+text = '''
+Une fonction dans une classe s'appelle une **méthode**. Son premier paramètre est toujours `self`.
+
+```python
+class Dog:
+    def __init__(self):
+        self.energy = 10
+
+    def run(self, minutes):
+        self.energy -= minutes
+```
+
+**Ta mission :** écris la méthode `hit(damage)`. Elle baisse `self.health`, mais la vie ne descend jamais sous 0. Écris aussi `is_alive()`, qui renvoie `True` tant que la vie est au-dessus de 0.
+'''
+hint = "self.health -= damage, puis un if pour s'arrêter à 0. is_alive peut renvoyer self.health > 0"
+messages = [
+  "Avec 50 de vie et un coup de 20, il devrait rester 30, pas {m.health}.",
+  "Avec 30 de vie, is_alive() doit renvoyer True.",
+  "La vie doit s'arrêter à 0, mais elle vaut {m.health}.",
+  "Avec 0 de vie, is_alive() doit renvoyer False.",
+]
+[methods.code]
+"That tickles" = "Ça chatouille"
+"I need a nap" = "J'ai besoin d'une sieste"
+"Ouch! {self.health} left" = "Aïe ! Il reste {self.health}"
+
+[inheritance]
+title = "Le boss"
+text = '''
+Une classe peut **hériter** d'une autre. Elle reçoit tout gratuitement, et change seulement ce qui est différent.
+
+```python
+class Bird:
+    def talk(self):
+        return "Cui-cui"
+
+class Parrot(Bird):
+    def talk(self):
+        return "Joli perroquet !"
+```
+
+**Ta mission :** crée une classe `Boss` qui hérite de `Enemy`. Son `attack()` renvoie `50`, et son `walk` reste le même.
+'''
+hint = "class Boss(Enemy): puis une méthode attack(self) qui renvoie 50"
+messages = [
+  "Écris class Boss(Enemy): pour qu'elle hérite.",
+  "Boss reçoit walk gratuitement. Pas besoin de le réécrire.",
+  "Le attack() du boss doit renvoyer 50, pas {b.attack()}.",
+  "Les ennemis normaux doivent toujours attaquer avec 10.",
+]
+[inheritance.code]
+"# Create the class Boss here" = "# Crée la classe Boss ici"

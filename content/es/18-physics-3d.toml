@@ -1,0 +1,54 @@
+title = "Física en 3D"
+summary = "Rebota, choca y rueda en tres dimensiones."
+loot = "La bola de bolos con sentimientos"
+
+[bounce-3d]
+title = "Castillo hinchable"
+text = '''
+Una pelota de verdad pierde un poco de energía en cada rebote. Al tocar el suelo, su velocidad se da la vuelta **y** se hace más pequeña:
+
+`speed_y = -speed_y * 0.8`
+
+**Tu misión:** la pelota ya cae. Cuando baje de su radio (`y < 0.5`), ponla en 0.5 y haz que rebote con 0.8.
+'''
+hint = "if ball.y < 0.5: después ball.y = 0.5 y speed_y = -speed_y * 0.8"
+messages = [
+  "¡La pelota atravesó el suelo! Ponla otra vez en 0.5.",
+  "La pelota debe volver a subir. Dale la vuelta a speed_y.",
+  "Cada rebote debe ser más bajo. Multiplica por 0.8.",
+  "Los rebotes deben ser cada vez más pequeños.",
+]
+
+[sphere-collision]
+title = "Alerta de asteroides"
+text = '''
+Las bolas son las formas más fáciles de hacer chocar. Dos bolas se tocan cuando la distancia entre sus centros es **menor que la suma de sus dos radios**.
+
+**Tu misión:** escribe `crash(a, b)` para dos bolas. Usa `a.radius` y `b.radius`. ¡Vuela con las flechas y esquiva!
+'''
+hint = "Calcula dx, dy, dz y la distancia. Después return distance < a.radius + b.radius"
+messages = [
+  "Escribe tú los cálculos, sin touching().",
+  "Con la nave en ({x}, {y}, {z}) y un asteroide de radio 1 en (0, 0, 0), crash debería ser {good}.",
+]
+
+[platforms-3d]
+title = "Aterriza en la plataforma"
+text = '''
+Para estar de pie sobre un bloque, el héroe debe estar **encima** (bastante cerca en x y en z) y debe **haber bajado hasta su parte de arriba**.
+
+La parte de arriba de un bloque está en `block.y + block.height / 2`.
+
+**Tu misión:** escribe `floor_under(hero, blocks)`. Devuelve la parte de arriba del bloque más alto que está bajo el héroe: `abs(hero.x - block.x) < block.width / 2`, y lo mismo para z con `depth`. Si no hay ningún bloque, devuelve `-10`.
+'''
+hint = "Empieza con best = -10. Haz un bucle sobre blocks. Si el héroe está cerca en x y en z y la parte de arriba es más alta que best, recuérdala."
+messages = [
+  "Cuando el héroe está {where}, floor_under debería ser {good}, pero devolvió {answer}.",
+  "El héroe debe aterrizar en el bloque verde.",
+]
+[platforms-3d.code]
+"above the green block" = "encima del bloque verde"
+"above the gold block" = "encima del bloque dorado"
+"above the red block" = "encima del bloque rojo"
+"above the gap" = "encima del hueco"
+"too far in z" = "demasiado lejos en z"

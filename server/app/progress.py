@@ -22,10 +22,10 @@ def unlocked_chapters(saved):
     return count
 
 
-def overview(saved):
+def overview(saved, language="en"):
     unlocked = unlocked_chapters(saved)
     chapters = []
-    for chapter in curriculum().chapters:
+    for chapter in curriculum(language).chapters:
         exercises = [
             {"id": e.id, "title": e.title, "view": e.view,
              "stars": saved[e.id]["stars"] if e.id in saved else 0}

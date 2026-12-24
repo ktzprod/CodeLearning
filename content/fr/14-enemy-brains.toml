@@ -1,0 +1,57 @@
+title = "Cerveaux d'ennemis"
+summary = "Donne aux monstres des yeux, des humeurs et des plans."
+loot = "Un cerveau de zombie, presque neuf"
+
+[distance]
+title = "Est-ce qu'il te sent ?"
+text = '''
+À quelle distance sont deux choses ? **Pythagore** le sait. Avec `dx` et `dy` entre elles :
+
+`distance = racine carrée de (dx * dx + dy * dy)`
+
+```python
+import math
+print(math.sqrt(25))    # 5.0
+```
+
+**Ta mission :** écris `distance(a, b)`. Le chien se réveille quand tu t'approches à moins de 100.
+'''
+hint = "dx = a.x - b.x et dy = a.y - b.y. Puis return math.sqrt(dx * dx + dy * dy)"
+messages = ["De ({ax}, {ay}) à ({bx}, {by}), il y a {good}, mais tu as renvoyé {answer}."]
+[distance.code]
+"WOOF!" = "OUAF !"
+
+[chase]
+title = "La poursuite du zombie"
+text = '''
+Pour poursuivre quelqu'un, fais un petit pas dans sa direction :
+
+- `pas en x = dx / distance * speed`
+- `pas en y = dy / distance * speed`
+
+Diviser par la distance garde la même vitesse dans toutes les directions.
+
+**Ta mission :** dans `chase`, déplace le zombie vers le héros de `speed`. Si la distance est plus petite que `speed`, reste où tu es.
+'''
+hint = "if distance >= speed: puis hunter.x += dx / distance * speed, et pareil pour y"
+messages = [
+  "De (0, 0) vers (30, 40) à la vitesse 5, le zombie devrait être en (3, 4), pas en ({zombie.x:.1f}, {zombie.y:.1f}).",
+  "Quand le zombie est arrivé, il doit rester là.",
+]
+[chase.code]
+"# Take a step here" = "# Fais un pas ici"
+
+[state-machine]
+title = "Le garde lunatique"
+text = '''
+Les ennemis malins ont des **humeurs**. Une **machine à états** dit quand une humeur devient une autre :
+
+- `"patrol"` (patrouille) : devient `"chase"` quand le joueur est à moins de **80**
+- `"chase"` (poursuite) : devient `"patrol"` quand le joueur est à plus de **150**
+
+Entre 80 et 150, l'humeur ne change pas. Ainsi, le garde n'hésite pas sans arrêt.
+
+**Ta mission :** écris `next_mood(mood, distance)`. Elle renvoie la nouvelle humeur.
+'''
+hint = "Deux if qui vérifient chacun l'humeur et la distance, puis return mood pour tous les autres cas."
+messages = ["Avec l'humeur {mood!r} à la distance {distance}, l'humeur suivante est {good!r}, mais tu as renvoyé {answer!r}."]

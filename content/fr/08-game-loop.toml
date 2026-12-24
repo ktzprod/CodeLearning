@@ -1,0 +1,72 @@
+title = "La boucle de jeu"
+summary = "Fais bouger les choses, et prends les commandes au clavier."
+loot = "Le joystick un peu collant"
+
+[first-update]
+title = "Vivant !"
+text = '''
+Un jeu est une boucle qui ne dort jamais. Écris une fonction appelée `update`, et la scène la lance **30 fois par seconde**.
+
+```python
+def update():
+    cloud.x += 1
+```
+
+Chaque passage s'appelle un **tick**. De petits pas répétés très vite ressemblent à un mouvement.
+
+**Ta mission :** fais nager le poisson de 3 vers la droite à chaque tick.
+'''
+hint = "Change le 0 en 3."
+messages = [
+  "Le poisson ne bouge pas. Change fish.x dans update().",
+  "En 10 ticks, le poisson a avancé de {fish.x - start}. Il doit avancer de 3 par tick.",
+]
+
+[wrap-around]
+title = "Le tour du monde"
+text = '''
+Le poisson s'en va et ne revient jamais ! Le bord droit de la scène est `RIGHT` (200) et le bord gauche est `LEFT` (-200).
+
+**Ta mission :** quand `fish.x` est plus grand que `RIGHT`, remets le poisson à `LEFT`.
+'''
+hint = "Dans update : if fish.x > RIGHT: puis fish.x = LEFT"
+messages = [
+  "Le poisson doit nager jusqu'au bord droit.",
+  "Le poisson s'est échappé à droite ! Vérifie fish.x > RIGHT dans update().",
+  "Après le bord droit, le poisson doit revenir à LEFT.",
+]
+
+[keyboard]
+title = "À toi les commandes"
+text = '''
+`key("right")` est vrai tant que la flèche droite est appuyée. Il y a aussi `"left"` (gauche), `"up"` (haut), `"down"` (bas) et `"space"` (espace).
+
+```python
+if key("up"):
+    ship.y += 4
+```
+
+Clique sur la scène, puis utilise les flèches du clavier. Les boutons sous la scène marchent aussi.
+
+**Ta mission :** le vaisseau va déjà à droite. Fais-le voler dans **les quatre directions**, de 4 par tick.
+'''
+hint = "Copie le if trois fois. Gauche et bas utilisent -= au lieu de +="
+messages = [
+  "Sans toucher au clavier, le vaisseau ne doit pas bouger.",
+  "La touche {name} ne marche pas encore. Elle doit déplacer le vaisseau de 4 par tick.",
+  "Deux touches ensemble doivent faire voler en diagonale. Utilise un if par touche, pas elif.",
+]
+
+[stay-inside]
+title = "Murs invisibles"
+text = '''
+Garder une valeur entre deux limites, ça s'appelle **borner** (*clamp* en anglais). Les jeux le font tout le temps.
+
+**Ta mission :** écris `clamp(value, low, high)`. Elle renvoie `low` si la valeur est trop petite, `high` si elle est trop grande, et sinon la valeur elle-même. Le crabe ne pourra plus quitter la plage.
+'''
+hint = "Deux if : l'un renvoie low, l'autre renvoie high. La dernière ligne renvoie value."
+messages = [
+  "clamp{args} devrait donner {good}, mais a renvoyé {answer}.",
+  "Le crabe doit s'arrêter à 175.",
+  "Le crabe doit s'arrêter à -175.",
+]

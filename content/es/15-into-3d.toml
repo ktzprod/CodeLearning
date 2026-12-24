@@ -1,0 +1,49 @@
+title = "La tercera dimensión"
+summary = "Conoce la z y construye mundos con cubos."
+loot = "Un cubito de hielo de Marte"
+
+[first-cube]
+title = "¡Hola, z!"
+text = '''
+Un mundo en 3D tiene tres direcciones: `x` va a la derecha, `y` va hacia **arriba** y `z` viene **hacia ti**.
+
+`Cube(x, y, z, size, color)` construye un bloque. **Arrastra el escenario** con el ratón para mirar alrededor.
+
+**Tu misión:** construye un muñeco de nieve con 3 cubos blancos. Sus centros están en y = 0, y = 1.75 e y = 3. Sus tamaños son 2, 1.5 y 1.
+'''
+hint = "Copia la línea dos veces. El segundo número es y, y el cuarto es el tamaño."
+messages = [
+  "Veo {len(cubes)} cubos. Un muñeco de nieve necesita 3.",
+  "Revisa los números: y es 0, 1.75, 3 y los tamaños son 2, 1.5, 1. x y z se quedan en 0.",
+]
+
+[staircase]
+title = "Escalera al espacio"
+text = '''
+Todo lo que sabes también funciona en 3D, incluso los bucles.
+
+**Tu misión:** construye una escalera de **8 cubos**. El escalón `i` está en x = `i - 4`, y = `i * 0.5` y z = `0`.
+'''
+hint = "Cube(i - 4, i * 0.5, 0, 1, \"gold\")"
+messages = [
+  "Veo {len(cubes)} cubos en vez de 8.",
+  "Usa i para calcular la x y la y de cada escalón.",
+]
+
+[terrain]
+title = "Mundo de bloques"
+text = '''
+Los famosos juegos de bloques crean sus colinas con matemáticas. Se llama **generación procedural**.
+
+`math.sin` hace olas suaves, entre -1 y 1. Mezcla dos y ¡obtienes colinas!
+
+**Tu misión:** escribe `height(x, z)`. Devuelve `math.sin(x * 0.8) + math.cos(z * 0.6)`. Después dales a los bloques altos (y mayor que 0.8) el color `"white"`, para la nieve.
+'''
+hint = "Devuelve la fórmula desde height. En el bucle: if y > 0.8: color = \"white\""
+messages = [
+  "height({x}, {z}) debería ser {good:.2f}.",
+  "Conserva los dos bucles, para tener 11 x 11 bloques.",
+  "Los bloques con y mayor que 0.8 deben ser blancos, y los demás no.",
+]
+[terrain.code]
+"# High blocks get snow" = "# Los bloques altos tienen nieve"

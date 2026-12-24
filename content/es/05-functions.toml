@@ -1,0 +1,72 @@
+title = "Las funciones"
+summary = "Inventa tus propias órdenes."
+loot = "La cuchara del destino"
+
+[first-function]
+title = "Enséñale un truco"
+text = '''
+Una **función** es una orden nueva que inventas tú. `def` la crea y los paréntesis la ejecutan.
+
+```python
+def cheer():
+    print("Hip, hip")
+    print("¡Hurra!")
+
+cheer()
+cheer()
+```
+
+**Tu misión:** escribe una función `jump` que suba a la rana 60 y después la baje 60. Luego salta **3 veces**.
+'''
+hint = "Añade frog.move(0, -60) dentro de la función y escribe jump() tres veces."
+messages = [
+  "La rana debe caer donde empezó: 60 arriba y después 60 abajo.",
+  "La rana saltó {heights.count(10)} veces en vez de 3.",
+  "jump() debe subir y volver a bajar.",
+]
+
+[parameters]
+title = "Constructor de casas"
+text = '''
+Una función puede recibir valores. Se llaman **parámetros**.
+
+```python
+def greet(name):
+    print(f"Hola {name}")
+
+greet("Mia")
+greet("Tom")
+```
+
+`Box(x, y, width, height, color)` dibuja un rectángulo: x, y, ancho, alto y color.
+
+**Tu misión:** `house` siempre construye en el mismo sitio. Haz que use sus parámetros `x` y `color`, para tener una calle llena de color.
+'''
+hint = "Cambia el primer número de Box y de Sprite por x, y \"tomato\" por color."
+messages = [
+  "house() debe dibujar un Box.",
+  "Usa el parámetro x para el lugar del Box.",
+  "Usa el parámetro color para el Box.",
+  "Cada casa necesita su propia puerta. Usa x también para la puerta.",
+  "Conserva tres casas en tu calle.",
+]
+
+[return-values]
+title = "Calculadora de daño"
+text = '''
+`return` devuelve una respuesta a quien llamó a la función.
+
+```python
+def double(n):
+    return n * 2
+
+print(double(21))    # 42
+```
+
+**Tu misión:** escribe `damage(attack, shield)`. Devuelve `attack - shield` (el ataque menos el escudo), pero **nunca menos de 0**.
+'''
+hint = "Guarda attack - shield en una variable. Si es menor que 0, devuelve 0. Si no, devuélvela."
+messages = ["damage({attack}, {shield}) debería ser {good}, pero devolvió {answer}."]
+[return-values.code]
+"Ouch!" = "¡Ay!"
+"Ha!" = "¡Ja!"

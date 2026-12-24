@@ -1,0 +1,69 @@
+title = "Boum, miam, score"
+summary = "Remarque quand les choses se touchent, et compte les points."
+loot = "La cloche qui fait meuh"
+
+[touching]
+title = "La souris affamée"
+text = '''
+`touching(a, b)` est vrai quand deux choses se touchent.
+
+**Ta mission :** quand la souris touche le fromage, cache le fromage avec `cheese.hide()` et ajoute 1 à `score`. On ne peut pas toucher une chose cachée, donc chaque fromage compte une seule fois.
+'''
+hint = "if touching(mouse, cheese): puis deux lignes : cheese.hide() et score += 1"
+messages = [
+  "La souris est encore loin. Le fromage doit attendre.",
+  "La souris a atteint le fromage, il doit donc être caché.",
+  "Un fromage donne 1 point, mais score vaut {get('score')}.",
+  "Affiche le score sur le tableau.",
+]
+[touching.code]
+"Score: " = "Score : "
+"# Eat the cheese here" = "# Mange le fromage ici"
+
+[box-collision]
+title = "Comment marche touching"
+text = '''
+Allons voir derrière le rideau ! Deux boîtes se touchent quand leurs milieux sont **assez proches** dans les deux directions.
+
+- de gauche à droite : `abs(a.x - b.x) < (a.width + b.width) / 2`
+- de haut en bas : la même chose avec `y` et `height`
+
+`abs` enlève le signe moins : `abs(-5)` donne `5`. Les programmeurs appellent ce test **AABB**.
+
+**Ta mission :** écris `overlap(a, b)`. Elle renvoie `True` quand les deux sont vrais. La boîte devient dorée quand ça marche.
+'''
+hint = "Mets chaque test dans sa propre variable, puis renvoie close_x and close_y"
+messages = [
+  "Écris les calculs toi-même, sans touching().",
+  "Quand le joueur est {where}, overlap devrait donner {good}.",
+]
+[box-collision.code]
+"in the middle of the wall" = "au milieu du mur"
+"over the left edge" = "sur le bord gauche"
+"left of the wall" = "à gauche du mur"
+"right of the wall" = "à droite du mur"
+"above the wall" = "au-dessus du mur"
+"over the bottom edge" = "sur le bord du bas"
+"far away" = "très loin"
+
+[catch-game]
+title = "Pluie de fruits"
+text = '''
+`random` te fait des surprises. `import` va chercher des outils dans la grande boîte à outils de Python.
+
+```python
+import random
+dice = random.randint(1, 6)
+```
+
+**Ta mission :** quand le panier attrape la pomme, ajoute 1 à `score`. Quand elle est attrapée **ou** tombe sous `BOTTOM` (le bas), renvoie-la à `TOP` (le haut) avec un `x` au hasard entre -150 et 150.
+'''
+hint = "Écris une fonction new_apple() qui change apple.x et apple.y. Appelle-la quand la pomme est attrapée et quand elle est ratée."
+messages = [
+  "La première pomme tombe droit dans le panier. Ça devrait donner un point.",
+  "Chaque pomme donne un seul point. Renvoie-la tout de suite en haut.",
+  "Une pomme ratée doit revenir en haut.",
+  "Les pommes ratées ne doivent pas donner de points.",
+  "Choisis un nouveau x au hasard à chaque fois.",
+  "x doit être entre -150 et 150.",
+]

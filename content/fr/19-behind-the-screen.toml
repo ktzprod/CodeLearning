@@ -1,0 +1,52 @@
+title = "Derrière l'écran"
+summary = "Comment un écran plat montre-t-il un monde en 3D ?"
+loot = "Les lunettes 4D (version d'essai)"
+
+[projection]
+title = "Loin, c'est petit"
+text = '''
+Un moteur 3D transforme des points en 3D en points plats. Le secret est simple : **diviser par la distance**.
+
+- `screen_x = x / z * zoom`
+- `screen_y = y / z * zoom`
+
+Un grand `z` est très loin, donc le point se rapproche du milieu. C'est la **projection en perspective**.
+
+**Ta mission :** écris `project(x, y, z)`. Elle renvoie le tuple `(screen_x, screen_y)`. Les étoiles fonceront alors vers toi.
+'''
+hint = "return (x / z * zoom, y / z * zoom)"
+messages = ["project{point} devrait donner {good}, mais a renvoyé {answer}."]
+
+[wire-cube]
+title = "Ton propre moteur 3D"
+text = '''
+Maintenant, fais tourner un cube **toi-même**, sans aucun outil 3D ! Pour tourner un point autour de l'axe y :
+
+- `new_x = x * cos - z * sin`
+- `new_z = x * sin + z * cos`
+
+Tous les jeux en 3D font ça, des millions de fois par seconde.
+
+**Ta mission :** écris `rotate(x, z, angle)`. Elle renvoie `(new_x, new_z)`. Utilise `math.cos(angle)` et `math.sin(angle)`.
+'''
+hint = "Range math.cos(angle) et math.sin(angle) dans des variables, puis renvoie les deux formules dans un tuple."
+messages = ["rotate({x}, {z}, {angle:.2f}) devrait donner ({good[0]:.2f}, {good[1]:.2f}), mais a renvoyé {answer}."]
+
+[raycast]
+title = "Rayon laser"
+text = '''
+Comment un jeu sait-il ce que tu vises ? Il lance un **rayon** invisible et avance dessus à petits pas. C'est le **ray marching**.
+
+**Ta mission :** écris `shoot(start, direction, balls)`. Fais 100 pas de 0.1. À chaque pas, le point est `start + direction * walked` pour x, y et z. Si le point est dans une boule (sa distance au milieu est plus petite que `radius`), renvoie cette boule. Si rien n'est touché, renvoie `None`, qui veut dire *rien*.
+'''
+hint = "y et z marchent comme x. Ensuite : for ball in balls: if distance(x, y, z, ball) < ball.radius: return ball"
+messages = [
+  "Tirer tout droit doit toucher la première boule.",
+  "Depuis (3, 1, 4), le rayon doit toucher la deuxième boule.",
+  "Tirer vers le haut ne touche rien, donc renvoie None.",
+  "Le rayon doit renvoyer la première boule qu'il rencontre.",
+  "Utilise aussi la direction pour y et z.",
+]
+[raycast.code]
+"# Calculate y and z, then look at every ball" = "# Calcule y et z, puis regarde chaque boule"
+"Ouch!" = "Aïe !"

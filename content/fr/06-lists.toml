@@ -1,0 +1,81 @@
+title = "Listes et dictionnaires"
+summary = "Range plein de choses ensemble dans un sac à dos."
+loot = "Le sac à dos mangeur de devoirs"
+
+[list-basics]
+title = "Prépare ton sac"
+text = '''
+Une **liste** contient plusieurs valeurs, dans l'ordre. Les places se comptent **à partir de 0**.
+
+```python
+pets = ["🐶", "🐱"]
+pets.append("🐹")     # ajoute à la fin
+print(pets[0])        # 🐶
+print(len(pets))      # 3
+```
+
+**Ta mission :** ajoute une `"🔦"` au sac, puis remplace le **premier** objet par une `"🍎"` avec `bag[0] = ...`
+'''
+hint = "bag.append(\"🔦\") puis bag[0] = \"🍎\""
+messages = [
+  "Ajoute la lampe 🔦 avec bag.append().",
+  "Le premier objet est {bag[0]}. Ce devrait être 🍎",
+  "Il devrait y avoir 4 objets dans le sac, pas {len(bag)}.",
+  "append() place la lampe à la fin.",
+]
+[list-basics.code]
+"# Your code here" = "# Ton code ici"
+
+[loop-list]
+title = "Compte le trésor"
+text = '''
+Une boucle `for` peut visiter chaque élément d'une liste :
+
+```python
+for pet in pets:
+    print(pet)
+```
+
+**Ta mission :** additionne toutes les gemmes. Commence avec `total = 0`, et ajoute chaque nombre dans la boucle.
+'''
+hint = "Dans la boucle, écris total += amount"
+messages = [
+  "total vaut {get('total')}, mais 5 + 12 + 3 + 20 font 40.",
+  "Utilise la boucle pour additionner, pour que ça marche avec n'importe quelle liste.",
+]
+
+[find-best]
+title = "Meilleur score"
+text = '''
+Comment un jeu trouve-t-il le meilleur score ? Il retient le **meilleur jusqu'ici**, et le compare à chaque score.
+
+**Ta mission :** écris `best_score(scores)`. Elle renvoie le plus grand nombre de la liste, **sans** utiliser `max`.
+'''
+hint = "Fais une boucle sur scores. Si score > best, alors best = score."
+messages = [
+  "Essaie sans max. Tu peux y arriver !",
+  "Pour {scores}, le meilleur est {max(scores)}, mais tu as renvoyé {answer}.",
+]
+[find-best.code]
+"# Look at every score. Is it better than best?" = "# Regarde chaque score. Est-il meilleur que best ?"
+
+[dictionaries]
+title = "La boutique de potions"
+text = '''
+Un **dictionnaire** trouve une valeur grâce à sa **clé**, comme un mot dans un vrai dictionnaire.
+
+```python
+ages = {"Mia": 10, "Tom": 12}
+print(ages["Mia"])     # 10
+ages["Zoe"] = 11       # en ajoute un
+```
+
+`"Tom" in ages` te dit si la clé existe.
+
+**Ta mission :** écris `price(potion)`. Elle renvoie le prix qui est dans `shop`, ou `0` si la boutique ne vend pas cette potion.
+'''
+hint = "if potion in shop: return shop[potion]. Après le if, return 0."
+messages = ["price({potion!r}) devrait donner {good}, mais a renvoyé {answer}."]
+[dictionaries.code]
+"Speed costs" = "La vitesse coûte"
+"Burps cost" = "Les rots coûtent"

@@ -1,0 +1,57 @@
+title = "Cerebros enemigos"
+summary = "Dales a los monstruos ojos, humores y planes."
+loot = "Un cerebro de zombi casi nuevo"
+
+[distance]
+title = "¿Puede olerte?"
+text = '''
+¿A qué distancia están dos cosas? **Pitágoras** lo sabe. Con `dx` y `dy` entre ellas:
+
+`distancia = raíz cuadrada de (dx * dx + dy * dy)`
+
+```python
+import math
+print(math.sqrt(25))    # 5.0
+```
+
+**Tu misión:** escribe `distance(a, b)`. El perro se despierta cuando te acercas a menos de 100.
+'''
+hint = "dx = a.x - b.x y dy = a.y - b.y. Después return math.sqrt(dx * dx + dy * dy)"
+messages = ["De ({ax}, {ay}) a ({bx}, {by}) hay {good}, pero devolviste {answer}."]
+[distance.code]
+"WOOF!" = "¡GUAU!"
+
+[chase]
+title = "Persecución zombi"
+text = '''
+Para perseguir a alguien, da un paso pequeño en su dirección:
+
+- `paso en x = dx / distance * speed`
+- `paso en y = dy / distance * speed`
+
+Dividir entre la distancia mantiene la misma velocidad en todas las direcciones.
+
+**Tu misión:** en `chase`, mueve el zombi hacia el héroe según `speed`. Si la distancia es menor que `speed`, quédate donde estás.
+'''
+hint = "if distance >= speed: después hunter.x += dx / distance * speed, y lo mismo para y"
+messages = [
+  "De (0, 0) hacia (30, 40) con velocidad 5, el zombi debería estar en (3, 4), no en ({zombie.x:.1f}, {zombie.y:.1f}).",
+  "Cuando el zombi ha llegado, debe quedarse allí.",
+]
+[chase.code]
+"# Take a step here" = "# Da un paso aquí"
+
+[state-machine]
+title = "El guardia temperamental"
+text = '''
+Los enemigos listos tienen **humores**. Una **máquina de estados** dice cuándo un humor cambia a otro:
+
+- `"patrol"` (patrulla): pasa a `"chase"` cuando el jugador está a menos de **80**
+- `"chase"` (persecución): pasa a `"patrol"` cuando el jugador está a más de **150**
+
+Entre 80 y 150 el humor no cambia. Así el guardia no duda todo el rato.
+
+**Tu misión:** escribe `next_mood(mood, distance)`. Devuelve el nuevo humor.
+'''
+hint = "Dos if que comprueban el humor y la distancia, y después return mood para todos los demás casos."
+messages = ["Con el humor {mood!r} a distancia {distance}, el siguiente humor es {good!r}, pero devolviste {answer!r}."]

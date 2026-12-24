@@ -1,0 +1,87 @@
+title = "Premiers mots"
+summary = "Dis à l'ordinateur quoi faire, une ligne à la fois."
+loot = "La chaussette gauche porte-bonheur"
+
+[hello]
+title = "Dis bonjour"
+text = '''
+Un programme est une liste d'ordres. Python les lit **de haut en bas**.
+
+`print` écrit des mots dans la fenêtre de résultat. Les mots se mettent entre guillemets :
+
+```python
+print("J'aime la pizza")
+```
+
+**Ta mission :** fais écrire `Bonjour, le monde !` à Python.
+'''
+hint = "Remplace les trois points, et garde les guillemets autour des mots."
+messages = [
+  "Rien n'est affiché. Utilise print() avec des mots entre guillemets.",
+  "Écris exactement : Bonjour, le monde !",
+]
+[hello.code]
+"Hello, world!" = "Bonjour, le monde !"
+"hello world" = "bonjour le monde"
+
+[fox-talks]
+title = "Un renard sur scène"
+text = '''
+Regarde la scène. `Sprite` y place un emoji, et le nom devant le `=` te permet de lui donner des ordres.
+
+```python
+fox = Sprite("🦊")
+fox.say("Salut !")
+```
+
+Le point veut dire *« hé, fox, fais ça »*. Dans le code, les noms sont souvent en anglais : *fox* veut dire renard, et *say* veut dire dire.
+
+**Ta mission :** fais dire deux choses différentes au renard, l'une après l'autre.
+'''
+hint = "Copie la ligne avec fox.say, colle-la en dessous et change les mots."
+messages = [
+  "Le renard est parti ! Garde la ligne avec Sprite.",
+  "Le renard doit dire deux choses différentes.",
+]
+[fox-talks.code]
+"Hi!" = "Salut !"
+"I am a coding fox!" = "Je suis un renard qui code !"
+
+[fox-walk]
+title = "Va chercher la pizza"
+text = '''
+`move` (bouger) a besoin de deux nombres : de combien aller à **droite**, puis de combien aller vers le **haut**.
+
+```python
+fox.move(50, 0)    # 50 à droite
+fox.move(0, -30)   # 30 vers le bas
+```
+
+Les mots après un `#` sont un **commentaire**. Python les ignore. Ce sont des notes pour les humains.
+
+**Ta mission :** la pizza est à 100 à droite et 80 en haut. Amène le renard jusqu'à elle.
+'''
+hint = "Un déplacement peut aller à droite de 100, et un autre vers le haut de 80."
+messages = [
+  "On ne triche pas ! La pizza doit rester en 100, 80.",
+  "Le renard n'a pas bougé. Utilise fox.move().",
+  "Le renard s'est arrêté en {fox.x}, {fox.y}. La pizza est en 100, 80.",
+]
+[fox-walk.code]
+"# Move the fox to the pizza" = "# Amène le renard à la pizza"
+
+[bug-hunt]
+title = "Écrase les bugs"
+text = '''
+Une erreur dans un programme s'appelle un **bug**. Tout le monde en fait, tous les jours. Python te dit à quelle ligne il s'est perdu.
+
+**Ta mission :** ce programme contient **trois bugs**. Appuie sur Jouer, lis le message rouge, corrige un bug, puis recommence.
+'''
+hint = "Cherche une parenthèse oubliée, un guillemet oublié, et une majuscule qui devrait être une minuscule."
+messages = [
+  "L'insecte doit toujours dire quelque chose.",
+  "La dernière ligne doit afficher quelque chose.",
+]
+[bug-hunt.code]
+"You found me!" = "Tu m'as trouvé !"
+"Bug squashed" = "Bug écrasé"

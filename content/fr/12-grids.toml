@@ -1,0 +1,57 @@
+title = "Des mondes en cases"
+summary = "Range une carte entière dans une liste de listes."
+loot = "La statue au sourire secret"
+
+[draw-map]
+title = "Dessine la carte"
+text = '''
+Beaucoup de jeux sont construits sur une **grille**. Ici, chaque lettre est une case : `#` est un mur et `.` est un chemin.
+
+`level[row][column]` donne une case (rangée, colonne). La rangée 0 est tout en **haut**.
+
+**Ta mission :** dessine un `Box` gris (`"gray"`) de 40 sur 40 pour chaque `#`. Le milieu d'une case est à `x = -140 + column * 40` et `y = 80 - row * 40`.
+'''
+hint = "Remplace print par : if level[row][column] == \"#\": et dessine le Box en dessous."
+messages = [
+  "Je ne vois aucun mur. Dessine un Box pour chaque #.",
+  "Il manque des murs. J'en compte {len(mine)} sur {len(good)}.",
+  "Certains murs sont mal placés, ou sur un chemin. Vérifie x et y.",
+]
+
+[grid-walls]
+title = "On ne traverse pas les murs"
+text = '''
+Sur une grille, vérifier les murs est facile : regarde la case **avant** de marcher dessus.
+
+**Ta mission :** écris `can_walk(row, column)`. Elle renvoie `True` quand la case n'est **pas** un mur.
+
+L'explorateur fait un pas à chaque fois que tu appuies sur une flèche.
+'''
+hint = "Renvoie si level[row][column] est différent de \"#\". Utilise !="
+messages = [
+  "La case [{r}][{c}] est {level[r][c]!r}, donc can_walk devrait donner {good}.",
+  "L'explorateur a traversé le mur du haut !",
+  "L'explorateur doit s'arrêter au mur de droite, dans la colonne 6.",
+]
+
+[neighbours]
+title = "Gentils voisins"
+text = '''
+Dans un labyrinthe, un robot se demande : *« Où puis-je aller depuis ici ? »*
+
+Une paire comme `(2, 5)` est un **tuple**. C'est comme une petite liste qui ne change jamais. Tu peux la déballer :
+
+```python
+for down, right in [(1, 0), (0, 1)]:
+    print(down, right)
+```
+
+**Ta mission :** écris `neighbours(row, column)`. Elle renvoie une liste avec le `(row, column)` de chaque case en haut, en bas, à gauche et à droite qui n'est pas un mur.
+'''
+hint = "if level[new_row][new_column] != \"#\": puis result.append((new_row, new_column)). Attention aux doubles parenthèses !"
+messages = [
+  "neighbours doit renvoyer une liste.",
+  "Les voisins de {start} sont {sorted(good)}, mais tu as renvoyé {answer}.",
+]
+[neighbours.code]
+"# Is this tile free? Then append (new_row, new_column)" = "# Cette case est libre ? Alors ajoute (new_row, new_column)"

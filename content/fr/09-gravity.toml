@@ -1,0 +1,65 @@
+title = "Sauts et gravité"
+summary = "Vitesse, chute, rebonds et le saut parfait."
+loot = "La banane antigravité"
+
+[velocity]
+title = "La balle qui rebondit"
+text = '''
+Range la **vitesse** dans une variable, et tu pourras la changer pendant le jeu.
+
+Pour changer une variable qui vit **en dehors** de la fonction, annonce-la avec `global` :
+
+```python
+score = 0
+
+def update():
+    global score
+    score += 1
+```
+
+**Ta mission :** quand la balle dépasse `RIGHT` ou `LEFT`, fais-lui faire demi-tour avec `speed = -speed`.
+'''
+hint = "if ball.x > RIGHT or ball.x < LEFT: puis speed = -speed"
+messages = [
+  "La balle doit rebondir sur le bord droit.",
+  "La balle doit rebondir sur le bord gauche aussi.",
+]
+
+[gravity]
+title = "Tout ce qui monte..."
+text = '''
+La gravité change ta **vitesse**, et ta vitesse change ta **position**. À chaque tick :
+
+1. `speed_y -= gravity`
+2. `y += speed_y`
+
+Les choses tombent donc de plus en plus vite, comme dans la vraie vie.
+
+**Ta mission :** fais tomber la pastèque avec la gravité, et arrête-la au sol à `y = -100` avec une vitesse de 0.
+'''
+hint = "D'abord speed_y -= gravity, puis melon.y += speed_y, puis un if pour le sol."
+messages = [
+  "La pastèque doit tomber de plus en plus vite. Change speed_y avec gravity à chaque tick.",
+  "La pastèque doit rester à -100, mais elle est à {melon.y:.0f}.",
+  "Au sol, remets speed_y à 0.",
+]
+
+[jump]
+title = "Le saut parfait"
+text = '''
+Un saut, c'est juste une **vitesse soudaine vers le haut**. La gravité fait le reste.
+
+Mais tu ne peux sauter que depuis le sol, sinon tu t'envolerais !
+
+**Ta mission :** si `space` est appuyé **et** que le kangourou est au sol (`y == -100`), mets `speed_y` à `12`.
+'''
+hint = "if key(\"space\") and hero.y == -100: puis speed_y = 12"
+messages = [
+  "Sans la touche espace, le kangourou reste au sol.",
+  "Appuyer sur espace doit faire sauter le kangourou.",
+  "Le kangourou vole ! Il ne peut sauter que quand hero.y == -100.",
+  "Saute plus haut : mets speed_y à 12.",
+  "Le kangourou doit retomber au sol.",
+]
+[jump.code]
+"# Jump here" = "# Saute ici"

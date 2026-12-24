@@ -1,0 +1,94 @@
+title = "Que choisir ?"
+summary = "Apprends à ton programme à choisir avec if et else."
+loot = "Une pièce à trois faces"
+
+[first-if]
+title = "Le videur"
+text = '''
+`if` (si) exécute des lignes seulement quand quelque chose est vrai.
+
+```python
+if age > 9:
+    print("Bienvenue !")
+```
+
+Regarde le deux-points `:` et les **4 espaces** au début de la ligne suivante. Les espaces montrent ce qui appartient au `if`.
+
+Compare avec `>`, `<`, `>=` (au moins), `<=`, `==` (égal) et `!=` (différent).
+
+**Ta mission :** ouvre la porte (`door.hide()`) seulement si `coins` vaut au moins 5.
+'''
+hint = "if coins >= 5: puis door.hide() avec 4 espaces devant."
+messages = [
+  "Utilise un if pour décider.",
+  "Avec 7 pièces, la porte doit s'ouvrir.",
+  "Exactement 5 pièces, ça suffit aussi. Utilise >=",
+  "Avec seulement 4 pièces, la porte doit rester fermée.",
+]
+
+[if-else]
+title = "Jour ou nuit"
+text = '''
+`else` veut dire *« dans tous les autres cas »*.
+
+```python
+if rain:
+    print("Parapluie !")
+else:
+    print("Lunettes de soleil !")
+```
+
+Une variable peut contenir `True` (vrai) ou `False` (faux). On appelle ça des **booléens**.
+
+**Ta mission :** si `sleeping` est vrai, utilise `background("night")` et fais dire `Zzz` au hibou. Sinon, utilise `background("day")` et fais-lui dire `Hou hou !`
+'''
+hint = "else: se place tout au début de la ligne, sous le if."
+messages = [
+  "Ajoute un else pour quand le hibou est réveillé.",
+  "Quand sleeping vaut True : la nuit et Zzz.",
+  "Quand sleeping vaut False, il doit faire jour.",
+  "Quand sleeping vaut False, le hibou doit seulement dire Hou hou !",
+]
+[if-else.code]
+"Hoot!" = "Hou hou !"
+
+[elif]
+title = "La machine à médailles"
+text = '''
+`elif` pose une autre question quand la première réponse était non. Python s'arrête à la **première** qui est vraie.
+
+```python
+if speed > 100:
+    print("Fusée")
+elif speed > 50:
+    print("Voiture")
+else:
+    print("Escargot")
+```
+
+**Ta mission :** mets dans `medal` un `"🥇"` à partir de 90 points, un `"🥈"` à partir de 50, et une `"🥔"` pour tout le reste.
+'''
+hint = "Ajoute elif points >= 50: puis else:, chacun avec une ligne medal en dessous."
+messages = ["{points} points devraient gagner {medal}, mais la machine a donné {get('medal')}"]
+
+[and-or]
+title = "Le dragon difficile"
+text = '''
+Combine plusieurs questions :
+
+- `and` (et) : les **deux** doivent être vraies
+- `or` (ou) : **une seule** suffit
+- `not` (non) : inverse vrai et faux
+
+```python
+if hungry and not tired:
+    print("On cuisine !")
+```
+
+**Ta mission :** le dragon te laisse passer si tu as la clé (`has_key`) **et** si tu ne sens pas mauvais (`smelly`). Mets `can_pass` à `True` dans ce cas seulement.
+'''
+hint = "if has_key and not smelly:"
+messages = ["Avec has_key = {has_key} et smelly = {smelly}, can_pass devrait être {good}."]
+[and-or.code]
+"You may pass" = "Tu peux passer"
+"Go away!" = "Va-t'en !"

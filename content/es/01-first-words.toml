@@ -1,0 +1,88 @@
+title = "Primeras palabras"
+summary = "Dile al ordenador qué hacer, línea por línea."
+loot = "El calcetín izquierdo de la suerte"
+
+[hello]
+title = "Di hola"
+text = '''
+Un programa es una lista de órdenes. Python las lee **de arriba abajo**.
+
+`print` escribe palabras en la ventana de resultados. Las palabras van entre comillas:
+
+```python
+print("Me gusta la pizza")
+```
+
+**Tu misión:** haz que Python escriba `¡Hola, mundo!`
+'''
+hint = "Cambia los tres puntos y deja las comillas alrededor de las palabras."
+messages = [
+  "No se ha escrito nada. Usa print() con palabras entre comillas.",
+  "Escribe exactamente: ¡Hola, mundo!",
+]
+[hello.code]
+"Hello, world!" = "¡Hola, mundo!"
+"hello world" = "hola mundo"
+".rstrip(" = ".strip(\"¡\").rstrip("
+
+[fox-talks]
+title = "Un zorro en el escenario"
+text = '''
+Mira el escenario. `Sprite` pone un emoji allí, y el nombre delante del `=` te permite darle órdenes.
+
+```python
+fox = Sprite("🦊")
+fox.say("¡Hola!")
+```
+
+El punto significa *«oye, zorro, haz esto»*. En el código, los nombres suelen estar en inglés: *fox* es zorro y *say* es decir.
+
+**Tu misión:** haz que el zorro diga dos cosas diferentes, una después de otra.
+'''
+hint = "Copia la línea con fox.say, pégala debajo y cambia las palabras."
+messages = [
+  "¡El zorro se ha ido! Conserva la línea con Sprite.",
+  "El zorro tiene que decir dos cosas diferentes.",
+]
+[fox-talks.code]
+"Hi!" = "¡Hola!"
+"I am a coding fox!" = "¡Soy un zorro programador!"
+
+[fox-walk]
+title = "Ve a por la pizza"
+text = '''
+`move` (mover) necesita dos números: cuánto ir a la **derecha** y después cuánto ir hacia **arriba**.
+
+```python
+fox.move(50, 0)    # 50 a la derecha
+fox.move(0, -30)   # 30 hacia abajo
+```
+
+Las palabras después de un `#` son un **comentario**. Python se las salta. Son notas para humanos.
+
+**Tu misión:** la pizza está 100 a la derecha y 80 arriba. Lleva al zorro hasta ella.
+'''
+hint = "Un movimiento puede ir 100 a la derecha, y otro 80 hacia arriba."
+messages = [
+  "¡Sin trampas! La pizza debe quedarse en 100, 80.",
+  "El zorro no se ha movido. Usa fox.move().",
+  "El zorro se detuvo en {fox.x}, {fox.y}. La pizza está en 100, 80.",
+]
+[fox-walk.code]
+"# Move the fox to the pizza" = "# Lleva al zorro hasta la pizza"
+
+[bug-hunt]
+title = "Aplasta los bugs"
+text = '''
+Un error en un programa se llama **bug** (bicho). Todo el mundo los comete, todos los días. Python te dice en qué línea se ha perdido.
+
+**Tu misión:** este programa tiene **tres bugs**. Pulsa Jugar, lee el mensaje rojo, arregla un bug y vuelve a empezar.
+'''
+hint = "Busca un paréntesis que falta, unas comillas que faltan y una mayúscula que debería ser minúscula."
+messages = [
+  "El bicho todavía tiene que decir algo.",
+  "La última línea debe escribir algo.",
+]
+[bug-hunt.code]
+"You found me!" = "¡Me encontraste!"
+"Bug squashed" = "Bug aplastado"

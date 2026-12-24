@@ -1,0 +1,72 @@
+title = "Les fonctions"
+summary = "Invente tes propres commandes."
+loot = "La cuillère du destin"
+
+[first-function]
+title = "Apprends-lui un tour"
+text = '''
+Une **fonction** est une nouvelle commande que tu inventes. `def` la crée, et les parenthèses la lancent.
+
+```python
+def cheer():
+    print("Hip hip hip")
+    print("Hourra !")
+
+cheer()
+cheer()
+```
+
+**Ta mission :** écris une fonction `jump` qui fait monter la grenouille de 60, puis descendre de 60. Ensuite, saute **3 fois**.
+'''
+hint = "Ajoute frog.move(0, -60) dans la fonction, puis écris jump() trois fois."
+messages = [
+  "La grenouille doit retomber à son point de départ : 60 en haut, puis 60 en bas.",
+  "La grenouille a sauté {heights.count(10)} fois au lieu de 3.",
+  "jump() doit monter, puis redescendre.",
+]
+
+[parameters]
+title = "Bâtisseur de maisons"
+text = '''
+Une fonction peut recevoir des valeurs. On les appelle des **paramètres**.
+
+```python
+def greet(name):
+    print(f"Bonjour {name}")
+
+greet("Mia")
+greet("Tom")
+```
+
+`Box(x, y, width, height, color)` dessine un rectangle : x, y, largeur, hauteur, couleur.
+
+**Ta mission :** `house` construit toujours au même endroit. Fais-lui utiliser ses paramètres `x` et `color`, pour obtenir une rue colorée.
+'''
+hint = "Remplace le premier nombre de Box et de Sprite par x, et \"tomato\" par color."
+messages = [
+  "house() doit dessiner un Box.",
+  "Utilise le paramètre x pour la place du Box.",
+  "Utilise le paramètre color pour le Box.",
+  "Chaque maison a besoin de sa porte. Utilise x pour la porte aussi.",
+  "Garde trois maisons dans ta rue.",
+]
+
+[return-values]
+title = "Calculateur de dégâts"
+text = '''
+`return` renvoie une réponse à celui qui a appelé la fonction.
+
+```python
+def double(n):
+    return n * 2
+
+print(double(21))    # 42
+```
+
+**Ta mission :** écris `damage(attack, shield)`. Elle renvoie `attack - shield` (l'attaque moins le bouclier), mais **jamais moins de 0**.
+'''
+hint = "Range attack - shield dans une variable. Si elle est plus petite que 0, renvoie 0. Sinon, renvoie-la."
+messages = ["damage({attack}, {shield}) devrait donner {good}, mais a renvoyé {answer}."]
+[return-values.code]
+"Ouch!" = "Aïe !"
+"Ha!" = "Ha !"

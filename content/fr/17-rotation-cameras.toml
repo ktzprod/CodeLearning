@@ -1,0 +1,58 @@
+title = "Ça tourne !"
+summary = "Fais tourner des objets et des planètes, et dirige la caméra."
+loot = "Le chapeau du réalisateur étourdi"
+
+[orbit]
+title = "Planète en orbite"
+text = '''
+`math.cos` et `math.sin` se promènent sur un **cercle**. Donne-leur un angle qui grandit :
+
+- `x = math.cos(angle) * rayon`
+- `z = math.sin(angle) * rayon`
+
+Python mesure les angles en **radians**. Un cercle complet fait `2 * math.pi`, soit environ 6,28.
+
+**Ta mission :** fais voyager la Terre autour du Soleil avec un rayon de 4. Ajoute 0.03 à `angle` à chaque tick.
+'''
+hint = "angle += 0.03, puis earth.x = math.cos(angle) * 4 et earth.z = math.sin(angle) * 4"
+messages = [
+  "La Terre ne bouge pas. Change earth.x et earth.z dans update().",
+  "La Terre doit toujours rester à 4 du Soleil.",
+  "La Terre doit faire le tour complet.",
+]
+
+[drive]
+title = "Pilote de tank"
+text = '''
+Dans les jeux en 3D, tu tournes, puis tu roules **tout droit**, dans la direction où tu regardes.
+
+`tank.angle` est en degrés, et `math.radians` change les degrés en radians. La flèche vers l'avant est :
+
+- `x = math.sin(radians)`
+- `z = math.cos(radians)`
+
+**Ta mission :** quand `up` est appuyé, fais avancer le tank de 0.1.
+'''
+hint = "tank.x += math.sin(radians) * 0.1 et tank.z += math.cos(radians) * 0.1"
+messages = ["Avec un angle de {angle} degrés, 10 ticks devraient amener le tank en x = {good[0]:.2f}, z = {good[1]:.2f}. Il est en {tank.x:.2f}, {tank.z:.2f}."]
+
+[follow-camera]
+title = "Caméra, action !"
+text = '''
+Une **caméra qui suit** reste derrière le héros. Si elle fait seulement **une partie du chemin** à chaque tick, elle glisse comme au cinéma :
+
+`camera.x += (but - camera.x) * 0.1`
+
+Cette astuce s'appelle le **lissage**. `camera.look_at(car)` pointe la caméra vers la voiture.
+
+**Ta mission :** fais glisser la caméra vers `x = car.x` et `z = car.z + 7` avec un facteur de 0.1, et fais-lui regarder la voiture.
+'''
+hint = "camera.x += (car.x - camera.x) * 0.1. Pour z, le but est car.z + 7."
+messages = [
+  "La caméra ne bouge pas encore.",
+  "En un tick, la caméra doit faire un dixième du chemin. Utilise * 0.1",
+  "Vise avec camera.look_at(car).",
+  "La caméra doit finir à x = car.x et z = car.z + 7.",
+]
+[follow-camera.code]
+"# Move the camera here" = "# Déplace la caméra ici"

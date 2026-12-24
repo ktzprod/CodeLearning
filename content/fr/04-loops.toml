@@ -1,0 +1,90 @@
+title = "Les boucles"
+summary = "Laisse l'ordinateur répéter ce qui est ennuyeux."
+loot = "Le bretzel sans fin"
+
+[for-range]
+title = "Dix petits pas"
+text = '''
+Une boucle `for` répète les lignes qui lui appartiennent.
+
+```python
+for i in range(3):
+    print("Boing")
+```
+
+Ce programme affiche *Boing* 3 fois.
+
+**Ta mission :** l'escargot a besoin de **10 déplacements** de 30 pour atteindre le drapeau. Utilise une boucle, pas dix lignes !
+'''
+hint = "Écris for i in range(10): au-dessus du déplacement, et mets 4 espaces devant le déplacement."
+messages = [
+  "Utilise une boucle for.",
+  "L'escargot s'est arrêté en {get('snail').x}. Le drapeau est en 150.",
+  "Un seul déplacement dans la boucle suffit.",
+]
+
+[loop-counter]
+title = "Plante un jardin"
+text = '''
+La variable de la boucle compte pour toi, **en commençant à 0**.
+
+```python
+for i in range(4):
+    print(i)       # 0, 1, 2, 3
+```
+
+Tu peux t'en servir pour calculer une position.
+
+**Ta mission :** plante **7 fleurs** en ligne, espacées de 50. La première est à x = -150, la suivante à -100, et ainsi de suite.
+'''
+hint = "La fleur numéro i se trouve en -150 + i * 50."
+messages = [
+  "Je compte {len(places)} fleurs au lieu de 7.",
+  "Les fleurs sont les unes sur les autres ! Utilise i pour calculer x.",
+  "Les fleurs sont en {places}.",
+]
+
+[while-loop]
+title = "Lancement de la fusée"
+text = '''
+Une boucle `while` répète **tant que** quelque chose est vrai.
+
+```python
+energy = 3
+while energy > 0:
+    print("Danse !")
+    energy -= 1
+```
+
+Quelque chose doit changer dans la boucle, sinon elle ne finit jamais. Pas de panique : si ça arrive, on l'arrête pour toi.
+
+**Ta mission :** affiche le compte à rebours 5, 4, 3, 2, 1, puis `Décollage !`
+'''
+hint = "Affiche count, et change la dernière ligne de la boucle en count -= 1."
+messages = [
+  "Utilise une boucle while.",
+  "Le résultat doit être 5, 4, 3, 2, 1 et Décollage !, un par ligne.",
+  "Affiche la variable count, et enlève-lui 1 à chaque tour.",
+]
+[while-loop.code]
+"Lift off!" = "Décollage !"
+
+[nested-loops]
+title = "Les envahisseurs de l'espace"
+text = '''
+Une boucle peut vivre **dans** une autre boucle. Pour chaque rangée, la boucle intérieure fait toutes les colonnes.
+
+```python
+for row in range(2):
+    for column in range(3):
+        print(row, column)
+```
+
+**Ta mission :** construis une armée d'extraterrestres de **4 rangées** et **6 colonnes**. Laisse 50 entre les colonnes et 40 entre les rangées.
+'''
+hint = "Mets for row in range(4): autour de ta boucle, et utilise 100 - row * 40 pour y."
+messages = [
+  "Je vois {len(places)} extraterrestres à des endroits différents. Il en faut 4 x 6 = 24.",
+  "Il doit y avoir 6 colonnes et 4 rangées.",
+  "Laisse 40 entre les rangées.",
+]

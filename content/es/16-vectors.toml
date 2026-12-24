@@ -1,0 +1,72 @@
+title = "Los vectores"
+summary = "Las flechas que mueven todos los juegos en 3D."
+loot = "La flecha que siempre llega tarde"
+
+[vector-add]
+title = "Sigue la flecha"
+text = '''
+Un **vector** es una flecha. Dice cuánto avanzar en x, y y z. Podemos escribirlo como una tupla: `(3, 0, -2)`.
+
+Sumar un vector a un lugar da un lugar nuevo. Suma x con x, y con y, y z con z.
+
+**Tu misión:** escribe `add(a, b)`. Devuelve una tupla nueva. Entonces el dron sigue las flechas.
+'''
+hint = "return (a[0] + b[0], a[1] + b[1], a[2] + b[2])"
+messages = [
+  "add({a}, {b}) debería ser {good}, pero devolvió {answer}.",
+  "El dron debe terminar en (0, 3, -2).",
+]
+
+[vector-length]
+title = "¿Cuánto mide una flecha?"
+text = '''
+Pitágoras también funciona en 3D. Solo hay que añadir z:
+
+`longitud = raíz cuadrada de (x*x + y*y + z*z)`
+
+**Tu misión:** escribe `length(v)`. Después escribe `between(a, b)`, la flecha de a hacia b: `b - a` en cada parte. El planeta más cercano al cohete se volverá dorado.
+'''
+hint = "length usa math.sqrt con v[0], v[1] y v[2]. between usa b.x - a.x, y así con las demás."
+messages = [
+  "length({v}) debería ser {good}, pero devolvió {answer}.",
+  "between(a, b) es b menos a: (b.x - a.x, b.y - a.y, b.z - a.z)",
+  "El planeta azul es el más cercano, así que debe volverse dorado.",
+]
+
+[normalize]
+title = "Misil teledirigido"
+text = '''
+Divide un vector entre su propia longitud y obtienes una flecha de **longitud 1**. Solo conserva la dirección. Esto se llama **normalizar**.
+
+La dirección multiplicada por la velocidad da un paso perfecto, hacia cualquier lado.
+
+**Tu misión:** escribe `normalize(v)`. Una flecha de longitud 0 no tiene dirección, así que devuelve `(0, 0, 0)` para ella.
+
+¡Pilota el objetivo con las flechas!
+'''
+hint = "Calcula primero la longitud. Si es 0, devuelve (0, 0, 0). Si no, divide cada parte entre ella."
+messages = [
+  "normalize({v}) debería ser más o menos {tuple(round(n, 2) for n in good)}, pero devolvió {answer}.",
+  "Para (0, 0, 0), devuelve (0, 0, 0).",
+  "El misil debe llegar al objetivo.",
+]
+
+[dot-product]
+title = "Ojos delante"
+text = '''
+El **producto escalar** (*dot product*) dice cuánto apuntan dos flechas en la misma dirección:
+
+`a[0]*b[0] + a[1]*b[1] + a[2]*b[2]`
+
+Para flechas de longitud 1: `1` es la misma dirección, `0` es de lado y `-1` es la dirección contraria.
+
+**Tu misión:** escribe `dot(a, b)`. Después escribe `can_see(looking, to_player)`. Es `True` cuando el producto escalar es mayor que `0.7`. ¡Cuélate detrás del guardia con las flechas!
+'''
+hint = "dot suma tres productos. can_see devuelve dot(looking, to_player) > 0.7"
+messages = [
+  "dot({a}, {b}) debería ser {good}, pero devolvió {answer}.",
+  "can_see((0, 0, 1), {to_player}) debería ser {good}.",
+]
+[dot-product.code]
+"I see you!" = "¡Te veo!"
+"Hmm?" = "¿Mmm?"

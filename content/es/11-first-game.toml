@@ -1,0 +1,64 @@
+title = "Tu primer juego de verdad"
+summary = "Enemigos, vidas, disparos y fin de la partida."
+loot = "La corona de queso"
+
+[enemy-list]
+title = "Tormenta de meteoros"
+text = '''
+Un solo meteoro es aburrido. Guarda muchos en una **lista** y muévelos todos con un solo bucle.
+
+**Tu misión:** llena `meteors` con 5 sprites, en x = -160, -80, 0, 80 y 160. En `update`, haz que cada uno caiga 4. Cuando uno pase por debajo de `BOTTOM`, ponlo otra vez en `TOP`.
+'''
+hint = "Usa for i in range(5) y x = -160 + i * 80. Añade un if dentro del bucle de update."
+messages = [
+  "Hay {len(meteors)} meteoros en la lista. Necesitamos 5.",
+  "Ponlos en x = -160, -80, 0, 80 y 160.",
+  "Cada meteoro debe caer 4 por tick.",
+  "Los meteoros por debajo de BOTTOM deben volver a TOP.",
+]
+
+[game-state]
+title = "Tres vidas"
+text = '''
+Un juego recuerda lo que está pasando. Es el **estado del juego**: `"playing"` (jugando) u `"over"` (terminado).
+
+Un `return` en medio de `update` termina el tick antes. Es perfecto para congelar el juego.
+
+**Tu misión:** cuando el fantasma toque al héroe, quita 1 vida y devuelve el fantasma a x = 180. Con 0 vidas, pon `state` en `"over"` y `board.text` en `"GAME OVER"`. Cuando el estado es `"over"`, nada debe moverse.
+'''
+hint = "Empieza update con: if state == \"over\": return. El resto va debajo."
+messages = [
+  "Después de un toque deben quedar 2 vidas, no {get('lives')}. Devuelve el fantasma a 180.",
+  "Con 2 vidas el juego continúa.",
+  "lives debe parar en 0, pero es {get('lives')}.",
+  "Con 0 vidas, pon state en \"over\".",
+  "Muestra GAME OVER en el marcador.",
+  "Cuando el juego termina, el fantasma debe pararse. Usa return al principio de update().",
+]
+[game-state.code]
+"Lives: " = "Vidas: "
+
+[shooter]
+title = "Defensor del espacio"
+text = '''
+¡Es hora de un juego completo! Los disparos se crean **mientras juegas**. Viven en una lista y salen de ella cuando ya se han usado.
+
+```python
+for bullet in bullets[:]:   # [:] hace una copia
+    bullets.remove(bullet)  # así se puede quitar
+```
+
+`thing.remove()` quita una cosa del escenario para siempre.
+
+**Tu misión:** completa el bucle. Sube cada disparo 8. Si toca al extraterrestre: quita el disparo del escenario y de la lista, suma 1 a `score` y dale al extraterrestre una `x` al azar entre -150 y 150. Si pasa de `TOP`, quítalo también.
+'''
+hint = "Dentro del bucle: mueve el disparo, después if touching(bullet, alien): ... y elif bullet.y > TOP: ..."
+messages = [
+  "Al pulsar espacio debe crearse un disparo.",
+  "Un disparo debe subir 8 por tick.",
+  "Un acierto debe dar 1 punto, pero score es {get('score')}.",
+  "Después de un acierto, el extraterrestre debe ir a una x al azar.",
+  "Quita el disparo de la lista después de un acierto.",
+  "Quita también el disparo del escenario, con bullet.remove().",
+  "Los disparos por encima de TOP deben quitarse de la lista y del escenario.",
+]
