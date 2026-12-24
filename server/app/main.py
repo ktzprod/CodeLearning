@@ -57,7 +57,7 @@ class Code(BaseModel):
 Language = Literal["en", "fr", "es"]
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 def health():
     """For the monitor: is the site working, and are there recent backups?"""
     with db.connect() as connection:
@@ -146,12 +146,12 @@ def complete(exercise_id: str, body: Code, user: Player, lang: Language = "en"):
     }
 
 
-@app.get("/api/{path:path}")
+@app.api_route("/api/{path:path}", methods=["GET", "HEAD"])
 def unknown_api(path: str):
     raise HTTPException(404, "not_found")
 
 
-@app.get("/{path:path}", include_in_schema=False)
+@app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def site(path: str):
     """Serve the built website. Unknown addresses get the page, which has its own routes."""
     # Only plain names reach the disk. On Windows, a name such as \\\\computer\\file would

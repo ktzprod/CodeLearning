@@ -88,6 +88,14 @@ def test_site_files_are_served(client, tmp_path, monkeypatch):
     assert client.get("/assets/index-B_x-1.js").text == "1"
 
 
+@pytest.mark.parametrize("path", ["/", "/learn/hello", "/api/health"])
+def test_monitors_may_ask_without_wanting_the_page(client, tmp_path, monkeypatch, path):
+    (tmp_path / "index.html").write_text("page")
+    monkeypatch.setattr(main, "SITE", tmp_path)
+    answer = client.head(path)
+    assert (answer.status_code, answer.content) == (200, b"")
+
+
 def test_a_stranger_cannot_lock_a_learner_out(learner, visitors):
     stranger, zoe = visitors("10.0.0.1"), visitors("10.0.0.2")
     for _ in range(9):
