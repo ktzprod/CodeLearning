@@ -1,5 +1,7 @@
-import { useState, type FormEvent } from 'react'
-import { api } from '../api'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
+import { api, type Consent } from '../api'
+import { ConsentFields } from '../components/Consent'
 import { Mascot } from '../components/Mascot'
 import { LanguageButtons } from '../components/LanguagePicker'
 import { explain, useLanguage } from '../i18n'
@@ -11,6 +13,9 @@ export function LoginPage() {
   const [isNew, setIsNew] = useState(true)
   const [problem, setProblem] = useState<Error | null>(null)
   const [busy, setBusy] = useState(false)
+  const [consent, setConsent] = useState<Consent | null>(null)
+  const [invites, setInvites] = useState(false)
+  useEffect(() => { api.site().then((site) => setInvites(site.invites), () => {}) }, [])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -21,10 +26,11 @@ export function LoginPage() {
       return setProblem(new Error('bad_name'))
     }
     if (isNew && password.length < 8) return setProblem(new Error('short_password'))
+    if (isNew && !consent) return setProblem(new Error('consent_needed'))
     setBusy(true)
     setProblem(null)
     try {
-      await (isNew ? api.signUp(username, password) : api.logIn(username, password))
+      await (isNew ? api.signUp(username, password, consent!, String(form.get('invite') ?? '')) : api.logIn(username, password))
       await refresh()
     } catch (error) {
       setProblem(error as Error)
@@ -32,7 +38,7 @@ export function LoginPage() {
     }
   }
 
-  const change = (value: boolean) => { setIsNew(value); setProblem(null) }
+  const change = (value: boolean) => { setIsNew(value); setProblem(null); setConsent(null) }
 
   return (
     <main className="login">
@@ -61,9 +67,16 @@ export function LoginPage() {
           <label htmlFor="password">{t.password}</label>
           <input id="password" name="password" type="password" autoComplete={isNew ? 'new-password' : 'current-password'} maxLength={200} required aria-describedby="password-tip" />
           {isNew && <p className="tip" id="password-tip">{t.passwordTip}</p>}
+          {isNew && invites && <>
+            <label htmlFor="invite">{t.inviteCode}</label>
+            <input id="invite" name="invite" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} aria-describedby="invite-tip" />
+            <p className="tip" id="invite-tip">{t.inviteTip}</p>
+          </>}
+          {isNew && <ConsentFields onChange={setConsent} />}
           {problem && <p className="problem" role="alert">{explain(t, problem)}</p>}
           <button className="button" disabled={busy}>{isNew ? t.signUp : t.logIn}</button>
         </form>
+        {!isNew && <p className="login-privacy"><Link to="/privacy">{t.privacy}</Link></p>}
       </section>
     </main>
   )

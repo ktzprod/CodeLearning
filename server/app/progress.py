@@ -1,5 +1,7 @@
 """Rules of the adventure: what is unlocked, and how many stars are earned."""
 
+import json
+
 from .curriculum import curriculum
 
 
@@ -63,3 +65,13 @@ def update(db, user_id, exercise_id, **values):
         f" ON CONFLICT (user_id, exercise_id) DO UPDATE SET {changes}",
         (user_id, exercise_id, *values.values()),
     )
+
+
+def everything_about(db, user_id):
+    """All that is stored about a learner, as readable JSON. The password hash stays here."""
+    account = dict(db.execute(
+        "SELECT username, created_at, last_seen, consent_by, consent_at, privacy_version FROM users WHERE id = ?",
+        (user_id,)).fetchone())
+    rows = [dict(row) for row in db.execute(
+        "SELECT exercise_id, code, stars, hint_used, solution_seen FROM progress WHERE user_id = ?", (user_id,))]
+    return json.dumps({"account": account, "progress": rows}, ensure_ascii=False, indent=2)

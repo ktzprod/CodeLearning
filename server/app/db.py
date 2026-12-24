@@ -3,6 +3,7 @@
 import os
 import sqlite3
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 
 DEFAULT_PATH = Path(__file__).resolve().parents[2] / "data" / "codelearning.db"
@@ -12,6 +13,14 @@ CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY,
     username TEXT NOT NULL UNIQUE COLLATE NOCASE,
     password TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS invites (
+    code TEXT PRIMARY KEY,
+    label TEXT NOT NULL,
+    players INTEGER NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0,
+    ends_at TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS sessions (
@@ -30,6 +39,9 @@ CREATE TABLE IF NOT EXISTS progress (
 );
 """
 
+# Added after the first version. They stay empty for accounts that are older.
+NEW_USER_COLUMNS = {"consent_by": "TEXT", "consent_at": "TEXT", "privacy_version": "TEXT", "last_seen": "TEXT"}
+
 
 def path():
     return Path(os.environ.get("CODELEARNING_DB", DEFAULT_PATH))
@@ -40,6 +52,26 @@ def create_tables():
     with connect() as db:
         db.execute("PRAGMA journal_mode = WAL")
         db.executescript(SCHEMA)
+        known = {row["name"] for row in db.execute("PRAGMA table_info(users)")}
+        for name, kind in NEW_USER_COLUMNS.items():
+            if name not in known:
+                db.execute(f"ALTER TABLE users ADD COLUMN {name} {kind}")
+        # Learners of before start their two years today.
+        db.execute("UPDATE users SET last_seen = CURRENT_DATE WHERE last_seen IS NULL")
+
+
+def find_user(db, username):
+    return db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+
+
+def mark_seen(db, user):
+    """Remember the day of the last visit, and nothing more precise."""
+    if user["last_seen"] != date.today().isoformat():
+        db.execute("UPDATE users SET last_seen = CURRENT_DATE WHERE id = ? AND last_seen <> CURRENT_DATE", (user["id"],))
+
+
+def forget_unused(db, months):
+    return db.execute("DELETE FROM users WHERE last_seen < date('now', ?)", (f"-{months} months",)).rowcount
 
 
 @contextmanager

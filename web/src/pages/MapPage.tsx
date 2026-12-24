@@ -76,7 +76,7 @@ export function MapPage({ learner }: { learner: Learner }) {
     <>
       <header className="top">
         <p className="brand">CodeLearning</p>
-        <p className="top-player">{learner.username} <b data-testid="total-stars">★ {learner.stars}</b></p>
+        <p className="top-player"><Link to="/account" title={t.myAccount} aria-label={`${t.myAccount}: ${learner.username}`}>{learner.username}</Link> <b data-testid="total-stars">★ {learner.stars}</b></p>
         <LanguageMenu />
         <button className="button-quiet" onClick={() => void logOut()}>{t.logOut}</button>
       </header>
@@ -120,6 +120,7 @@ export function MapPage({ learner }: { learner: Learner }) {
           )
         })}
       </main>
+      <footer className="foot"><Link to="/account">{t.myAccount}</Link> <Link to="/privacy">{t.privacy}</Link></footer>
     </>
   )
 }

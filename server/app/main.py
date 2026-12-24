@@ -1,25 +1,23 @@
-"""The web server: accounts, lessons and progress. It also serves the built website."""
+"""The web server: lessons and progress. It also serves the built website."""
 
 import mimetypes
 import os
 import re
-import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Literal
 
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import BaseModel, Field
 
-from . import auth, db, progress
+from . import accounts, backup, db, progress
+from .accounts import HTTPS, Player, Text, User
 from .curriculum import LANGUAGES, curriculum
 from .shield import Shield
 
 SITE = Path(os.environ.get("CODELEARNING_SITE", Path(__file__).resolve().parents[2] / "web" / "dist")).resolve()
-COOKIE = "codelearning_session"
-HTTPS = os.environ.get("CODELEARNING_HTTPS") == "1"
 SITE_FILE = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*")
 
 # Windows and older Pythons do not know these types, and browsers refuse to run
@@ -38,33 +36,13 @@ async def lifespan(_app):
 
 app = FastAPI(title="CodeLearning", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(Shield, https=HTTPS)
-guard = auth.LoginGuard()
-# A whole school can share one address, so this stops robots and not a class.
-sign_ups = auth.Limit(int(os.environ.get("CODELEARNING_SIGNUPS_PER_HOUR", "60")), 3600)
+app.include_router(accounts.router)
 
 
 @app.exception_handler(RequestValidationError)
 def refuse_input(_request, _error):
     """The usual answer repeats what was sent, which can be a password."""
     return JSONResponse({"detail": "invalid"}, 422)
-
-
-def _storable(text):
-    text.encode()  # half of an emoji cannot be stored, and is a ValueError here
-    return text
-
-
-Text = Annotated[str, AfterValidator(_storable)]
-
-
-class SignUp(BaseModel):
-    username: str = Field(pattern=r"^[A-Za-z0-9_-]{3,20}$")
-    password: Text = Field(min_length=8, max_length=200)
-
-
-class LogIn(BaseModel):
-    username: Text = Field(max_length=50)
-    password: Text = Field(max_length=200)
 
 
 class Code(BaseModel):
@@ -76,76 +54,22 @@ class Code(BaseModel):
 # These are plain functions, so FastAPI runs them in threads and slow password
 # hashing never blocks the other learners.
 
-def current_user(codelearning_session: Annotated[str | None, Cookie()] = None):
-    with db.connect() as connection:
-        user = auth.session_user(connection, codelearning_session)
-    if user is None:
-        raise HTTPException(401, "login_needed")
-    return user
-
-
-User = Annotated[sqlite3.Row, Depends(current_user)]
 Language = Literal["en", "fr", "es"]
 
 
-def address(request: Request):
-    """Behind a proxy, uvicorn fills in the visitor's own address (see --forwarded-allow-ips)."""
-    return request.client.host if request.client else ""
-
-
-Address = Annotated[str, Depends(address)]
-
-
-def start_session(response, connection, user_id):
-    response.set_cookie(
-        COOKIE, auth.open_session(connection, user_id), max_age=auth.SESSION_SECONDS,
-        httponly=True, samesite="lax", secure=HTTPS,
-    )
-
-
-@app.post("/api/signup", status_code=201)
-def sign_up(body: SignUp, response: Response, visitor: Address):
-    if not sign_ups.allow(visitor):
-        raise HTTPException(429, "too_many_players")
-    password = auth.hash_password(body.password)
-    try:
-        with db.connect() as connection:
-            user_id = connection.execute(
-                "INSERT INTO users (username, password) VALUES (?, ?)", (body.username, password)
-            ).lastrowid
-            start_session(response, connection, user_id)
-    except sqlite3.IntegrityError:
-        raise HTTPException(409, "name_taken") from None
-    return {"username": body.username}
-
-
-@app.post("/api/login")
-def log_in(body: LogIn, response: Response, visitor: Address):
-    if not guard.allow(body.username, visitor):
-        raise HTTPException(429, "too_many_tries")
+@app.get("/api/health")
+def health():
+    """For the monitor: is the site working, and are there recent backups?"""
     with db.connect() as connection:
-        user = connection.execute("SELECT * FROM users WHERE username = ?", (body.username,)).fetchone()
-        matches = auth.password_matches(body.password, user["password"] if user else auth.DUMMY_HASH)
-        if user is None or not matches:
-            raise HTTPException(401, "wrong_password")
-        guard.succeeded(body.username, visitor)
-        start_session(response, connection, user["id"])
-    return {"username": user["username"]}
-
-
-@app.post("/api/logout", status_code=204)
-def log_out(response: Response, codelearning_session: Annotated[str | None, Cookie()] = None):
-    if codelearning_session:
-        with db.connect() as connection:
-            auth.close_session(connection, codelearning_session)
-    response.delete_cookie(COOKIE)
+        connection.execute("SELECT 1 FROM users LIMIT 1").fetchone()
+    return {"ok": True, "backup": backup.state()}
 
 
 @app.get("/api/me")
 def me(user: User, lang: Language = "en"):
     with db.connect() as connection:
         saved = progress.load(connection, user["id"])
-    return {"username": user["username"], **progress.overview(saved, lang)}
+    return {"username": user["username"], "consent_needed": not accounts.agreed(user), **progress.overview(saved, lang)}
 
 
 def open_exercise(connection, user, exercise_id, language="en"):
@@ -161,7 +85,7 @@ def open_exercise(connection, user, exercise_id, language="en"):
 
 
 @app.get("/api/exercises/{exercise_id}")
-def read_exercise(exercise_id: str, user: User, lang: Language = "en"):
+def read_exercise(exercise_id: str, user: Player, lang: Language = "en"):
     with db.connect() as connection:
         chapter, exercise, saved = open_exercise(connection, user, exercise_id, lang)
     row = saved.get(exercise.id)
@@ -182,14 +106,14 @@ def read_exercise(exercise_id: str, user: User, lang: Language = "en"):
 
 
 @app.put("/api/exercises/{exercise_id}/code", status_code=204)
-def save_code(exercise_id: str, body: Code, user: User):
+def save_code(exercise_id: str, body: Code, user: Player):
     with db.connect() as connection:
         open_exercise(connection, user, exercise_id)
         progress.update(connection, user["id"], exercise_id, code=body.code)
 
 
 @app.post("/api/exercises/{exercise_id}/hint")
-def show_hint(exercise_id: str, user: User, lang: Language = "en"):
+def show_hint(exercise_id: str, user: Player, lang: Language = "en"):
     with db.connect() as connection:
         _, exercise, _ = open_exercise(connection, user, exercise_id, lang)
         progress.update(connection, user["id"], exercise_id, hint_used=1)
@@ -197,7 +121,7 @@ def show_hint(exercise_id: str, user: User, lang: Language = "en"):
 
 
 @app.post("/api/exercises/{exercise_id}/solution")
-def show_solution(exercise_id: str, user: User, lang: Language = "en"):
+def show_solution(exercise_id: str, user: Player, lang: Language = "en"):
     with db.connect() as connection:
         _, exercise, _ = open_exercise(connection, user, exercise_id, lang)
         progress.update(connection, user["id"], exercise_id, solution_seen=1)
@@ -205,7 +129,7 @@ def show_solution(exercise_id: str, user: User, lang: Language = "en"):
 
 
 @app.post("/api/exercises/{exercise_id}/complete")
-def complete(exercise_id: str, body: Code, user: User, lang: Language = "en"):
+def complete(exercise_id: str, body: Code, user: Player, lang: Language = "en"):
     """Record a solved exercise. The check itself runs in the learner's browser."""
     with db.connect() as connection:
         chapter, _, saved = open_exercise(connection, user, exercise_id, lang)

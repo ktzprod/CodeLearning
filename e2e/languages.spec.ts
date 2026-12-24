@@ -18,6 +18,8 @@ test('French is chosen on the first page and used everywhere', async ({ page }) 
   await expect(page.getByRole('alert')).toContainText('de 3 à 20 lettres')
   await page.getByLabel('Nom de joueur').fill(newName())
   await page.getByLabel('Mot de passe').fill(PASSWORD)
+  await page.getByLabel('Moins de 15 ans').check()
+  await page.getByLabel('Mon parent ou tuteur').check()
   await page.getByRole('button', { name: "Commencer l'aventure" }).click()
 
   await expect(page.getByRole('heading', { name: 'Œuf suspect' })).toBeVisible()
@@ -104,8 +106,14 @@ for (const [language, words] of Object.entries(IN)) {
       await page.goto('/learn/jump')
       await expect(page.getByRole('button', { name: words.play, exact: true })).toBeEnabled({ timeout: 30_000 })
       await inspect()
+      for (const path of ['/account', '/privacy']) {
+        await page.goto(path)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await inspect()
+      }
       await page.context().clearCookies()
       await page.goto('/')
+      await page.getByRole('radio').first().check()
       await expect(page.getByLabel(words.newName)).toBeVisible()
       await inspect()
     })

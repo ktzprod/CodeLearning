@@ -133,7 +133,7 @@ ${chapters.map((c) => `<div class="chapter"><small>${w.chapter} ${c.number}</sma
 async function makeBook(browser, language, folder) {
   const file = join(folder, `${language}.html`)
   const context = await browser.newContext({ baseURL: `http://localhost:${PORT}`, locale: language, viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5 })
-  await context.request.post('/api/signup', { data: { username: `book-${language}`, password: `book-${process.pid}-${Date.now()}` } })
+  await context.request.post('/api/signup', { data: { username: `book-${language}`, password: `book-${process.pid}-${Date.now()}`, consent: 'self' } })
   const { chapters } = await (await context.request.get(`/api/me?lang=${language}`)).json()
   const ids = chapters.flatMap((c) => c.exercises.map((e) => e.id))
   for (const id of ids) await context.request.post(`/api/exercises/${id}/complete`, { data: { code: '' } })

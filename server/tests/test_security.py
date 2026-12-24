@@ -3,10 +3,10 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app import auth, main
+from app import accounts, auth, main
 from app.shield import MAX_BODY, Shield
 
-ZOE = {"username": "Zoe", "password": "banana-split"}
+ZOE = {"username": "Zoe", "password": "banana-split", "consent": "self"}
 JSON = {"content-type": "application/json"}
 
 
@@ -55,7 +55,7 @@ def test_the_longest_program_fits_whatever_its_letters(learner):
 
 
 def test_refused_passwords_are_not_repeated(client):
-    answer = client.post("/api/signup", json={"username": "Zoe", "password": "secret"})
+    answer = client.post("/api/signup", json={"username": "Zoe", "password": "secret", "consent": "self"})
     assert answer.status_code == 422
     assert "secret" not in answer.text
 
@@ -63,7 +63,7 @@ def test_refused_passwords_are_not_repeated(client):
 @pytest.mark.parametrize(("method", "path", "body"), [
     ("POST", "/api/login", rb'{"username": "Zoe", "password": "\ud800-banana"}'),
     ("POST", "/api/login", rb'{"username": "\ud800", "password": "banana-split"}'),
-    ("POST", "/api/signup", rb'{"username": "Zed", "password": "\ud800-banana"}'),
+    ("POST", "/api/signup", rb'{"username": "Zed", "password": "\ud800-banana", "consent": "self"}'),
     ("PUT", "/api/exercises/hello/code", rb'{"code": "\ud800"}'),
 ])
 def test_broken_letters_are_refused(learner, method, path, body):
@@ -97,17 +97,17 @@ def test_a_stranger_cannot_lock_a_learner_out(learner, visitors):
 
 
 def test_guessing_from_many_addresses_is_blocked(learner, visitors):
-    main.guard.name_anywhere.tries, before = 3, main.guard.name_anywhere.tries
+    accounts.guard.name_anywhere.tries, before = 3, accounts.guard.name_anywhere.tries
     try:
         answers = [visitors(f"10.0.0.{i}").post("/api/login", json={**ZOE, "password": "wrong"}).status_code
                    for i in range(4)]
     finally:
-        main.guard.name_anywhere.tries = before
+        accounts.guard.name_anywhere.tries = before
     assert answers == [401, 401, 401, 429]
 
 
 def test_one_address_cannot_make_accounts_without_end(client, visitors, monkeypatch):
-    monkeypatch.setattr(main.sign_ups, "tries", 2)
+    monkeypatch.setattr(accounts.sign_ups, "tries", 2)
     codes = [client.post("/api/signup", json={**ZOE, "username": f"bot{i}"}).status_code for i in range(3)]
     assert codes == [201, 201, 429]
     assert visitors("10.0.0.3").post("/api/signup", json=ZOE).status_code == 201

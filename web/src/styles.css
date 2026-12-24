@@ -85,9 +85,40 @@ button { cursor: pointer; }
 .switch button { border: 0; background: none; border-radius: 11px; padding: 9px; font-weight: 700; }
 .switch button[aria-pressed='true'] { background: #fff; box-shadow: 0 1px 4px rgba(27, 33, 64, .18); }
 
+.login-privacy { margin-top: 22px; }
+.consent { border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+.consent legend { font-weight: 700; padding: 0; }
+.consent-ages { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 6px; }
+.consent label, .login-card .consent label { display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 6px 0; font-weight: 400; cursor: pointer; }
+.consent label.consent-agree, .login-card .consent label.consent-agree { display: flex; align-items: flex-start; background: #fff0c2; border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; }
+.consent input, .login-card .consent input { width: 21px; height: 21px; flex: none; margin: 2px 0 0; accent-color: var(--ink); }
+
+/* pages to read: account, privacy, agreement */
+.paper { max-width: 680px; margin: 0 auto; padding: 18px 24px 72px; }
+.paper h1 { font-size: clamp(32px, 6vw, 46px); font-weight: 800; margin-bottom: 14px; }
+.paper h2 { font-size: 23px; margin: 34px 0 8px; }
+.paper ul { list-style: disc; padding-left: 1.2em; }
+.paper li { margin: 6px 0; overflow-wrap: anywhere; }
+.paper section > p { margin-bottom: 12px; }
+.paper .consent + .button, .paper .problem + .button { margin-top: 22px; }
+.fields { display: grid; justify-items: start; max-width: 420px; }
+.fields label { font-weight: 700; margin-top: 12px; }
+.fields input { width: 100%; border: 2px solid #8b90a8; border-radius: 12px; padding: 11px 14px; margin-top: 5px; background: #fff; }
+.fields .button { margin-top: 18px; }
+.fields-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.fields-end .button-quiet { margin-top: 16px; }
+.good { background: #dff5d8; color: #1c5512; border-radius: 10px; padding: 10px 14px; margin-top: 14px; }
+.button-danger { color: #a3230f; }
+.button-delete { background: #b3301c; color: #fff; box-shadow: 0 4px 0 #75190b; }
+.button-delete:hover { background: #c43a25; }
+.foot { display: flex; justify-content: center; gap: 28px; padding: 22px; background: #171235; color: #f1efff; }
+
 /* top bar */
 .top { display: flex; align-items: center; gap: 18px; padding: 12px clamp(16px, 4vw, 48px); }
 .top-player { margin-left: auto; font-weight: 700; }
+.top-player a { text-underline-offset: 3px; }
+.top-last { margin-left: auto; }
+.top-first { margin-right: auto; }
 .top-player b { background: var(--sun); border-radius: 99px; padding: 3px 11px; margin-left: 8px; white-space: nowrap; }
 .language-menu { border: 2px solid currentColor; border-radius: 12px; background: transparent; padding: 5px 8px; font: 600 15px/1.3 var(--display); color: inherit; cursor: pointer; }
 .top-dark { padding: 10px 16px; color: #eef1ff; }
@@ -174,12 +205,14 @@ button { cursor: pointer; }
 .editor { flex: 1; min-height: 260px; overflow: hidden; }
 .editor .line-running { background: rgba(255, 200, 46, .2); box-shadow: inset 4px 0 0 var(--sun); }
 .editor .line-error { background: rgba(255, 107, 87, .24); box-shadow: inset 4px 0 0 var(--coral); }
+.symbols { display: none; }
 .verdict { display: flex; align-items: center; gap: 12px; padding: 10px 16px 14px; background: var(--night-3); }
 .verdict p { flex: 1; font-size: 16px; line-height: 1.4; }
 .effects { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .stage { position: relative; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: #0a0c1f; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.stage-3d canvas:last-of-type { cursor: grab; touch-action: none; }
+/* A finger can still scroll the page up and down over the stage. */
+.stage-3d canvas:last-of-type { cursor: grab; touch-action: pan-y; }
 .stage-3d canvas:last-of-type:active { cursor: grabbing; }
 .stage-tip, .stage-problem { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: var(--sun); color: var(--ink); border-radius: 99px; padding: 6px 16px; font: 700 15px var(--display); pointer-events: none; white-space: nowrap; }
 .stage-problem { white-space: normal; border-radius: 12px; width: 80%; }
@@ -229,7 +262,27 @@ button.tool:hover:enabled { background: var(--night-3); color: #fff; }
   .loot { grid-column: 1 / -1; }
   .loot ul { grid-template-columns: repeat(10, 1fr); }
 }
+/* Fingers need bigger targets, and phone keyboards hide the signs that Python uses. */
+@media (pointer: coarse) {
+  .symbols { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; }
+  .symbols button { flex: 1 0 40px; height: 42px; border: 0; border-radius: 9px; background: var(--night-3); font: 600 17px var(--mono); }
+  .symbols button:active { background: var(--sun); color: var(--ink); }
+  .pip { width: 42px; height: 42px; }
+  .tool { min-height: 42px; }
+  .tool input { width: 21px; height: 21px; }
+  .button-quiet { display: inline-flex; align-items: center; min-height: 42px; }
+  .play { min-height: 42px; }
+  .stage-tip { display: none; } /* the buttons below the stage are the keys */
+  .quests a { padding-block: 9px; }
+  .language-menu { min-height: 42px; }
+  .game-key { padding: 15px 0; }
+}
 @media (max-width: 760px) {
+  .editor { min-height: 200px; }
+  .lesson { padding: 18px; }
+  .stage-panel { scroll-margin-top: 10px; }
+  .victory { padding: 26px 20px; }
+  .brand.top-hide { display: none; }
   .login { grid-template-columns: 1fr; }
   .login-story { padding-top: 24px; }
   .login-story h1 { margin-top: 0; }

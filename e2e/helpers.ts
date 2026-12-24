@@ -57,7 +57,7 @@ export class Player {
 export const test = base.extend<{ player: Player }>({
   player: async ({ page }, use) => {
     const name = newName()
-    const answer = await page.request.post('/api/signup', { data: { username: name, password: PASSWORD } })
+    const answer = await page.request.post('/api/signup', { data: { username: name, password: PASSWORD, consent: 'self' } })
     expect(answer.status()).toBe(201)
     await use(new Player(page, name))
   },

@@ -8,6 +8,8 @@ import time
 from collections import defaultdict, deque
 from threading import Lock
 
+from zxcvbn import zxcvbn
+
 SESSION_SECONDS = 30 * 24 * 3600
 _SCRYPT = {"n": 2**14, "r": 8, "p": 5}
 
@@ -44,10 +46,25 @@ def session_user(db, token):
     if not token:
         return None
     return db.execute(
-        "SELECT users.id, users.username FROM sessions JOIN users ON users.id = user_id"
+        "SELECT users.id, users.username, users.last_seen, users.privacy_version FROM sessions JOIN users ON users.id = user_id"
         " WHERE token_hash = ? AND expires_at >= ?",
         (_token_hash(token), int(time.time())),
     ).fetchone()
+
+
+# Words that the list of common passwords misses.
+_KNOWN = ("codelearning", "contraseña", "contrasena", "motdepasse", "azerty")
+
+
+def is_easy(password, username):
+    """True for passwords that a guessing program tries first, such as 12345678."""
+    return zxcvbn(password[:72], user_inputs=[username, *_KNOWN])["score"] < 2
+
+
+def set_password(db, user_id, password):
+    """Also logs the learner out everywhere, in case somebody else knew the old password."""
+    db.execute("UPDATE users SET password = ? WHERE id = ?", (hash_password(password), user_id))
+    db.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
 
 
 def close_session(db, token):

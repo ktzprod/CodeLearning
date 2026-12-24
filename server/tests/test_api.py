@@ -3,10 +3,10 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from app import db, reset_password
+from app import db, manage
 from app.curriculum import curriculum
 
-ZOE = {"username": "Zoe", "password": "banana-split"}
+ZOE = {"username": "Zoe", "password": "banana-split", "consent": "self"}
 CHAPTERS = curriculum().chapters
 
 
@@ -46,10 +46,10 @@ def test_names_are_unique_whatever_the_case(learner):
 
 
 @pytest.mark.parametrize("body", [
-    {"username": "ab", "password": "long enough"},
-    {"username": "has space", "password": "long enough"},
-    {"username": "<script>", "password": "long enough"},
-    {"username": "fine", "password": "short"},
+    {"username": "ab", "password": "long enough", "consent": "self"},
+    {"username": "has space", "password": "long enough", "consent": "self"},
+    {"username": "<script>", "password": "long enough", "consent": "self"},
+    {"username": "fine", "password": "short", "consent": "self"},
 ])
 def test_bad_sign_ups_are_refused(client, body):
     assert client.post("/api/signup", json=body).status_code == 422
@@ -125,7 +125,7 @@ def test_code_is_saved(learner):
 def test_learners_do_not_share_progress(learner):
     solve(learner, CHAPTERS[0].exercises[0].id)
     with TestClient(learner.app) as other:
-        other.post("/api/signup", json={"username": "Max", "password": "another one"})
+        other.post("/api/signup", json={"username": "Max", "password": "another one", "consent": "self"})
         assert other.get("/api/me").json()["stars"] == 0
 
 
@@ -140,10 +140,10 @@ def test_the_site_never_serves_files_outside_its_folder(learner):
 
 
 def test_a_grown_up_can_reset_a_password(learner):
-    assert reset_password.reset("zoe", "new password")
+    assert manage.reset_password("zoe", "new password")
     assert learner.get("/api/me").status_code == 401
     assert learner.post("/api/login", json={**ZOE, "password": "new password"}).status_code == 200
-    assert not reset_password.reset("nobody", "new password")
+    assert not manage.reset_password("nobody", "new password")
 
 
 def test_database_refuses_orphan_progress(learner):

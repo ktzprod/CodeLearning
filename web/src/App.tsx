@@ -1,9 +1,12 @@
 import { lazy, Suspense } from 'react'
-import { Link, Navigate, Route, Routes, useParams } from 'react-router'
+import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router'
 import { Mascot } from './components/Mascot'
 import { useLanguage } from './i18n'
+import { AccountPage } from './pages/AccountPage'
+import { ConsentPage } from './pages/ConsentPage'
 import { LoginPage } from './pages/LoginPage'
 import { MapPage } from './pages/MapPage'
+import { PrivacyPage } from './pages/PrivacyPage'
 import { useSession } from './session'
 
 const ExercisePage = lazy(() => import('./pages/ExercisePage'))
@@ -22,6 +25,8 @@ function Exercise() {
 export function App() {
   const { learner, problem, refresh } = useSession()
   const { t } = useLanguage()
+  const { pathname } = useLocation()
+  if (pathname === '/privacy') return <PrivacyPage />
   if (problem && !learner) {
     return (
       <main className="message">
@@ -33,10 +38,12 @@ export function App() {
   }
   if (learner === undefined) return <Loading />
   if (learner === null) return <LoginPage />
+  if (learner.consent_needed) return <ConsentPage />
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
         <Route path="/" element={<MapPage learner={learner} />} />
+        <Route path="/account" element={<AccountPage learner={learner} />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/learn/:id" element={<Exercise />} />
         <Route path="*" element={

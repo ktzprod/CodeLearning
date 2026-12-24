@@ -16,7 +16,11 @@ export type Chapter = {
   exercises: ExerciseSummary[]
 }
 
-export type Learner = { username: string; stars: number; chapters: Chapter[] }
+/** Who agreed to the privacy page: the learner, or a parent together with a learner under 15. */
+export type Consent = 'self' | 'parent'
+export type Site = { invites: boolean; owner: string; contact: string; host: string }
+
+export type Learner = { consent_needed: boolean; username: string; stars: number; chapters: Chapter[] }
 
 export type Exercise = {
   id: string
@@ -66,7 +70,11 @@ const exercise = (id: string) => `exercises/${encodeURIComponent(id)}`
 
 export const api = {
   me: (lang: Language) => call<Learner>('GET', `me?lang=${lang}`),
-  signUp: (username: string, password: string) => call('POST', 'signup', { username, password }),
+  site: () => call<Site>('GET', 'site'),
+  signUp: (username: string, password: string, consent: Consent, invite: string) => call('POST', 'signup', { username, password, consent, invite }),
+  agree: (consent: Consent) => call<void>('POST', 'account/consent', { consent }),
+  changePassword: (password: string, new_password: string) => call<void>('POST', 'account/password', { password, new_password }),
+  deleteAccount: (password: string) => call<void>('POST', 'account/delete', { password }),
   logIn: (username: string, password: string) => call('POST', 'login', { username, password }),
   logOut: () => call<void>('POST', 'logout'),
   exercise: (id: string, lang: Language) => call<Exercise>('GET', `${exercise(id)}?lang=${lang}`),
