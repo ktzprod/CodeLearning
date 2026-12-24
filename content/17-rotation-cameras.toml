@@ -1,0 +1,178 @@
+world = "galaxy"
+title = "Spin and film"
+summary = "Turn things, orbit planets and direct the camera."
+loot = { emoji = "🎬", name = "Dizzy Director's Hat" }
+
+[[exercise]]
+id = "orbit"
+title = "Planet in orbit"
+view = "3d"
+text = '''
+`math.cos` and `math.sin` walk around a **circle**. Give them a growing angle:
+
+- `x = math.cos(angle) * radius`
+- `z = math.sin(angle) * radius`
+
+Python measures angles in **radians**. A full circle is `2 * math.pi`, which is about 6.28.
+
+**Your mission:** make the earth travel around the sun with a radius of 4. Add 0.03 to `angle` on each tick.
+'''
+starter = '''
+import math
+
+background("space")
+sun = Ball(0, 0, 0, 1.2, "gold")
+earth = Ball(4, 0, 0, 0.5, "dodgerblue")
+angle = 0
+
+def update():
+    global angle
+    earth.x += 0
+'''
+solution = '''
+import math
+
+background("space")
+sun = Ball(0, 0, 0, 1.2, "gold")
+earth = Ball(4, 0, 0, 0.5, "dodgerblue")
+angle = 0
+
+def update():
+    global angle
+    angle += 0.03
+    earth.x = math.cos(angle) * 4
+    earth.z = math.sin(angle) * 4
+'''
+check = '''
+earth = get("earth")
+places = []
+for i in range(220):
+    play(1)
+    places.append((earth.x, earth.z))
+expect(len(set(places)) > 100, "The earth is not moving. Change earth.x and earth.z in update().")
+expect(all(close((x * x + z * z) ** 0.5, 4, 0.05) for x, z in places), "The earth should always stay 4 away from the sun.")
+expect(min(x for x, z in places) < -3.9 and min(z for x, z in places) < -3.9, "The earth should go all the way around.")
+'''
+hint = "angle += 0.03, then earth.x = math.cos(angle) * 4 and earth.z = math.sin(angle) * 4"
+
+[[exercise]]
+id = "drive"
+title = "Tank driver"
+view = "3d"
+text = '''
+In 3D games you turn, then drive **forward**, wherever you are facing.
+
+`tank.angle` is in degrees, and `math.radians` changes degrees into radians. The forward arrow is:
+
+- `x = math.sin(radians)`
+- `z = math.cos(radians)`
+
+**Your mission:** when `up` is held, move the tank forward by 0.1.
+'''
+starter = '''
+import math
+
+tank = Cube(0, 0, 0, 1, "olive", 1, 0.8, 1.8)
+
+def update():
+    if key("left"):
+        tank.angle += 4
+    if key("right"):
+        tank.angle -= 4
+    radians = math.radians(tank.angle)
+    if key("up"):
+        tank.z += 0.1
+'''
+solution = '''
+import math
+
+tank = Cube(0, 0, 0, 1, "olive", 1, 0.8, 1.8)
+
+def update():
+    if key("left"):
+        tank.angle += 4
+    if key("right"):
+        tank.angle -= 4
+    radians = math.radians(tank.angle)
+    if key("up"):
+        tank.x += math.sin(radians) * 0.1
+        tank.z += math.cos(radians) * 0.1
+'''
+check = '''
+import math
+tank = get("tank")
+for angle in (0, 90, 200):
+    tank.x, tank.z, tank.angle = 0, 0, angle
+    play(10, "up")
+    good = (math.sin(math.radians(angle)), math.cos(math.radians(angle)))
+    expect(close((tank.x, tank.z), good), f"Facing {angle} degrees, 10 ticks should bring the tank to x = {good[0]:.2f}, z = {good[1]:.2f}. It is at {tank.x:.2f}, {tank.z:.2f}.")
+'''
+hint = "tank.x += math.sin(radians) * 0.1 and tank.z += math.cos(radians) * 0.1"
+
+[[exercise]]
+id = "follow-camera"
+title = "Camera, action!"
+view = "3d"
+text = '''
+A **follow camera** stays behind the hero. If it moves only **part of the way** on each tick, it glides like in a film:
+
+`camera.x += (wanted - camera.x) * 0.1`
+
+This trick is called **smoothing**. `camera.look_at(car)` aims the camera at the car.
+
+**Your mission:** make the camera glide towards `x = car.x` and `z = car.z + 7` with a factor of 0.1, and look at the car.
+'''
+starter = '''
+for i in range(12):
+    Cube(-3, 0, -i * 4, 1, "seagreen")
+    Cube(3, 0, -i * 4, 1, "seagreen")
+car = Cube(0, 0, 0, 1, "tomato", 1, 0.6, 2)
+camera.x = 0
+camera.y = 3
+camera.z = 7
+
+def update():
+    if key("up"):
+        car.z -= 0.25
+    if key("down"):
+        car.z += 0.25
+    if key("left"):
+        car.x -= 0.15
+    if key("right"):
+        car.x += 0.15
+    # Move the camera here
+'''
+solution = '''
+for i in range(12):
+    Cube(-3, 0, -i * 4, 1, "seagreen")
+    Cube(3, 0, -i * 4, 1, "seagreen")
+car = Cube(0, 0, 0, 1, "tomato", 1, 0.6, 2)
+camera.x = 0
+camera.y = 3
+camera.z = 7
+
+def update():
+    if key("up"):
+        car.z -= 0.25
+    if key("down"):
+        car.z += 0.25
+    if key("left"):
+        car.x -= 0.15
+    if key("right"):
+        car.x += 0.15
+    # Move the camera here
+    camera.x += (car.x - camera.x) * 0.1
+    camera.z += (car.z + 7 - camera.z) * 0.1
+    camera.look_at(car)
+'''
+check = '''
+car, camera = get("car"), get("camera")
+car.x, car.z = 10, -20
+play(1)
+expect(camera.x != 0 or camera.z != 7, "The camera is not moving yet.")
+expect(close((camera.x, camera.z), (1, 5)), "In one tick the camera should move a tenth of the way. Use * 0.1")
+expect(tuple(camera.target) == (car.x, car.y, car.z), "Aim with camera.look_at(car).")
+play(150)
+expect(close((camera.x, camera.z), (10, -13)), "The camera should end up at x = car.x and z = car.z + 7.")
+'''
+hint = "camera.x += (car.x - camera.x) * 0.1. For z, the wanted place is car.z + 7."

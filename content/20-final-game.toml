@@ -1,0 +1,299 @@
+world = "galaxy"
+title = "Your 3D game"
+summary = "Put it all together: build Asteroid Runner."
+loot = { emoji = "🏆", name = "The Golden Semicolon (Useless in Python)" }
+
+[[exercise]]
+id = "runner-steer"
+title = "Step 1: steer the ship"
+view = "3d"
+text = '''
+You will build **Asteroid Runner** in three steps. You know everything you need!
+
+**Your mission:** make the ship steer with `left`, `right`, `up` and `down`, 0.15 per tick. Keep `ship.x` between -4 and 4, and `ship.y` between -2 and 3.
+
+Bonus idea: tilt the ship with `ship.angle` while it turns.
+'''
+starter = '''
+background("space")
+camera.x = 0
+camera.y = 3
+camera.z = 8
+
+ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+
+def clamp(value, low, high):
+    return max(low, min(high, value))
+
+def update():
+    # Steer, then clamp
+    ship.x += 0
+'''
+solution = '''
+background("space")
+camera.x = 0
+camera.y = 3
+camera.z = 8
+
+ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+
+def clamp(value, low, high):
+    return max(low, min(high, value))
+
+def update():
+    # Steer, then clamp
+    if key("left"):
+        ship.x -= 0.15
+    if key("right"):
+        ship.x += 0.15
+    if key("up"):
+        ship.y += 0.15
+    if key("down"):
+        ship.y -= 0.15
+    ship.x = clamp(ship.x, -4, 4)
+    ship.y = clamp(ship.y, -2, 3)
+'''
+check = '''
+ship = get("ship")
+for name, dx, dy in (("right", 0.75, 0), ("left", -0.75, 0), ("up", 0, 0.75), ("down", 0, -0.75)):
+    ship.x, ship.y = 0, 0
+    play(5, name)
+    expect(close((ship.x, ship.y), (dx, dy)), f"The {name} key should move the ship by 0.15 per tick.")
+for name, part, limit in (("right", "x", 4), ("left", "x", -4), ("up", "y", 3), ("down", "y", -2)):
+    play(100, name)
+    expect(close(getattr(ship, part), limit), f"With {name}, ship.{part} should stop at {limit}.")
+'''
+hint = "Four ifs like in \"You have control\", then ship.x = clamp(ship.x, -4, 4) and the same for y."
+
+[[exercise]]
+id = "runner-asteroids"
+title = "Step 2: here they come"
+view = "3d"
+text = '''
+Asteroids fly towards you: their `z` grows. When one has passed the camera, send it far away again. Reusing things like this is called **object pooling**, and it keeps games fast.
+
+**Your mission:** in `update`, add `speed` to the `z` of each asteroid. When `z > 8`, call `send_away(asteroid)` and add 1 to `score`. Write `send_away` too: `z` becomes -40, and `x` and `y` are random (x from -4 to 4, y from -2 to 3).
+'''
+starter = '''
+import random
+
+background("space")
+camera.x = 0
+camera.y = 3
+camera.z = 8
+ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+asteroids = []
+for i in range(6):
+    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange"))
+speed = 0.3
+score = 0
+
+def send_away(asteroid):
+    asteroid.z = 0
+
+def update():
+    global score
+    if key("left") and ship.x > -4:
+        ship.x -= 0.15
+    if key("right") and ship.x < 4:
+        ship.x += 0.15
+    if key("up") and ship.y < 3:
+        ship.y += 0.15
+    if key("down") and ship.y > -2:
+        ship.y -= 0.15
+    # Move the asteroids here
+'''
+solution = '''
+import random
+
+background("space")
+camera.x = 0
+camera.y = 3
+camera.z = 8
+ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+asteroids = []
+for i in range(6):
+    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange"))
+speed = 0.3
+score = 0
+
+def send_away(asteroid):
+    asteroid.z = -40
+    asteroid.x = random.randint(-4, 4)
+    asteroid.y = random.randint(-2, 3)
+
+def update():
+    global score
+    if key("left") and ship.x > -4:
+        ship.x -= 0.15
+    if key("right") and ship.x < 4:
+        ship.x += 0.15
+    if key("up") and ship.y < 3:
+        ship.y += 0.15
+    if key("down") and ship.y > -2:
+        ship.y -= 0.15
+    # Move the asteroids here
+    for asteroid in asteroids:
+        asteroid.z += speed
+        if asteroid.z > 8:
+            send_away(asteroid)
+            score += 1
+'''
+check = '''
+asteroids = get("asteroids")
+z = asteroids[0].z
+play(10)
+expect(close(asteroids[0].z - z, 3), "Each asteroid's z should grow by speed on every tick.")
+places = set()
+for i in range(20):
+    call("send_away", asteroids[0])
+    a = asteroids[0]
+    expect(a.z == -40, "send_away should set z to -40.")
+    expect(-4 <= a.x <= 4 and -2 <= a.y <= 3, "x should be from -4 to 4, and y from -2 to 3.")
+    places.add((a.x, a.y))
+expect(len(places) > 3, "Choose a random x and y each time.")
+asteroids[1].z = 7.9
+score = get("score")
+play(1)
+expect(asteroids[1].z < 0, "An asteroid with z > 8 should be sent away.")
+expect(get("score") == score + 1, "Add 1 to score for each asteroid that passes.")
+'''
+hint = "for asteroid in asteroids: add speed to z, then if asteroid.z > 8: call send_away and add to score."
+
+[[exercise]]
+id = "runner-game"
+title = "Step 3: the finished game"
+view = "3d"
+text = '''
+The last step! A crash should end the game, and the game should get harder.
+
+**Your mission:**
+
+1. If the game is over, `update` returns at once. But if `space` is held, call `restart()` first.
+2. When an asteroid passes, speed goes up by `0.01`.
+3. When the ship is `touching` an asteroid, set `state` to `"over"`, and `ship.color` to `"red"`.
+4. `restart()` sets `score` to 0, `speed` to 0.3 and `state` to `"playing"`, makes the ship cyan and sends every asteroid away.
+
+Then change anything you like. **It is your game now!**
+'''
+starter = '''
+import random
+
+background("space")
+camera.x = 0
+camera.y = 3
+camera.z = 8
+ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+asteroids = []
+for i in range(6):
+    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange"))
+speed = 0.3
+score = 0
+state = "playing"
+
+def send_away(asteroid):
+    asteroid.z = random.randint(-60, -30)
+    asteroid.x = random.randint(-4, 4)
+    asteroid.y = random.randint(-2, 3)
+
+def restart():
+    global score, speed, state
+    score = 0
+
+def update():
+    global score, speed, state
+    if key("left") and ship.x > -4:
+        ship.x -= 0.15
+    if key("right") and ship.x < 4:
+        ship.x += 0.15
+    if key("up") and ship.y < 3:
+        ship.y += 0.15
+    if key("down") and ship.y > -2:
+        ship.y -= 0.15
+    for asteroid in asteroids:
+        asteroid.z += speed
+        if asteroid.z > 8:
+            send_away(asteroid)
+            score += 1
+    ship.speech = f"Score {score}"
+'''
+solution = '''
+import random
+
+background("space")
+camera.x = 0
+camera.y = 3
+camera.z = 8
+ship = Cube(0, 0, 3, 1, "cyan", 1, 0.3, 1.2)
+asteroids = []
+for i in range(6):
+    asteroids.append(Ball(random.randint(-4, 4), random.randint(-2, 3), -10 - i * 8, 0.6, "orange"))
+speed = 0.3
+score = 0
+state = "playing"
+
+def send_away(asteroid):
+    asteroid.z = random.randint(-60, -30)
+    asteroid.x = random.randint(-4, 4)
+    asteroid.y = random.randint(-2, 3)
+
+def restart():
+    global score, speed, state
+    score = 0
+    speed = 0.3
+    state = "playing"
+    ship.color = "cyan"
+    for asteroid in asteroids:
+        send_away(asteroid)
+
+def update():
+    global score, speed, state
+    if state == "over":
+        if key("space"):
+            restart()
+        return
+    if key("left") and ship.x > -4:
+        ship.x -= 0.15
+    if key("right") and ship.x < 4:
+        ship.x += 0.15
+    if key("up") and ship.y < 3:
+        ship.y += 0.15
+    if key("down") and ship.y > -2:
+        ship.y -= 0.15
+    for asteroid in asteroids:
+        asteroid.z += speed
+        if asteroid.z > 8:
+            send_away(asteroid)
+            score += 1
+            speed += 0.01
+        if touching(ship, asteroid):
+            state = "over"
+            ship.color = "red"
+    ship.speech = f"Score {score}"
+    if state == "over":
+        ship.speech = f"Crash! Score {score}. Press space"
+'''
+check = '''
+ship, asteroids = get("ship"), get("asteroids")
+for a in asteroids:
+    a.x, a.z = 50, -40
+asteroids[0].z = 7.9
+play(1)
+expect(get("score") == 1, "Passing an asteroid should still give 1 point.")
+expect(close(get("speed"), 0.31, 0.0001), "Each asteroid that passes should add 0.01 to speed.")
+expect(get("state") == "playing", "The game should go on while nothing touches the ship.")
+asteroids[1].x, asteroids[1].y, asteroids[1].z = ship.x, ship.y, ship.z
+play(1)
+expect(get("state") == "over", "Touching an asteroid should set state to \"over\".")
+expect(ship.color == "red", "After a crash the ship should be red.")
+x, z = ship.x, asteroids[2].z
+play(10, "right")
+expect(ship.x == x and asteroids[2].z == z, "When the game is over, nothing should move.")
+play(1, "space")
+expect(get("state") == "playing", "Holding space after a crash should restart the game.")
+expect(get("score") == 0, "restart() should set score to 0.")
+expect(close(get("speed"), 0.3, 0.0001), "restart() should set speed to 0.3.")
+expect(ship.color == "cyan", "restart() should make the ship cyan again.")
+expect(all(a.z < 0 for a in asteroids), "restart() should send every asteroid away.")
+'''
+hint = "Start update with if state == \"over\": and inside it another if for the space key, then return."

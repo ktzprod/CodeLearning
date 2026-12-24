@@ -1,0 +1,218 @@
+world = "galaxy"
+title = "3D physics"
+summary = "Bounce, crash and roll in three dimensions."
+loot = { emoji = "🎳", name = "Bowling Ball With Feelings" }
+
+[[exercise]]
+id = "bounce-3d"
+title = "Bouncy castle"
+view = "3d"
+text = '''
+A real ball loses a bit of energy on every bounce. After hitting the floor, its speed turns around **and** gets smaller:
+
+`speed_y = -speed_y * 0.8`
+
+**Your mission:** the ball already falls. When it goes below its radius (`y < 0.5`), put it at 0.5 and bounce with 0.8.
+'''
+starter = '''
+floor = Cube(0, -0.1, 0, 1, "seagreen", 8, 0.2, 8)
+ball = Ball(0, 5, 0, 0.5, "tomato")
+speed_y = 0
+
+def update():
+    global speed_y
+    speed_y -= 0.015
+    ball.y += speed_y
+'''
+solution = '''
+floor = Cube(0, -0.1, 0, 1, "seagreen", 8, 0.2, 8)
+ball = Ball(0, 5, 0, 0.5, "tomato")
+speed_y = 0
+
+def update():
+    global speed_y
+    speed_y -= 0.015
+    ball.y += speed_y
+    if ball.y < 0.5:
+        ball.y = 0.5
+        speed_y = -speed_y * 0.8
+'''
+check = '''
+ball = get("ball")
+heights = []
+for i in range(400):
+    play(1)
+    heights.append(ball.y)
+expect(min(heights) >= 0.5, "The ball fell through the floor! Put it back at 0.5.")
+first = heights.index(0.5)
+second_top = max(heights[first:])
+expect(second_top > 1.5, "The ball should bounce up again. Turn speed_y around.")
+expect(second_top < 4.5, "Each bounce should be lower. Multiply by 0.8.")
+expect(max(heights[-60:]) < second_top, "The bounces should become smaller and smaller.")
+'''
+hint = "if ball.y < 0.5: then ball.y = 0.5 and speed_y = -speed_y * 0.8"
+
+[[exercise]]
+id = "sphere-collision"
+title = "Asteroid alert"
+view = "3d"
+text = '''
+Balls are the easiest shapes to crash. Two balls touch when the distance between their middles is **smaller than their two radiuses together**.
+
+**Your mission:** write `crash(a, b)` for two balls. Use `a.radius` and `b.radius`. Fly with the arrow keys and dodge!
+'''
+starter = '''
+import math
+
+background("space")
+ship = Ball(-4, 0, 0, 0.5, "cyan")
+asteroids = [Ball(0, 0, 0, 1, "gray"), Ball(3, 2, 0, 0.7, "gray"), Ball(3, -2, 0, 1.2, "gray")]
+
+def crash(a, b):
+    return False
+
+def update():
+    if key("right"):
+        ship.x += 0.12
+    if key("left"):
+        ship.x -= 0.12
+    if key("up"):
+        ship.y += 0.12
+    if key("down"):
+        ship.y -= 0.12
+    ship.color = "cyan"
+    for asteroid in asteroids:
+        if crash(ship, asteroid):
+            ship.color = "red"
+'''
+solution = '''
+import math
+
+background("space")
+ship = Ball(-4, 0, 0, 0.5, "cyan")
+asteroids = [Ball(0, 0, 0, 1, "gray"), Ball(3, 2, 0, 0.7, "gray"), Ball(3, -2, 0, 1.2, "gray")]
+
+def crash(a, b):
+    dx = a.x - b.x
+    dy = a.y - b.y
+    dz = a.z - b.z
+    distance = math.sqrt(dx * dx + dy * dy + dz * dz)
+    return distance < a.radius + b.radius
+
+def update():
+    if key("right"):
+        ship.x += 0.12
+    if key("left"):
+        ship.x -= 0.12
+    if key("up"):
+        ship.y += 0.12
+    if key("down"):
+        ship.y -= 0.12
+    ship.color = "cyan"
+    for asteroid in asteroids:
+        if crash(ship, asteroid):
+            ship.color = "red"
+'''
+check = '''
+expect("touching" not in me.source, "Write the maths yourself, without touching().")
+a, b = get("ship"), get("asteroids")[0]
+for x, y, z, good in ((0, 0, 0, True), (1.4, 0, 0, True), (1.6, 0, 0, False), (1.2, 1.2, 0, False), (0, 0, 1.4, True), (0, 0, 3, False)):
+    a.x, a.y, a.z = x, y, z
+    expect(bool(call("crash", a, b)) == good, f"With the ship at ({x}, {y}, {z}) and an asteroid of radius 1 at (0, 0, 0), crash should be {good}.")
+'''
+hint = "Calculate dx, dy, dz and the distance. Then return distance < a.radius + b.radius"
+
+[[exercise]]
+id = "platforms-3d"
+title = "Land on the platform"
+view = "3d"
+text = '''
+To stand on a block, the hero must be **above it** (close enough in x and z) and must **have fallen down to its top**.
+
+The top of a block is at `block.y + block.height / 2`.
+
+**Your mission:** write `floor_under(hero, blocks)`. It returns the top of the highest block that the hero is above: `abs(hero.x - block.x) < block.width / 2`, and the same for z with `depth`. If there is no block, return `-10`.
+'''
+starter = '''
+blocks = [
+    Cube(-3, 0, 0, 1, "seagreen", 3, 1, 3),
+    Cube(1, 1, 0, 1, "gold", 2, 1, 3),
+    Cube(4, 2, 0, 1, "tomato", 2, 1, 3),
+]
+hero = Cube(-3, 3, 0, 0.6, "white")
+speed_y = 0
+
+def floor_under(hero, blocks):
+    return 0.5
+
+def update():
+    global speed_y
+    if key("right"):
+        hero.x += 0.1
+    if key("left"):
+        hero.x -= 0.1
+    ground = floor_under(hero, blocks) + 0.3
+    old_y = hero.y
+    if key("space") and hero.y == ground:
+        speed_y = 0.28
+    speed_y -= 0.015
+    hero.y += speed_y
+    if old_y >= ground and hero.y <= ground:
+        hero.y = ground
+        speed_y = 0
+    if hero.y < -8:
+        hero.x = -3
+        hero.y = 3
+        speed_y = 0
+'''
+solution = '''
+blocks = [
+    Cube(-3, 0, 0, 1, "seagreen", 3, 1, 3),
+    Cube(1, 1, 0, 1, "gold", 2, 1, 3),
+    Cube(4, 2, 0, 1, "tomato", 2, 1, 3),
+]
+hero = Cube(-3, 3, 0, 0.6, "white")
+speed_y = 0
+
+def floor_under(hero, blocks):
+    best = -10
+    for block in blocks:
+        close_x = abs(hero.x - block.x) < block.width / 2
+        close_z = abs(hero.z - block.z) < block.depth / 2
+        top = block.y + block.height / 2
+        if close_x and close_z and top > best:
+            best = top
+    return best
+
+def update():
+    global speed_y
+    if key("right"):
+        hero.x += 0.1
+    if key("left"):
+        hero.x -= 0.1
+    ground = floor_under(hero, blocks) + 0.3
+    old_y = hero.y
+    if key("space") and hero.y == ground:
+        speed_y = 0.28
+    speed_y -= 0.015
+    hero.y += speed_y
+    if old_y >= ground and hero.y <= ground:
+        hero.y = ground
+        speed_y = 0
+    if hero.y < -8:
+        hero.x = -3
+        hero.y = 3
+        speed_y = 0
+'''
+check = '''
+hero, blocks = get("hero"), get("blocks")
+for x, z, good, where in ((-3, 0, 0.5, "above the green block"), (1, 0, 1.5, "above the gold block"),
+                          (4, 1, 2.5, "above the red block"), (-0.7, 0, -10, "above the gap"), (1, 5, -10, "too far in z")):
+    hero.x, hero.z = x, z
+    answer = call("floor_under", hero, blocks)
+    expect(answer is not None and close(answer, good), f"When the hero is {where}, floor_under should be {good}, but it returned {answer}.")
+hero.x, hero.y, hero.z = -3, 3, 0
+play(100)
+expect(close(hero.y, 0.8), "The hero should land on the green block.")
+'''
+hint = "Start with best = -10. Loop over blocks. If the hero is close in x and z and the top is higher than best, remember it."

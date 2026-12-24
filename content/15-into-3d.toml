@@ -1,0 +1,114 @@
+world = "galaxy"
+title = "Into the third dimension"
+summary = "Meet z, and build worlds out of cubes."
+loot = { emoji = "🧊", name = "Ice Cube From Mars" }
+
+[[exercise]]
+id = "first-cube"
+title = "Hello, z!"
+view = "3d"
+text = '''
+A 3D world has three directions: `x` goes right, `y` goes **up** and `z` comes **towards you**.
+
+`Cube(x, y, z, size, color)` builds a block. **Drag the stage** with your mouse to look around it.
+
+**Your mission:** build a snowman out of 3 white cubes. Their middles are at y = 0, y = 1.75 and y = 3. Their sizes are 2, 1.5 and 1.
+'''
+starter = '''
+background("space")
+Cube(0, 0, 0, 2, "white")
+'''
+solution = '''
+background("space")
+Cube(0, 0, 0, 2, "white")
+Cube(0, 1.75, 0, 1.5, "white")
+Cube(0, 3, 0, 1, "white")
+'''
+check = '''
+cubes = sorted(things("cube"), key=lambda c: c.y)
+expect(len(cubes) >= 3, f"I see {len(cubes)} cubes. A snowman needs 3.")
+expect([(c.x, c.y, c.z, c.width) for c in cubes[:3]] == [(0, 0, 0, 2), (0, 1.75, 0, 1.5), (0, 3, 0, 1)], "Check the numbers: y is 0, 1.75, 3 and the sizes are 2, 1.5, 1. x and z stay 0.")
+'''
+hint = "Copy the line twice. The second number is y, and the fourth is the size."
+
+[[exercise]]
+id = "staircase"
+title = "Stairway to space"
+view = "3d"
+text = '''
+Everything you know still works in 3D, loops included.
+
+**Your mission:** build a staircase of **8 cubes**. Step `i` is at x = `i - 4`, y = `i * 0.5` and z = `0`.
+'''
+starter = '''
+background("space")
+for i in range(8):
+    Cube(0, 0, 0, 1, "gold")
+    wait(0.15)
+'''
+solution = '''
+background("space")
+for i in range(8):
+    Cube(i - 4, i * 0.5, 0, 1, "gold")
+    wait(0.15)
+'''
+check = '''
+cubes = [(c.x, c.y, c.z) for c in things("cube")]
+expect(len(cubes) == 8, f"I see {len(cubes)} cubes instead of 8.")
+expect(sorted(cubes) == [(i - 4, i * 0.5, 0) for i in range(8)], "Use i to calculate x and y for each step.")
+'''
+hint = "Cube(i - 4, i * 0.5, 0, 1, \"gold\")"
+
+[[exercise]]
+id = "terrain"
+title = "Block world"
+view = "3d"
+text = '''
+Famous block games build hills with maths. This is called **procedural generation**.
+
+`math.sin` makes smooth waves, up and down between -1 and 1. Mix two of them and you get hills!
+
+**Your mission:** write `height(x, z)`. It returns `math.sin(x * 0.8) + math.cos(z * 0.6)`. Then give high blocks (y above 0.8) the color `"white"`, for snow.
+'''
+starter = '''
+import math
+
+camera.move_to(9, 8, 12)
+
+def height(x, z):
+    return 0
+
+for x in range(-5, 6):
+    for z in range(-5, 6):
+        y = height(x, z)
+        color = "limegreen"
+        # High blocks get snow
+        Cube(x, y, z, 1, color)
+'''
+solution = '''
+import math
+
+camera.move_to(9, 8, 12)
+
+def height(x, z):
+    return math.sin(x * 0.8) + math.cos(z * 0.6)
+
+for x in range(-5, 6):
+    for z in range(-5, 6):
+        y = height(x, z)
+        color = "limegreen"
+        # High blocks get snow
+        if y > 0.8:
+            color = "white"
+        Cube(x, y, z, 1, color)
+'''
+check = '''
+import math
+for x, z in ((0, 0), (2, 1), (-3, 4)):
+    good = math.sin(x * 0.8) + math.cos(z * 0.6)
+    expect(close(call("height", x, z), good), f"height({x}, {z}) should be {good:.2f}.")
+cubes = things("cube")
+expect(len(cubes) == 121, "Keep the two loops, so that there are 11 x 11 blocks.")
+expect(all((c.color == "white") == (c.y > 0.8) for c in cubes), "Blocks with y above 0.8 should be white, and the others should not.")
+'''
+hint = "Return the formula from height. In the loop: if y > 0.8: color = \"white\""

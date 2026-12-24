@@ -1,0 +1,222 @@
+world = "galaxy"
+title = "Behind the screen"
+summary = "How does a flat screen show a 3D world?"
+loot = { emoji = "👓", name = "4D Glasses (Beta)" }
+
+[[exercise]]
+id = "projection"
+title = "Far things look small"
+view = "2d"
+text = '''
+A 3D engine turns 3D points into flat ones. The secret is simple: **divide by the distance**.
+
+- `screen_x = x / z * zoom`
+- `screen_y = y / z * zoom`
+
+A big `z` is far away, so the point moves to the middle. This is **perspective projection**.
+
+**Your mission:** write `project(x, y, z)`. It returns the tuple `(screen_x, screen_y)`. Stars will then rush towards you.
+'''
+starter = '''
+import random
+
+background("space")
+zoom = 200
+stars = []
+for i in range(40):
+    stars.append([random.randint(-150, 150), random.randint(-120, 120), random.randint(50, 400), Sprite("⭐", 0, 0, 5)])
+
+def project(x, y, z):
+    return (x, y)
+
+def update():
+    for star in stars:
+        star[2] -= 5
+        if star[2] < 40:
+            star[2] = 400
+        place = project(star[0], star[1], star[2])
+        star[3].x = place[0]
+        star[3].y = place[1]
+        star[3].size = 2000 / star[2]
+'''
+solution = '''
+import random
+
+background("space")
+zoom = 200
+stars = []
+for i in range(40):
+    stars.append([random.randint(-150, 150), random.randint(-120, 120), random.randint(50, 400), Sprite("⭐", 0, 0, 5)])
+
+def project(x, y, z):
+    return (x / z * zoom, y / z * zoom)
+
+def update():
+    for star in stars:
+        star[2] -= 5
+        if star[2] < 40:
+            star[2] = 400
+        place = project(star[0], star[1], star[2])
+        star[3].x = place[0]
+        star[3].y = place[1]
+        star[3].size = 2000 / star[2]
+'''
+check = '''
+for point, good in (((100, 50, 200), (100, 50)), ((100, 50, 400), (50, 25)), ((-30, 60, 100), (-60, 120))):
+    answer = call("project", *point)
+    expect(close(answer, good), f"project{point} should be {good}, but it returned {answer}.")
+'''
+hint = "return (x / z * zoom, y / z * zoom)"
+
+[[exercise]]
+id = "wire-cube"
+title = "Your own 3D engine"
+view = "2d"
+text = '''
+Now rotate a cube **yourself**, with no 3D tools at all! To turn a point around the y axis:
+
+- `new_x = x * cos - z * sin`
+- `new_z = x * sin + z * cos`
+
+Every 3D game does this, millions of times per second.
+
+**Your mission:** write `rotate(x, z, angle)`. It returns `(new_x, new_z)`. Use `math.cos(angle)` and `math.sin(angle)`.
+'''
+starter = '''
+import math
+
+background("night")
+corners = []
+for x in (-1, 1):
+    for y in (-1, 1):
+        for z in (-1, 1):
+            corners.append([x, y, z, Box(0, 0, 12, 12, "cyan")])
+angle = 0
+
+def rotate(x, z, angle):
+    return (x, z)
+
+def update():
+    global angle
+    angle += 0.04
+    for x, y, z, dot in corners:
+        turned = rotate(x, z, angle)
+        far = turned[1] + 4
+        dot.x = turned[0] / far * 300
+        dot.y = y / far * 300
+        dot.width = 50 / far
+        dot.height = 50 / far
+'''
+solution = '''
+import math
+
+background("night")
+corners = []
+for x in (-1, 1):
+    for y in (-1, 1):
+        for z in (-1, 1):
+            corners.append([x, y, z, Box(0, 0, 12, 12, "cyan")])
+angle = 0
+
+def rotate(x, z, angle):
+    cos = math.cos(angle)
+    sin = math.sin(angle)
+    return (x * cos - z * sin, x * sin + z * cos)
+
+def update():
+    global angle
+    angle += 0.04
+    for x, y, z, dot in corners:
+        turned = rotate(x, z, angle)
+        far = turned[1] + 4
+        dot.x = turned[0] / far * 300
+        dot.y = y / far * 300
+        dot.width = 50 / far
+        dot.height = 50 / far
+'''
+check = '''
+import math
+for x, z, angle in ((1, 0, math.pi / 2), (0, 1, math.pi / 2), (1, 2, 0.5), (3, -1, 0)):
+    good = (x * math.cos(angle) - z * math.sin(angle), x * math.sin(angle) + z * math.cos(angle))
+    answer = call("rotate", x, z, angle)
+    expect(close(answer, good), f"rotate({x}, {z}, {angle:.2f}) should be ({good[0]:.2f}, {good[1]:.2f}), but it returned {answer}.")
+'''
+hint = "Store math.cos(angle) and math.sin(angle) in variables, then return the two formulas as a tuple."
+
+[[exercise]]
+id = "raycast"
+title = "Laser beam"
+view = "3d"
+text = '''
+How does a game know what you aimed at? It shoots an invisible **ray** and walks along it in small steps. This is **ray marching**.
+
+**Your mission:** write `shoot(start, direction, balls)`. Walk 100 steps of 0.1. At each step, the point is `start + direction * walked` for x, y and z. If the point is inside a ball (its distance to the middle is less than `radius`), return that ball. If nothing is hit, return `None`, which means *nothing*.
+'''
+starter = '''
+import math
+
+background("space")
+balls = [Ball(0, 0, -3, 0.8, "violet"), Ball(3, 1, -4, 1, "violet"), Ball(-3, 0, -5, 1, "violet")]
+
+def distance(x, y, z, ball):
+    dx = x - ball.x
+    dy = y - ball.y
+    dz = z - ball.z
+    return math.sqrt(dx * dx + dy * dy + dz * dz)
+
+def shoot(start, direction, balls):
+    for step in range(100):
+        walked = step * 0.1
+        x = start[0] + direction[0] * walked
+        # Calculate y and z, then look at every ball
+    return None
+
+direction = (0, 0, -1)
+for i in range(12):
+    Cube(direction[0] * i / 3, direction[1] * i / 3, 4 + direction[2] * i / 3, 0.08, "red")
+hit = shoot((0, 0, 4), direction, balls)
+if hit is not None:
+    hit.color = "gold"
+    hit.say("Ouch!")
+'''
+solution = '''
+import math
+
+background("space")
+balls = [Ball(0, 0, -3, 0.8, "violet"), Ball(3, 1, -4, 1, "violet"), Ball(-3, 0, -5, 1, "violet")]
+
+def distance(x, y, z, ball):
+    dx = x - ball.x
+    dy = y - ball.y
+    dz = z - ball.z
+    return math.sqrt(dx * dx + dy * dy + dz * dz)
+
+def shoot(start, direction, balls):
+    for step in range(100):
+        walked = step * 0.1
+        x = start[0] + direction[0] * walked
+        # Calculate y and z, then look at every ball
+        y = start[1] + direction[1] * walked
+        z = start[2] + direction[2] * walked
+        for ball in balls:
+            if distance(x, y, z, ball) < ball.radius:
+                return ball
+    return None
+
+direction = (0, 0, -1)
+for i in range(12):
+    Cube(direction[0] * i / 3, direction[1] * i / 3, 4 + direction[2] * i / 3, 0.08, "red")
+hit = shoot((0, 0, 4), direction, balls)
+if hit is not None:
+    hit.color = "gold"
+    hit.say("Ouch!")
+'''
+check = '''
+balls = get("balls")
+expect(call("shoot", (0, 0, 4), (0, 0, -1), balls) is balls[0], "Shooting straight ahead should hit the first ball.")
+expect(call("shoot", (3, 1, 4), (0, 0, -1), balls) is balls[1], "From (3, 1, 4), the ray should hit the second ball.")
+expect(call("shoot", (0, 0, 4), (0, 1, 0), balls) is None, "Shooting up hits nothing, so return None.")
+expect(call("shoot", (-3, 0, -5), (1, 0, 0), balls) is balls[2], "The ray should return the first ball it meets.")
+expect(call("shoot", (0, -5, -3), (0, 1, 0), balls) is balls[0], "Use the direction for y and z too.")
+'''
+hint = "y and z work like x. Then: for ball in balls: if distance(x, y, z, ball) < ball.radius: return ball"

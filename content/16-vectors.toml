@@ -1,0 +1,270 @@
+world = "galaxy"
+title = "Vectors"
+summary = "The arrows that power every 3D game."
+loot = { emoji = "🏹", name = "Arrow That Is Always Late" }
+
+[[exercise]]
+id = "vector-add"
+title = "Follow the arrow"
+view = "3d"
+text = '''
+A **vector** is an arrow. It says how far to go in x, y and z. We can write it as a tuple: `(3, 0, -2)`.
+
+Adding a vector to a place gives a new place. Add x to x, y to y and z to z.
+
+**Your mission:** write `add(a, b)`. It returns a new tuple. The drone then follows the arrows.
+'''
+starter = '''
+background("space")
+drone = Ball(0, 0, 0, 0.5, "cyan")
+arrows = [(3, 0, 0), (0, 2, 0), (0, 0, -4), (-3, 1, 2)]
+
+def add(a, b):
+    return a
+
+place = (0, 0, 0)
+for arrow in arrows:
+    place = add(place, arrow)
+    Cube(place[0], place[1], place[2], 0.3, "gold")
+    drone.go_to(place[0], place[1], place[2])
+'''
+solution = '''
+background("space")
+drone = Ball(0, 0, 0, 0.5, "cyan")
+arrows = [(3, 0, 0), (0, 2, 0), (0, 0, -4), (-3, 1, 2)]
+
+def add(a, b):
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+place = (0, 0, 0)
+for arrow in arrows:
+    place = add(place, arrow)
+    Cube(place[0], place[1], place[2], 0.3, "gold")
+    drone.go_to(place[0], place[1], place[2])
+'''
+check = '''
+for a, b, good in (((1, 2, 3), (10, 20, 30), (11, 22, 33)), ((0, 0, 0), (-1, 5, 2), (-1, 5, 2))):
+    answer = call("add", a, b)
+    expect(close(answer, good), f"add({a}, {b}) should be {good}, but it returned {answer}.")
+drone = get("drone")
+expect((drone.x, drone.y, drone.z) == (0, 3, -2), "The drone should finish at (0, 3, -2).")
+'''
+hint = "return (a[0] + b[0], a[1] + b[1], a[2] + b[2])"
+
+[[exercise]]
+id = "vector-length"
+title = "How long is an arrow?"
+view = "3d"
+text = '''
+Pythagoras works in 3D too. Just add z:
+
+`length = square root of (x*x + y*y + z*z)`
+
+**Your mission:** write `length(v)`. Then write `between(a, b)`, the arrow from a to b: `b - a` for each part. The closest planet to the rocket will turn gold.
+'''
+starter = '''
+import math
+
+background("space")
+rocket = Cube(0, 0, 0, 0.6, "white")
+planets = [Ball(4, 1, 0, 0.8, "tomato"), Ball(-2, 0, 1, 0.6, "skyblue"), Ball(0, 3, -4, 1, "violet")]
+
+def length(v):
+    return 0
+
+def between(a, b):
+    return (0, 0, 0)
+
+closest = planets[0]
+for planet in planets:
+    if length(between(rocket, planet)) < length(between(rocket, closest)):
+        closest = planet
+closest.color = "gold"
+'''
+solution = '''
+import math
+
+background("space")
+rocket = Cube(0, 0, 0, 0.6, "white")
+planets = [Ball(4, 1, 0, 0.8, "tomato"), Ball(-2, 0, 1, 0.6, "skyblue"), Ball(0, 3, -4, 1, "violet")]
+
+def length(v):
+    return math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+
+def between(a, b):
+    return (b.x - a.x, b.y - a.y, b.z - a.z)
+
+closest = planets[0]
+for planet in planets:
+    if length(between(rocket, planet)) < length(between(rocket, closest)):
+        closest = planet
+closest.color = "gold"
+'''
+check = '''
+for v, good in (((3, 4, 0), 5), ((1, 2, 2), 3), ((0, 0, -7), 7)):
+    answer = call("length", v)
+    expect(close(answer, good), f"length({v}) should be {good}, but it returned {answer}.")
+rocket, planets = get("rocket"), get("planets")
+rocket.x = 1
+expect(close(call("between", rocket, planets[0]), (3, 1, 0)), "between(a, b) is b minus a: (b.x - a.x, b.y - a.y, b.z - a.z)")
+expect(planets[1].color == "gold", "The blue planet is the closest, so it should turn gold.")
+'''
+hint = "length uses math.sqrt with v[0], v[1] and v[2]. between uses b.x - a.x and so on."
+
+[[exercise]]
+id = "normalize"
+title = "Homing missile"
+view = "3d"
+text = '''
+Divide a vector by its own length and you get an arrow of **length 1**. It keeps only the direction. This is called **normalizing**.
+
+Direction times speed gives a perfect step, in any direction.
+
+**Your mission:** write `normalize(v)`. An arrow of length 0 has no direction, so return `(0, 0, 0)` for it.
+
+Fly the target with the arrow keys!
+'''
+starter = '''
+import math
+
+background("space")
+target = Ball(3, 2, 0, 0.6, "gold")
+missile = Cube(-5, -2, -3, 0.5, "tomato")
+
+def normalize(v):
+    return (0, 0, 0)
+
+def update():
+    if key("right"):
+        target.x += 0.15
+    if key("left"):
+        target.x -= 0.15
+    if key("up"):
+        target.y += 0.15
+    if key("down"):
+        target.y -= 0.15
+    direction = normalize((target.x - missile.x, target.y - missile.y, target.z - missile.z))
+    missile.x += direction[0] * 0.08
+    missile.y += direction[1] * 0.08
+    missile.z += direction[2] * 0.08
+'''
+solution = '''
+import math
+
+background("space")
+target = Ball(3, 2, 0, 0.6, "gold")
+missile = Cube(-5, -2, -3, 0.5, "tomato")
+
+def normalize(v):
+    length = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+    if length == 0:
+        return (0, 0, 0)
+    return (v[0] / length, v[1] / length, v[2] / length)
+
+def update():
+    if key("right"):
+        target.x += 0.15
+    if key("left"):
+        target.x -= 0.15
+    if key("up"):
+        target.y += 0.15
+    if key("down"):
+        target.y -= 0.15
+    direction = normalize((target.x - missile.x, target.y - missile.y, target.z - missile.z))
+    missile.x += direction[0] * 0.08
+    missile.y += direction[1] * 0.08
+    missile.z += direction[2] * 0.08
+'''
+check = '''
+for v, good in (((10, 0, 0), (1, 0, 0)), ((0, -3, 4), (0, -0.6, 0.8)), ((2, 4, 4), (1/3, 2/3, 2/3))):
+    answer = call("normalize", v)
+    expect(close(answer, good), f"normalize({v}) should be about {tuple(round(n, 2) for n in good)}, but it returned {answer}.")
+expect(tuple(call("normalize", (0, 0, 0))) == (0, 0, 0), "For (0, 0, 0), return (0, 0, 0).")
+play(200)
+expect(touching(get("missile"), get("target")), "The missile should reach the target.")
+'''
+hint = "Calculate the length first. If it is 0, return (0, 0, 0). Otherwise divide each part by it."
+
+[[exercise]]
+id = "dot-product"
+title = "Eyes in the front"
+view = "3d"
+text = '''
+The **dot product** tells how much two arrows point the same way:
+
+`a[0]*b[0] + a[1]*b[1] + a[2]*b[2]`
+
+For arrows of length 1: `1` is the same direction, `0` is sideways and `-1` is the opposite way.
+
+**Your mission:** write `dot(a, b)`. Then write `can_see(looking, to_player)`. It is `True` when the dot product is more than `0.7`. Sneak behind the guard with the arrow keys!
+'''
+starter = '''
+import math
+
+guard = Cube(0, 0, 0, 1, "tomato")
+nose = Cube(0, 0, 0.7, 0.4, "gold")
+player = Ball(4, 0, 0, 0.4, "cyan")
+looking = (0, 0, 1)
+
+def dot(a, b):
+    return 0
+
+def can_see(looking, to_player):
+    return False
+
+def update():
+    if key("right"):
+        player.x += 0.12
+    if key("left"):
+        player.x -= 0.12
+    if key("up"):
+        player.z -= 0.12
+    if key("down"):
+        player.z += 0.12
+    far = max(0.01, math.sqrt(player.x * player.x + player.z * player.z))
+    if can_see(looking, (player.x / far, 0, player.z / far)):
+        guard.color = "red"
+        guard.speech = "I see you!"
+    else:
+        guard.color = "seagreen"
+        guard.speech = "Hmm?"
+'''
+solution = '''
+import math
+
+guard = Cube(0, 0, 0, 1, "tomato")
+nose = Cube(0, 0, 0.7, 0.4, "gold")
+player = Ball(4, 0, 0, 0.4, "cyan")
+looking = (0, 0, 1)
+
+def dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+def can_see(looking, to_player):
+    return dot(looking, to_player) > 0.7
+
+def update():
+    if key("right"):
+        player.x += 0.12
+    if key("left"):
+        player.x -= 0.12
+    if key("up"):
+        player.z -= 0.12
+    if key("down"):
+        player.z += 0.12
+    far = max(0.01, math.sqrt(player.x * player.x + player.z * player.z))
+    if can_see(looking, (player.x / far, 0, player.z / far)):
+        guard.color = "red"
+        guard.speech = "I see you!"
+    else:
+        guard.color = "seagreen"
+        guard.speech = "Hmm?"
+'''
+check = '''
+for a, b, good in (((1, 2, 3), (4, 5, 6), 32), ((1, 0, 0), (0, 1, 0), 0), ((0, 0, 1), (0, 0, -1), -1)):
+    answer = call("dot", a, b)
+    expect(close(answer, good), f"dot({a}, {b}) should be {good}, but it returned {answer}.")
+for to_player, good in (((0, 0, 1), True), ((0.6, 0, 0.8), True), ((1, 0, 0), False), ((0, 0, -1), False)):
+    expect(bool(call("can_see", (0, 0, 1), to_player)) == good, f"can_see((0, 0, 1), {to_player}) should be {good}.")
+'''
+hint = "dot adds three products. can_see returns dot(looking, to_player) > 0.7"
