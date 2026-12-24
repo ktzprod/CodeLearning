@@ -5,7 +5,7 @@ This website aims to help young people learn to code without AI, with a focus on
 Learners from about 10 years old start with their first `print` in Python and finish with a 3D game of their own. They press Play and see at once what their code does. The website and all lessons are in English, French and Spanish.
 
 ![The map, with the mascot and the first chapters](docs/map.png)
-![An exercise about 3D terrain](docs/exercise-3d.png)
+![The final 3D game: a spaceship between asteroids](docs/exercise-3d.png)
 
 > **Status:** ready for a beta with invited learners. [Put the site online](docs/hosting.md) explains how, and [What is missing](#what-is-missing) what remains.
 
@@ -15,6 +15,7 @@ Learners from about 10 years old start with their first `print` in Python and fi
 - **20 chapters, 67 exercises.** Finishing a chapter unlocks the next one. The server enforces this too.
 - **Three languages.** Choose Français, English or Español on the first page, or later on the map. Python's own words stay in English, like in real programs.
 - **Code runs when you say so.** Nothing runs while you write. Press Play or Ctrl+Enter, and the page shows the printed output, the variables in memory, and a 2D or 3D stage that marks the line of code it is playing.
+- **3D like in games of today.** Soft shadows, reflections, glow and six living landscapes. `Cube(0, 0, 0, 1, "cyan", look="spaceship")` turns a cube into a model, and `ship.burst()` throws sparks. There are 17 looks, all drawn by code. Slow computers get a simpler picture by themselves.
 - **Real games.** When a program has an `update()` function, the stage runs it 30 times per second, with keyboard and touch controls.
 - **Funny progress.** A mascot grows from a Suspicious Egg to the Grand Blob of 3D, and each chapter adds strange loot to your shelf.
 - **Phones and tablets too.** Touch screens get bigger buttons, game keys and a row of the signs that Python needs.
