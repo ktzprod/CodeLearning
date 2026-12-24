@@ -92,3 +92,7 @@ def test_touching_in_2d_and_3d():
     source = "print(touching(Box(0,0,10,10), Box(9,0,10,10)), touching(Box(0,0,10,10), Box(10,0,10,10)))\n"
     source += "print(touching(Cube(0,0,0), Cube(0,0,0.9)), touching(Cube(0,0,0), Cube(0,0,2)))"
     assert run(source)["output"] == "True False\nTrue False\n"
+
+
+def test_memory_shows_short_numbers():
+    assert run("third = 1 / 3")["variables"] == [{"name": "third", "value": "0.333", "type": "float"}]

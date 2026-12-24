@@ -94,7 +94,7 @@ def _variables(namespace):
             continue
         if isinstance(value, (int, float, str, bool, list, dict, tuple, set, type(None), stage_module.Thing)):
             try:
-                text = repr(value)
+                text = repr(round(value, 3) if isinstance(value, float) else value)
             except Exception:
                 text = "?"
             shown.append({"name": name, "value": text if len(text) <= 60 else text[:59] + "…",
