@@ -21,6 +21,9 @@ export default defineConfig({
     command: `uv run --directory server uvicorn app.main:app --port ${port} --log-level warning`,
     url: `http://localhost:${port}/api/me`,
     reuseExistingServer: false,
-    env: { CODELEARNING_DB: join(tmpdir(), `codelearning-e2e-${process.pid}.db`) },
+    env: {
+      CODELEARNING_SITE: join(import.meta.dirname, 'web', 'dist-e2e'),
+      CODELEARNING_DB: join(tmpdir(), `codelearning-e2e-${process.pid}.db`),
+    },
   },
 })

@@ -61,7 +61,7 @@ On Windows, first put the project's Node.js on the path of your terminal:
 | `npm run dev` | Starts the server and the website, and reloads when you change a file (<http://localhost:5173>) |
 | `npm run build` | Checks the types and builds the website into `web/dist` |
 | `npm run test:server` | Tests the server, the Python runtime and the solution of every exercise |
-| `npm run test:e2e` | Tests the built website with Playwright. Run `npm run build` first |
+| `npm run test:e2e` | Builds the website into a folder for tests, and tests it with Playwright |
 
 Playwright needs its browser once: `npx playwright install chromium`.
 

@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from . import auth, db, progress
 from .curriculum import curriculum
 
-SITE = Path(__file__).resolve().parents[2] / "web" / "dist"
+SITE = Path(os.environ.get("CODELEARNING_SITE", Path(__file__).resolve().parents[2] / "web" / "dist")).resolve()
 COOKIE = "codelearning_session"
 SECURE_COOKIE = os.environ.get("CODELEARNING_HTTPS") == "1"
 
