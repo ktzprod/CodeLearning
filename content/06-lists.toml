@@ -1,0 +1,174 @@
+world = "village"
+title = "Lists and dictionaries"
+summary = "Keep many things together in one backpack."
+loot = { emoji = "🎒", name = "Backpack That Eats Homework" }
+
+[[exercise]]
+id = "list-basics"
+title = "Pack the backpack"
+view = "2d"
+text = '''
+A **list** holds many values, in order. Count places **from 0**.
+
+```python
+pets = ["🐶", "🐱"]
+pets.append("🐹")     # add at the end
+print(pets[0])        # 🐶
+print(len(pets))      # 3
+```
+
+**Your mission:** add a `"🔦"` to the backpack, then replace the **first** item by a `"🍎"` with `bag[0] = ...`
+'''
+starter = '''
+bag = ["🧀", "🗺️", "🪢"]
+
+# Your code here
+
+for i in range(len(bag)):
+    Sprite(bag[i], -120 + i * 80, 0, 50)
+    wait(0.3)
+'''
+solution = '''
+bag = ["🧀", "🗺️", "🪢"]
+
+# Your code here
+bag.append("🔦")
+bag[0] = "🍎"
+
+for i in range(len(bag)):
+    Sprite(bag[i], -120 + i * 80, 0, 50)
+    wait(0.3)
+'''
+check = '''
+bag = get("bag")
+expect("🔦" in bag, "Add the torch 🔦 with bag.append().")
+expect(bag[0] == "🍎", f"The first item is {bag[0]}. It should be 🍎")
+expect(len(bag) == 4, f"There should be 4 items in the bag, not {len(bag)}.")
+expect(bag[-1] == "🔦", "append() puts the torch at the end.")
+'''
+hint = "bag.append(\"🔦\") and then bag[0] = \"🍎\""
+
+[[exercise]]
+id = "loop-list"
+title = "Treasure count"
+view = "2d"
+text = '''
+A `for` loop can visit every item of a list:
+
+```python
+for pet in pets:
+    print(pet)
+```
+
+**Your mission:** add up all the gems. Start with `total = 0`, and add each number inside the loop.
+'''
+starter = '''
+gems = [5, 12, 3, 20]
+total = 0
+
+for amount in gems:
+    print(amount)
+
+Label(f"💎 {total}", 0, 0, 40)
+'''
+solution = '''
+gems = [5, 12, 3, 20]
+total = 0
+
+for amount in gems:
+    print(amount)
+    total += amount
+
+Label(f"💎 {total}", 0, 0, 40)
+'''
+check = '''
+expect(get("total") == 40, f"total is {get('total')}, but 5 + 12 + 3 + 20 makes 40.")
+rerun(gems=[1, 1, 1])
+expect(get("total") == 3, "Use the loop to add, so that it works with any list.")
+'''
+hint = "Inside the loop, write total += amount"
+
+[[exercise]]
+id = "find-best"
+title = "High score"
+view = "2d"
+text = '''
+How does a game find the best score? It remembers the **best so far**, and compares it with each score.
+
+**Your mission:** write `best_score(scores)`. It returns the biggest number of the list, **without** using `max`.
+'''
+starter = '''
+def best_score(scores):
+    best = scores[0]
+    # Look at every score. Is it better than best?
+    return best
+
+trophy = Sprite("🏆", 0, 0, 90)
+trophy.say(best_score([120, 340, 90, 280]))
+'''
+solution = '''
+def best_score(scores):
+    best = scores[0]
+    # Look at every score. Is it better than best?
+    for score in scores:
+        if score > best:
+            best = score
+    return best
+
+trophy = Sprite("🏆", 0, 0, 90)
+trophy.say(best_score([120, 340, 90, 280]))
+'''
+check = '''
+expect("max(" not in me.source, "Try it without max. You can do it!")
+for scores in ([120, 340, 90, 280], [1, 2, 3], [9, 2, 3], [-5, -2, -9]):
+    answer = call("best_score", list(scores))
+    expect(answer == max(scores), f"For {scores} the best is {max(scores)}, but you returned {answer}.")
+'''
+hint = "Loop over scores. If score > best, then best = score."
+
+[[exercise]]
+id = "dictionaries"
+title = "The potion shop"
+view = "2d"
+text = '''
+A **dictionary** finds a value by its **key**, like a word in a real dictionary.
+
+```python
+ages = {"Mia": 10, "Tom": 12}
+print(ages["Mia"])     # 10
+ages["Zoe"] = 11       # add a new one
+```
+
+`"Tom" in ages` tells you whether the key exists.
+
+**Your mission:** write `price(potion)`. It returns the price from `shop`, or `0` if the shop does not sell that potion.
+'''
+starter = '''
+shop = {"health": 50, "speed": 80, "invisible": 200}
+
+def price(potion):
+    return shop["health"]
+
+wizard = Sprite("🧙", 0, 0, 80)
+wizard.say(f"Speed costs {price('speed')}")
+wizard.say(f"Burps cost {price('burps')}")
+'''
+solution = '''
+shop = {"health": 50, "speed": 80, "invisible": 200}
+
+def price(potion):
+    if potion in shop:
+        return shop[potion]
+    return 0
+
+wizard = Sprite("🧙", 0, 0, 80)
+wizard.say(f"Speed costs {price('speed')}")
+wizard.say(f"Burps cost {price('burps')}")
+'''
+check = '''
+get("shop")["test"] = 7
+for potion, good in (("health", 50), ("speed", 80), ("invisible", 200), ("test", 7), ("burps", 0)):
+    answer = call("price", potion)
+    expect(answer == good, f"price({potion!r}) should be {good}, but it returned {answer}.")
+'''
+hint = "if potion in shop: return shop[potion]. After the if, return 0."

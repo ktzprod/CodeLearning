@@ -1,0 +1,195 @@
+world = "village"
+title = "Decisions, decisions"
+summary = "Teach your program to choose with if and else."
+loot = { emoji = "🪙", name = "A Coin With Three Sides" }
+
+[[exercise]]
+id = "first-if"
+title = "The bouncer"
+view = "2d"
+text = '''
+`if` runs some lines only when something is true.
+
+```python
+if age > 9:
+    print("Welcome!")
+```
+
+Notice the colon `:` and the **4 spaces** at the start of the next line. The spaces show what belongs to the `if`.
+
+Compare with `>`, `<`, `>=` (at least), `<=`, `==` (equal) and `!=` (different).
+
+**Your mission:** open the door (`door.hide()`) only if `coins` is at least 5.
+'''
+starter = '''
+coins = 7
+door = Sprite("🚪", 0, 0, 90)
+wait(1)
+
+'''
+solution = '''
+coins = 7
+door = Sprite("🚪", 0, 0, 90)
+wait(1)
+
+if coins >= 5:
+    door.hide()
+'''
+check = '''
+expect(uses("if"), "Use an if to decide.")
+expect(not get("door").visible, "With 7 coins the door should open.")
+rerun(coins=5)
+expect(not get("door").visible, "Exactly 5 coins is enough too. Use >=")
+rerun(coins=4)
+expect(get("door").visible, "With only 4 coins the door must stay closed.")
+'''
+hint = "if coins >= 5: and then door.hide() with 4 spaces in front."
+
+[[exercise]]
+id = "if-else"
+title = "Day or night"
+view = "2d"
+text = '''
+`else` means *"in all other cases"*.
+
+```python
+if rain:
+    print("Umbrella!")
+else:
+    print("Sunglasses!")
+```
+
+A variable can hold `True` or `False`. These are called **booleans**.
+
+**Your mission:** if `sleeping` is true, use `background("night")` and make the owl say `Zzz`. Otherwise use `background("day")` and make it say `Hoot!`
+'''
+starter = '''
+sleeping = True
+owl = Sprite("🦉", 0, 0, 80)
+
+if sleeping:
+    background("night")
+    owl.say("Zzz")
+'''
+solution = '''
+sleeping = True
+owl = Sprite("🦉", 0, 0, 80)
+
+if sleeping:
+    background("night")
+    owl.say("Zzz")
+else:
+    background("day")
+    owl.say("Hoot!")
+'''
+check = '''
+expect(uses("else"), "Add an else for when the owl is awake.")
+expect(stage.scenery == "night" and "Zzz" in said(), "When sleeping is True: night and Zzz.")
+rerun(sleeping=False)
+expect(stage.scenery == "day", "When sleeping is False, the background should be day.")
+expect("Hoot!" in said() and "Zzz" not in said(), "When sleeping is False, the owl should only say Hoot!")
+'''
+hint = "else: goes at the very start of the line, under the if."
+
+[[exercise]]
+id = "elif"
+title = "Medal machine"
+view = "2d"
+text = '''
+`elif` tries another question when the first answer was no. Python stops at the **first** one that is true.
+
+```python
+if speed > 100:
+    print("Rocket")
+elif speed > 50:
+    print("Car")
+else:
+    print("Snail")
+```
+
+**Your mission:** set `medal` to `"🥇"` for 90 points or more, `"🥈"` for 50 or more, and `"🥔"` for anything less.
+'''
+starter = '''
+points = 72
+medal = "❓"
+
+if points >= 90:
+    medal = "🥇"
+
+Sprite(medal, 0, 0, 100)
+'''
+solution = '''
+points = 72
+medal = "❓"
+
+if points >= 90:
+    medal = "🥇"
+elif points >= 50:
+    medal = "🥈"
+else:
+    medal = "🥔"
+
+Sprite(medal, 0, 0, 100)
+'''
+check = '''
+for points, medal in ((95, "🥇"), (90, "🥇"), (72, "🥈"), (50, "🥈"), (49, "🥔"), (0, "🥔")):
+    rerun(points=points)
+    expect(get("medal") == medal, f"{points} points should win {medal}, but the machine gave {get('medal')}")
+'''
+hint = "Add elif points >= 50: and then else:, each with a medal line under it."
+
+[[exercise]]
+id = "and-or"
+title = "The picky dragon"
+view = "2d"
+text = '''
+Join questions together:
+
+- `and`: **both** must be true
+- `or`: **one** is enough
+- `not`: flips true and false
+
+```python
+if hungry and not tired:
+    print("Let's cook")
+```
+
+**Your mission:** the dragon lets you pass if you have the key **and** you are not smelly. Set `can_pass` to `True` in that case only.
+'''
+starter = '''
+has_key = True
+smelly = False
+can_pass = False
+
+dragon = Sprite("🐉", 0, 0, 90)
+
+if has_key:
+    can_pass = True
+
+if can_pass:
+    dragon.say("You may pass")
+else:
+    dragon.say("Go away!")
+'''
+solution = '''
+has_key = True
+smelly = False
+can_pass = False
+
+dragon = Sprite("🐉", 0, 0, 90)
+
+if has_key and not smelly:
+    can_pass = True
+
+if can_pass:
+    dragon.say("You may pass")
+else:
+    dragon.say("Go away!")
+'''
+check = '''
+for has_key, smelly in ((True, False), (True, True), (False, False), (False, True)):
+    rerun(has_key=has_key, smelly=smelly)
+    good = has_key and not smelly
+    expect(get("can_pass") == good, f"With has_key = {has_key} and smelly = {smelly}, can_pass should be {good}.")
+'''
+hint = "if has_key and not smelly:"

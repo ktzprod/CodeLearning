@@ -1,0 +1,144 @@
+world = "village"
+title = "Functions"
+summary = "Invent your own commands."
+loot = { emoji = "🥄", name = "Spoon of Destiny" }
+
+[[exercise]]
+id = "first-function"
+title = "Teach a trick"
+view = "2d"
+text = '''
+A **function** is a new command that you invent. `def` creates it, and brackets run it.
+
+```python
+def cheer():
+    print("Hip hip")
+    print("Hooray!")
+
+cheer()
+cheer()
+```
+
+**Your mission:** write a function `jump` that moves the frog up by 60, then down by 60. Then jump **3 times**.
+'''
+starter = '''
+frog = Sprite("🐸", 0, -50, 60)
+
+def jump():
+    frog.move(0, 60)
+
+jump()
+'''
+solution = '''
+frog = Sprite("🐸", 0, -50, 60)
+
+def jump():
+    frog.move(0, 60)
+    frog.move(0, -60)
+
+jump()
+jump()
+jump()
+'''
+check = '''
+heights = [f["things"][0]["y"] for f in me.frames]
+expect(get("frog").y == -50, "The frog should land where it started: up 60, then down 60.")
+expect(heights.count(10) == 3, f"The frog jumped {heights.count(10)} times instead of 3.")
+before = len(stage.frames)
+call("jump")
+expect(get("frog").y == -50, "jump() must go up and come back down.")
+'''
+hint = "Add frog.move(0, -60) inside the function, then write jump() three times."
+
+[[exercise]]
+id = "parameters"
+title = "House builder"
+view = "2d"
+text = '''
+A function can receive values. They are called **parameters**.
+
+```python
+def greet(name):
+    print(f"Hello {name}")
+
+greet("Mia")
+greet("Tom")
+```
+
+`Box(x, y, width, height, color)` draws a rectangle.
+
+**Your mission:** `house` always builds in the same place. Make it use its parameters `x` and `color`, to get a colourful street.
+'''
+starter = '''
+def house(x, color):
+    Box(0, 0, 60, 60, "tomato")
+    Sprite("🚪", 0, -15, 25)
+
+house(-120, "tomato")
+house(0, "gold")
+house(120, "skyblue")
+'''
+solution = '''
+def house(x, color):
+    Box(x, 0, 60, 60, color)
+    Sprite("🚪", x, -15, 25)
+
+house(-120, "tomato")
+house(0, "gold")
+house(120, "skyblue")
+'''
+check = '''
+before = len(things("box"))
+call("house", 33, "pink")
+boxes = things("box")
+expect(len(boxes) > before, "house() should draw a Box.")
+expect(boxes[-1].x == 33, "Use the parameter x for the place of the Box.")
+expect(boxes[-1].color == "pink", "Use the parameter color for the Box.")
+expect(all(s.x == b.x for s, b in zip(things("sprite"), boxes)), "Every house needs its own door. Use x for the door too.")
+expect(len({b.x for b in boxes}) >= 4, "Keep three houses in your street.")
+'''
+hint = "Replace the first number of Box and of Sprite with x, and \"tomato\" with color."
+
+[[exercise]]
+id = "return-values"
+title = "Damage calculator"
+view = "2d"
+text = '''
+`return` gives an answer back to whoever called the function.
+
+```python
+def double(n):
+    return n * 2
+
+print(double(21))    # 42
+```
+
+**Your mission:** write `damage(attack, shield)`. It returns `attack - shield`, but **never less than 0**.
+'''
+starter = '''
+def damage(attack, shield):
+    return 0
+
+knight = Sprite("🤺", -60, 0, 70)
+monster = Sprite("👹", 60, 0, 70)
+monster.say(f"Ouch! -{damage(30, 12)}")
+monster.say(f"Ha! -{damage(5, 12)}")
+'''
+solution = '''
+def damage(attack, shield):
+    result = attack - shield
+    if result < 0:
+        return 0
+    return result
+
+knight = Sprite("🤺", -60, 0, 70)
+monster = Sprite("👹", 60, 0, 70)
+monster.say(f"Ouch! -{damage(30, 12)}")
+monster.say(f"Ha! -{damage(5, 12)}")
+'''
+check = '''
+for attack, shield, good in ((30, 12, 18), (100, 1, 99), (5, 12, 0), (7, 7, 0)):
+    answer = call("damage", attack, shield)
+    expect(answer == good, f"damage({attack}, {shield}) should be {good}, but it returned {answer}.")
+'''
+hint = "Store attack - shield in a variable. If it is less than 0, return 0. Otherwise return it."

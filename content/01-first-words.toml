@@ -1,0 +1,128 @@
+world = "village"
+title = "First words"
+summary = "Tell the computer what to do, one line at a time."
+loot = { emoji = "🧦", name = "The Lucky Left Sock" }
+
+[[exercise]]
+id = "hello"
+title = "Say hello"
+view = "2d"
+text = '''
+A program is a list of orders. Python reads them **from top to bottom**.
+
+`print` writes words in the output window. Words go between quotes:
+
+```python
+print("I like pizza")
+```
+
+**Your mission:** make Python print `Hello, world!`
+'''
+starter = '''
+print("...")
+'''
+solution = '''
+print("Hello, world!")
+'''
+check = '''
+expect(me.lines, "Nothing was printed. Use print() with words between quotes.")
+expect(me.lines[0].lower().replace(",", "").rstrip("!. ") == "hello world", "Print exactly: Hello, world!")
+'''
+hint = "Replace the three dots, and keep the quotes around the words."
+
+[[exercise]]
+id = "fox-talks"
+title = "A fox on stage"
+view = "2d"
+text = '''
+Look at the stage. `Sprite` puts an emoji there, and the name before the `=` lets you give it orders.
+
+```python
+fox = Sprite("🦊")
+fox.say("Hi!")
+```
+
+The dot means *"hey fox, do this"*.
+
+**Your mission:** make the fox say two different things, one after the other.
+'''
+starter = '''
+fox = Sprite("🦊")
+fox.say("Hi!")
+'''
+solution = '''
+fox = Sprite("🦊")
+fox.say("Hi!")
+fox.say("I am a coding fox!")
+'''
+check = '''
+expect(things("sprite"), "The fox has left! Keep the line with Sprite.")
+expect(len(said()) >= 2, "The fox needs to say two different things.")
+'''
+hint = "Copy the line with fox.say, paste it below and change the words."
+
+[[exercise]]
+id = "fox-walk"
+title = "Fetch the pizza"
+view = "2d"
+text = '''
+`move` needs two numbers: how far to go **right**, then how far to go **up**.
+
+```python
+fox.move(50, 0)    # 50 to the right
+fox.move(0, -30)   # 30 down
+```
+
+Words after a `#` are a **comment**. Python skips them. They are notes for humans.
+
+**Your mission:** the pizza is 100 to the right and 80 up. Bring the fox to it.
+'''
+starter = '''
+pizza = Sprite("🍕", 100, 80)
+fox = Sprite("🦊", 0, 0)
+
+# Move the fox to the pizza
+fox.move(50, 0)
+'''
+solution = '''
+pizza = Sprite("🍕", 100, 80)
+fox = Sprite("🦊", 0, 0)
+
+# Move the fox to the pizza
+fox.move(100, 0)
+fox.move(0, 80)
+'''
+check = '''
+fox, pizza = get("fox"), get("pizza")
+expect((pizza.x, pizza.y) == (100, 80), "No cheating! The pizza must stay at 100, 80.")
+expect(len(me.frames) > 1, "The fox did not move. Use fox.move().")
+expect(touching(fox, pizza), f"The fox stopped at {fox.x}, {fox.y}. The pizza is at 100, 80.")
+'''
+hint = "One move can go right by 100, and another can go up by 80."
+
+[[exercise]]
+id = "bug-hunt"
+title = "Squash the bugs"
+view = "2d"
+text = '''
+A mistake in a program is called a **bug**. Everybody makes them, every day. Python tells you the line where it got lost.
+
+**Your mission:** this program has **three bugs**. Read the red message, fix one bug, then look at the next message.
+'''
+starter = '''
+bug = Sprite("🐛", -100, 0
+bug.move(100, 0)
+bug.say("You found me!)
+Print("Bug squashed")
+'''
+solution = '''
+bug = Sprite("🐛", -100, 0)
+bug.move(100, 0)
+bug.say("You found me!")
+print("Bug squashed")
+'''
+check = '''
+expect(said(), "The bug should still say something.")
+expect(me.lines, "The last line should print something.")
+'''
+hint = "Look for a missing bracket, a missing quote, and a capital letter that should be small."

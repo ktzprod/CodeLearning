@@ -1,0 +1,194 @@
+world = "village"
+title = "Classes"
+summary = "Design your own kinds of characters."
+loot = { emoji = "🧬", name = "DNA of a Rubber Duck" }
+
+[[exercise]]
+id = "first-class"
+title = "Monster blueprint"
+view = "2d"
+text = '''
+A **class** is a blueprint. From one blueprint you can build many **objects**.
+
+```python
+class Robot:
+    def __init__(self, name):
+        self.name = name
+
+bob = Robot("Bob")
+print(bob.name)
+```
+
+`__init__` runs when an object is built. `self` means *"this very object"*.
+
+**Your mission:** give every `Monster` a `name` **and** a `health`.
+'''
+starter = '''
+class Monster:
+    def __init__(self, name, health):
+        self.name = name
+
+slime = Monster("Slime", 20)
+ogre = Monster("Ogre", 95)
+
+Label(slime.name, -80, 0)
+Label(ogre.name, 80, 0)
+'''
+solution = '''
+class Monster:
+    def __init__(self, name, health):
+        self.name = name
+        self.health = health
+
+slime = Monster("Slime", 20)
+ogre = Monster("Ogre", 95)
+
+Label(slime.name, -80, 0)
+Label(ogre.name, 80, 0)
+'''
+check = '''
+m = call("Monster", "Test", 42)
+expect(getattr(m, "name", None) == "Test", "Store the name in self.name")
+expect(getattr(m, "health", None) == 42, "Store the health in self.health, just like the name.")
+'''
+hint = "Add self.health = health under self.name = name"
+
+[[exercise]]
+id = "methods"
+title = "Ouch!"
+view = "2d"
+text = '''
+A function inside a class is a **method**. Its first parameter is always `self`.
+
+```python
+class Dog:
+    def __init__(self):
+        self.energy = 10
+
+    def run(self, minutes):
+        self.energy -= minutes
+```
+
+**Your mission:** write the method `hit(damage)`. It lowers `self.health`, but health never goes below 0. Also write `is_alive()`, which returns `True` while health is above 0.
+'''
+starter = '''
+class Monster:
+    def __init__(self, name, health):
+        self.name = name
+        self.health = health
+        self.body = Sprite("👹", 0, 0, 80)
+
+    def hit(self, damage):
+        self.body.say("That tickles")
+
+    def is_alive(self):
+        return True
+
+ogre = Monster("Ogre", 50)
+ogre.hit(30)
+ogre.hit(30)
+if not ogre.is_alive():
+    ogre.body.say("I need a nap")
+'''
+solution = '''
+class Monster:
+    def __init__(self, name, health):
+        self.name = name
+        self.health = health
+        self.body = Sprite("👹", 0, 0, 80)
+
+    def hit(self, damage):
+        self.health -= damage
+        if self.health < 0:
+            self.health = 0
+        self.body.say(f"Ouch! {self.health} left")
+
+    def is_alive(self):
+        return self.health > 0
+
+ogre = Monster("Ogre", 50)
+ogre.hit(30)
+ogre.hit(30)
+if not ogre.is_alive():
+    ogre.body.say("I need a nap")
+'''
+check = '''
+m = call("Monster", "Test", 50)
+m.hit(20)
+expect(m.health == 30, f"After 50 health and a hit of 20, health should be 30, not {m.health}.")
+expect(m.is_alive() is True, "With 30 health left, is_alive() should return True.")
+m.hit(99)
+expect(m.health == 0, f"Health must stop at 0, but it is {m.health}.")
+expect(m.is_alive() is False, "With 0 health, is_alive() should return False.")
+'''
+hint = "self.health -= damage, then an if to stop at 0. is_alive can return self.health > 0"
+
+[[exercise]]
+id = "inheritance"
+title = "The boss"
+view = "2d"
+text = '''
+A class can **inherit** from another. It gets everything for free, and changes only what is different.
+
+```python
+class Bird:
+    def talk(self):
+        return "Tweet"
+
+class Parrot(Bird):
+    def talk(self):
+        return "Pretty bird!"
+```
+
+**Your mission:** create a class `Boss` that inherits from `Enemy`. Its `attack()` returns `50`, and its `walk` stays the same.
+'''
+starter = '''
+class Enemy:
+    def __init__(self, picture, x):
+        self.body = Sprite(picture, x, 0, 60)
+
+    def walk(self):
+        self.body.move(-40, 0)
+
+    def attack(self):
+        return 10
+
+# Create the class Boss here
+
+bat = Enemy("🦇", 0)
+bat.walk()
+print(bat.attack())
+'''
+solution = '''
+class Enemy:
+    def __init__(self, picture, x):
+        self.body = Sprite(picture, x, 0, 60)
+
+    def walk(self):
+        self.body.move(-40, 0)
+
+    def attack(self):
+        return 10
+
+# Create the class Boss here
+class Boss(Enemy):
+    def attack(self):
+        return 50
+
+bat = Enemy("🦇", 0)
+bat.walk()
+print(bat.attack())
+
+boss = Boss("🐲", 120)
+boss.walk()
+print(boss.attack())
+'''
+check = '''
+Boss, Enemy = get("Boss"), get("Enemy")
+expect(isinstance(Boss, type) and issubclass(Boss, Enemy), "Write class Boss(Enemy): so that it inherits.")
+expect("walk" not in vars(Boss), "Boss gets walk for free. You don't need to write it again.")
+b = Boss("🐲", 0)
+expect(b.attack() == 50, f"The boss's attack() should return 50, not {b.attack()}.")
+expect(Enemy("🦇", 0).attack() == 10, "Normal enemies should still attack with 10.")
+'''
+hint = "class Boss(Enemy): then a method attack(self) that returns 50"

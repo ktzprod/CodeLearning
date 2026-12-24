@@ -1,0 +1,160 @@
+world = "village"
+title = "Memory boxes"
+summary = "Use variables to remember numbers and words."
+loot = { emoji = "📦", name = "A Box Containing a Smaller Box" }
+
+[[exercise]]
+id = "first-variable"
+title = "Name your hero"
+view = "2d"
+text = '''
+A **variable** is a box with a name on it. `=` puts something in the box.
+
+```python
+pet = "Rex"
+print(pet)      # prints Rex
+```
+
+There are no quotes around `pet` in `print(pet)`, because we want what is *in the box*.
+
+**Your mission:** put your hero's name in the variable `name`, then make the hero say it by using the variable.
+'''
+starter = '''
+name = ""
+hero = Sprite("🦸")
+hero.say("???")
+'''
+solution = '''
+name = "Captain Noodle"
+hero = Sprite("🦸")
+hero.say(name)
+'''
+check = '''
+expect(get("name") != "", "Write a name between the quotes.")
+rerun(name="Zork")
+expect("Zork" in said(), "Make the hero say the variable: hero.say(name), without quotes.")
+'''
+hint = "Inside the brackets of say, write name without quotes."
+
+[[exercise]]
+id = "coin-maths"
+title = "Coin maths"
+view = "2d"
+text = '''
+Python is a great calculator: `+` adds, `-` subtracts, `*` multiplies and `/` divides.
+
+```python
+legs = 4
+spider = legs * 2
+```
+
+**Your mission:** each chest holds 25 coins and you found 4 chests. A dragon then takes 10 coins. Calculate `total` **using the variables**.
+'''
+starter = '''
+chests = 4
+coins_per_chest = 25
+stolen = 10
+
+total = 0
+
+print(total)
+Label(total, 0, 0, 50, "gold")
+'''
+solution = '''
+chests = 4
+coins_per_chest = 25
+stolen = 10
+
+total = chests * coins_per_chest - stolen
+
+print(total)
+Label(total, 0, 0, 50, "gold")
+'''
+check = '''
+expect(get("total") == 90, f"total is {get('total')}, but the answer is different. Multiply first, then subtract.")
+rerun(chests=10)
+expect(get("total") == 240, "Use the variables in your calculation, so it still works with 10 chests.")
+'''
+hint = "Multiply chests by coins_per_chest, then subtract stolen."
+
+[[exercise]]
+id = "f-strings"
+title = "Fill in the blanks"
+view = "2d"
+text = '''
+Put an `f` before the quotes and Python fills in everything between `{ }`.
+
+```python
+age = 10
+print(f"I am {age} years old")
+```
+
+**Your mission:** make the robot say `I have 3 lives and 50 points` using both variables.
+'''
+starter = '''
+lives = 3
+points = 50
+robot = Sprite("🤖")
+robot.say("I have ? lives and ? points")
+'''
+solution = '''
+lives = 3
+points = 50
+robot = Sprite("🤖")
+robot.say(f"I have {lives} lives and {points} points")
+'''
+check = '''
+expect("I have 3 lives and 50 points" in said(), "The robot should say: I have 3 lives and 50 points")
+rerun(lives=8, points=77)
+expect("I have 8 lives and 77 points" in said(), "Use {lives} and {points}, with an f before the quotes.")
+'''
+hint = "Start with f\" and replace each question mark with a variable name between { and }."
+
+[[exercise]]
+id = "change-variable"
+title = "Power up!"
+view = "2d"
+text = '''
+A variable can change. `+=` adds to what is already in the box.
+
+```python
+score = 10
+score += 5     # now 15
+```
+
+Things on stage have variables too, such as `size`, `x` and `y`:
+
+```python
+cat.size += 20
+```
+
+**Your mission:** the mushroom doubles the dino's size and adds 100 to `power`. Then use `wait(1)` so we can admire it.
+'''
+starter = '''
+power = 20
+dino = Sprite("🦖", 0, 0, 50)
+wait(1)
+
+# Double dino.size and add 100 to power
+
+print(power)
+'''
+solution = '''
+power = 20
+dino = Sprite("🦖", 0, 0, 50)
+wait(1)
+
+# Double dino.size and add 100 to power
+dino.size = dino.size * 2
+power += 100
+wait(1)
+
+print(power)
+'''
+check = '''
+expect(get("dino").size == 100, f"The dino's size is {get('dino').size}. It should be double 50.")
+expect(get("power") == 120, f"power is {get('power')}. It should be 20 plus 100.")
+rerun(power=1)
+expect(get("power") == 101, "Add 100 to power with +=")
+'''
+hint = "dino.size *= 2 multiplies the size by 2."

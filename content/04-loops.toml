@@ -1,0 +1,161 @@
+world = "village"
+title = "Loops"
+summary = "Let the computer repeat the boring parts."
+loot = { emoji = "🥨", name = "The Endless Pretzel" }
+
+[[exercise]]
+id = "for-range"
+title = "Ten little steps"
+view = "2d"
+text = '''
+A `for` loop repeats the lines that belong to it.
+
+```python
+for i in range(3):
+    print("Boing")
+```
+
+This prints *Boing* 3 times.
+
+**Your mission:** the snail needs **10 moves** of 30 to reach the finish flag. Use a loop, not ten lines!
+'''
+starter = '''
+flag = Sprite("🏁", 150, 0)
+snail = Sprite("🐌", -150, 0)
+
+snail.move(30, 0)
+'''
+solution = '''
+flag = Sprite("🏁", 150, 0)
+snail = Sprite("🐌", -150, 0)
+
+for i in range(10):
+    snail.move(30, 0)
+'''
+check = '''
+expect(uses("for"), "Use a for loop.")
+expect(get("snail").x == 150, f"The snail stopped at {get('snail').x}. The flag is at 150.")
+expect(me.source.count("move") <= 2, "One move inside the loop is enough.")
+'''
+hint = "Write for i in range(10): above the move, and put 4 spaces before the move."
+
+[[exercise]]
+id = "loop-counter"
+title = "Plant a garden"
+view = "2d"
+text = '''
+The variable of the loop counts for you, **starting at 0**.
+
+```python
+for i in range(4):
+    print(i)       # 0, 1, 2, 3
+```
+
+You can use it to calculate a position.
+
+**Your mission:** plant **7 flowers** in a row, with 50 between them. The first is at x = -150, the next at -100, and so on.
+'''
+starter = '''
+for i in range(7):
+    Sprite("🌻", -150, 0)
+    wait(0.2)
+'''
+solution = '''
+for i in range(7):
+    Sprite("🌻", -150 + i * 50, 0)
+    wait(0.2)
+'''
+check = '''
+places = sorted(t.x for t in things("sprite"))
+expect(len(places) == 7, f"I count {len(places)} flowers instead of 7.")
+expect(len(set(places)) == 7, "The flowers are on top of each other! Use i to calculate x.")
+expect(places == [-150, -100, -50, 0, 50, 100, 150], f"The flowers are at {places}.")
+'''
+hint = "Flower number i stands at -150 + i * 50."
+
+[[exercise]]
+id = "while-loop"
+title = "Rocket launch"
+view = "2d"
+text = '''
+A `while` loop repeats **as long as** something is true.
+
+```python
+energy = 3
+while energy > 0:
+    print("Dance!")
+    energy -= 1
+```
+
+Something must change inside the loop, or it never ends. Don't worry: if that happens, we stop it for you.
+
+**Your mission:** print the countdown 5, 4, 3, 2, 1 and then `Lift off!`
+'''
+starter = '''
+rocket = Sprite("🚀", 0, -100, 60)
+count = 5
+
+while count > 0:
+    print("tick")
+    wait(0.3)
+    count = 0
+
+print("Lift off!")
+rocket.move(0, 300)
+'''
+solution = '''
+rocket = Sprite("🚀", 0, -100, 60)
+count = 5
+
+while count > 0:
+    print(count)
+    wait(0.3)
+    count -= 1
+
+print("Lift off!")
+rocket.move(0, 300)
+'''
+check = '''
+expect(uses("while"), "Use a while loop.")
+expect(me.lines == ["5", "4", "3", "2", "1", "Lift off!"], "The output should be 5, 4, 3, 2, 1 and Lift off!, one per line.")
+rerun(count=2)
+expect(me.lines == ["2", "1", "Lift off!"], "Print the variable count, and make it 1 smaller each time.")
+'''
+hint = "Print count, and change the last line of the loop to count -= 1."
+
+[[exercise]]
+id = "nested-loops"
+title = "Space invaders"
+view = "2d"
+text = '''
+A loop can live **inside** another loop. For each row, the inner loop makes every column.
+
+```python
+for row in range(2):
+    for column in range(3):
+        print(row, column)
+```
+
+**Your mission:** build an army of **4 rows** and **6 columns** of aliens. Leave 50 between columns and 40 between rows.
+'''
+starter = '''
+background("space")
+
+for column in range(6):
+    Sprite("👾", -125 + column * 50, 100, 30)
+'''
+solution = '''
+background("space")
+
+for row in range(4):
+    for column in range(6):
+        Sprite("👾", -125 + column * 50, 100 - row * 40, 30)
+'''
+check = '''
+places = {(t.x, t.y) for t in things("sprite")}
+expect(len(places) == 24, f"I see {len(places)} aliens in different places. We need 4 x 6 = 24.")
+xs, ys = sorted({x for x, y in places}), sorted({y for x, y in places})
+expect(len(xs) == 6 and len(ys) == 4, "There should be 6 columns and 4 rows.")
+expect(ys[1] - ys[0] == 40, "Leave 40 between the rows.")
+'''
+hint = "Put for row in range(4): around your loop, and use 100 - row * 40 for y."
