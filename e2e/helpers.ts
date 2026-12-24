@@ -33,7 +33,12 @@ export class Player {
   }
 
   async write(code: string) {
-    await this.page.getByRole('textbox', { name: 'Python code' }).fill(code)
+    const editor = this.page.getByRole('textbox', { name: 'Python code' })
+    // The editor listens to Android keyboards in another way, which fill() does not imitate.
+    if (await this.page.evaluate(() => navigator.userAgent.includes('Android'))) {
+      await editor.press('Control+A')
+      await this.page.keyboard.insertText(code)
+    } else await editor.fill(code)
   }
 
   /** Write a program and press Play. Without code, play what is there. */

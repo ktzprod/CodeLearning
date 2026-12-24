@@ -1,5 +1,5 @@
 # Installs everything the project needs without touching the system Node.js.
-#   -Tests   also downloads the Chromium build that Playwright uses
+#   -Tests   also downloads the browsers that Playwright uses
 param([switch]$Tests)
 
 $ErrorActionPreference = 'Stop'
@@ -46,7 +46,7 @@ try {
         Assert-Success 'uv sync'
     }
     if ($Tests) {
-        npx playwright install chromium
+        npx playwright install chromium firefox webkit
         Assert-Success 'Playwright browser install'
     }
 } finally {

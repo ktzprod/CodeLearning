@@ -85,7 +85,8 @@ test('the 3D stage draws the world and turns when dragged', async ({ page, playe
     const picture = (await stage.screenshot()).toString('base64')
     return page.evaluate(async (data) => {
       const image = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0))]))
-      const c = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+      const c = canvas.getContext('2d')!
       c.drawImage(image, 0, 0)
       const { data: pixels } = c.getImageData(0, 0, image.width, image.height)
       let count = 0
