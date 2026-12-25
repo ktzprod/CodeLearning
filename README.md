@@ -51,6 +51,14 @@ npm start
 
 Then open <http://localhost:8000>.
 
+**On your phone.** Connect it to the same network as the computer, and start the site like this. It shows the address to open. Everyone on that network can then open the site, so use it at home and not on a public network.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File start.ps1 -Phone
+```
+
+On macOS and Linux, use `UVICORN_HOST=0.0.0.0 npm start` and the address of your computer.
+
 ## Work on it
 
 On Windows, first put the project's Node.js on the path of your terminal:
