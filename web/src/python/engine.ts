@@ -6,9 +6,11 @@ export class TooSlowError extends Error {}
 export class RestartedError extends Error {}
 
 type Waiting = { resolve: (json: string) => void; reject: (error: Error) => void; timer?: number }
-type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never
+type WithoutId<T> = T extends { id: number } ? Omit<T, 'id'> : never
 
 const LIMIT = 4000
+/** Which Python this browser can run. Found out once for each visit. */
+let needsOld = false
 
 /** Talks to Python in a worker, and replaces the worker when a program never ends. */
 export class PythonEngine {
@@ -38,10 +40,20 @@ export class PythonEngine {
   }
 
   private boot() {
+    this.ready = this.start(needsOld).catch(async (reason: Error) => {
+      if (needsOld || this.closed) throw reason
+      this.worker.terminate()
+      await this.start(true).catch(() => { throw reason })
+      needsOld = true
+    })
+    this.ready.catch(() => {}) // reported to whoever calls run()
+  }
+
+  private start(old: boolean) {
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
     this.worker = worker
-    this.ready = new Promise((resolve, reject) => {
-      worker.onerror = () => reject(new Error('Python could not start.'))
+    return new Promise<void>((resolve, reject) => {
+      worker.onerror = (event) => reject(new Error(event.message || 'The worker could not start.'))
       worker.onmessage = ({ data }: MessageEvent<Reply>) => {
         if ('ready' in data) resolve()
         else if ('failed' in data) reject(new Error(data.failed))
@@ -52,8 +64,8 @@ export class PythonEngine {
           waiting?.resolve(data.result)
         }
       }
+      worker.postMessage({ kind: 'start', old } satisfies Request)
     })
-    this.ready.catch(() => {}) // reported to whoever calls run()
   }
 
   private async ask<T>(request: WithoutId<Request>): Promise<T> {

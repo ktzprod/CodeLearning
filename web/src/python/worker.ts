@@ -13,10 +13,33 @@ type PythonModule = {
 
 const reply = (message: Reply) => self.postMessage(message)
 
-async function start(): Promise<PythonModule> {
-  const base = new URL('/pyodide/', self.location.origin).href
+/** Pyodide only whispers when a browser cannot run it, and then waits forever. */
+function noticeFailure() {
+  return new Promise<never>((_, reject) => {
+    const warn = console.warn
+    let failed = false
+    console.warn = (...words: unknown[]) => {
+      warn(...words)
+      if (failed) reject(new Error(String(words[0]))) // the second warning has the reason
+      failed ||= String(words[0]).includes('wasm instantiation failed')
+    }
+    // Some browsers accept the program but never finish starting it.
+    for (const name of ['instantiate', 'instantiateStreaming'] as const) {
+      const original = WebAssembly[name] as (...all: unknown[]) => Promise<WebAssembly.WebAssemblyInstantiatedSource>
+      if (!original) continue
+      Object.assign(WebAssembly, { [name]: async (...all: unknown[]) => {
+        const done = await original.apply(WebAssembly, all)
+        setTimeout(() => reject(new Error('Python took too long to start.')), 30_000)
+        return done
+      } })
+    }
+  })
+}
+
+async function start(old: boolean): Promise<PythonModule> {
+  const base = new URL(old ? '/pyodide-old/' : '/pyodide/', self.location.origin).href
   const { loadPyodide } = await import(/* @vite-ignore */ `${base}pyodide.mjs`)
-  const pyodide = await loadPyodide({ indexURL: base })
+  const pyodide = await Promise.race([loadPyodide({ indexURL: base }), noticeFailure()])
   pyodide.FS.writeFile('messages.py', messagesSource)
   pyodide.FS.writeFile('stage.py', stageSource)
   pyodide.FS.writeFile('runner.py', runnerSource)
@@ -29,13 +52,17 @@ async function start(): Promise<PythonModule> {
   return runner
 }
 
-const python = start()
-python.then(
-  () => reply({ ready: true }),
-  (error) => reply({ failed: String(error) }),
-)
+let python: Promise<PythonModule>
 
 self.onmessage = async ({ data }: MessageEvent<Request>) => {
+  if (data.kind === 'start') {
+    python = start(data.old)
+    python.then(
+      () => reply({ ready: true }),
+      (error) => reply({ failed: String(error) }),
+    )
+    return
+  }
   const runner = await python
   const result =
     data.kind === 'run' ? runner.run_json(data.code, data.language, data.scene)

@@ -109,7 +109,7 @@ const en = {
 
   opening: 'Opening the exercise…',
   pythonWaking: 'Python is waking up…',
-  pythonBroken: 'Python could not start. Try to reload the page.',
+  pythonBroken: 'Python could not start. Reload the page, or update your browser.',
   pythonRestarted: 'Python had to restart. Try again!',
   pressPlayAdvice: 'Press Play to see what your code does.',
   endless: {
@@ -270,7 +270,7 @@ const fr: Texts = {
 
   opening: "Ouverture de l'exercice…",
   pythonWaking: 'Python se réveille…',
-  pythonBroken: "Python n'a pas pu démarrer. Essaie de recharger la page.",
+  pythonBroken: "Python n'a pas pu démarrer. Recharge la page, ou mets ton navigateur à jour.",
   pythonRestarted: 'Python a dû redémarrer. Réessaie\u00a0!',
   pressPlayAdvice: 'Appuie sur Jouer pour voir ce que fait ton code.',
   endless: {
@@ -428,7 +428,7 @@ const es: Texts = {
 
   opening: 'Abriendo el ejercicio…',
   pythonWaking: 'Python se está despertando…',
-  pythonBroken: 'Python no ha podido arrancar. Prueba a recargar la página.',
+  pythonBroken: 'Python no ha podido arrancar. Recarga la página o actualiza tu navegador.',
   pythonRestarted: 'Python ha tenido que reiniciarse. ¡Inténtalo otra vez!',
   pressPlayAdvice: 'Pulsa Jugar para ver qué hace tu código.',
   endless: {

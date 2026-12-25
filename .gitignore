@@ -9,6 +9,7 @@ node_modules/
 dist/
 web/dist-e2e/
 web/public/pyodide/
+web/public/pyodide-old/
 *.tsbuildinfo
 
 # Python caches

@@ -82,7 +82,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
   useEffect(() => {
     const created = new PythonEngine(language)
     setEngine(created)
-    created.whenReady().then(() => setStatus(''), () => setStatus(t.pythonBroken))
+    created.whenReady().then(() => setStatus(''), (reason: Error) => setStatus(`${t.pythonBroken} (${reason.message})`))
     // A lesson with a scene shows it before the first program runs.
     if (exercise.scene) created.run('', exercise.scene).then(setOpening, () => {})
     return () => created.close()

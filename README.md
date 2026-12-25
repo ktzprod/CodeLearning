@@ -18,7 +18,7 @@ Learners from about 10 years old start with their first `print` in Python and fi
 - **3D like in games of today.** Soft shadows, reflections, glow and six living landscapes. `Cube(0, 0, 0, 1, "cyan", look="spaceship")` turns a cube into a model, and `ship.burst()` throws sparks. There are 17 looks, all drawn by code. Slow computers get a simpler picture by themselves.
 - **Real games.** When a program has an `update()` function, the stage runs it 30 times per second, with keyboard and touch controls.
 - **Funny progress.** A mascot grows from a Suspicious Egg to the Grand Blob of 3D, and each chapter adds strange loot to your shelf.
-- **Phones and tablets too.** Touch screens get bigger buttons, game keys and a row of the signs that Python needs.
+- **Phones and tablets too.** Touch screens get bigger buttons, game keys and a row of the signs that Python needs. Browsers that are too old for the newest Python get an older one by themselves.
 - **Friendly mistakes.** Errors are explained in simple words, and endless loops are stopped.
 
 | World | Chapters | Topics |

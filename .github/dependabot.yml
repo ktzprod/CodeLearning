@@ -5,6 +5,9 @@ updates:
     directory: /
     schedule: { interval: monthly }
     groups: { npm: { patterns: ['*'] } }
+    ignore:
+      # The Python for older phones must stay old.
+      - dependency-name: pyodide-old
   - package-ecosystem: uv
     directory: /server
     schedule: { interval: monthly }

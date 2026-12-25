@@ -50,6 +50,8 @@ export type Verdict = { passed: boolean; message: string }
 export type Request =
   | { id: number; kind: 'run'; code: string; language: string; scene: string }
   | { id: number; kind: 'tick'; keys: string[] }
+  /** Always the first message. The old Python is for browsers that cannot run the new one. */
+  | { kind: 'start'; old: boolean }
   | { id: number; kind: 'check'; code: string; check: string; language: string }
 
 export type Reply = { ready: true } | { failed: string } | { id: number; result: string }

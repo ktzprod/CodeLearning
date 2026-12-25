@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from './helpers'
 
 test('nothing runs before Play is pressed, not even while writing', async ({ page, player }) => {
@@ -206,4 +207,28 @@ test('a new program replaces an animation that was interrupted by writing', asyn
     await player.play()
     await expect(player.stage).toHaveAccessibleName(new RegExp(`${animal} at 0, 0, 0`))
   }
+})
+
+// A browser that is too old says that this file is not valid, just like here.
+const breakPython = (page: Page, files: string) =>
+  page.context().route(files, (route) => route.fulfill({ contentType: 'application/wasm', body: 'too new' }))
+
+test('an older browser gets an older Python', async ({ page, player }) => {
+  await breakPython(page, '**/pyodide/pyodide.asm.wasm')
+  await player.open('hello')
+  await player.play('import sys\nprint(sys.version_info.minor)\nCube(0, 0, 0, 2, "gold", look="robot")')
+  await expect(player.output).toHaveText('12')
+  await expect(player.stage).toHaveAccessibleName(/gold robot at 0, 0, 0/)
+  await player.play('while True: pass')
+  await expect(player.errorBox).toContainText('never stops')
+  await player.play('print("back")') // it starts again after the endless loop
+  await expect(player.output).toHaveText('back', { timeout: 30_000 })
+})
+
+test('a browser that cannot run Python at all says so', async ({ page, player }) => {
+  await breakPython(page, '**/pyodide*/pyodide.asm.wasm')
+  expect(player.name).toBeTruthy() // signed in
+  await page.goto('/learn/hello')
+  await expect(page.locator('.console-status')).toContainText('update your browser', { timeout: 30_000 })
+  await expect(page.locator('.console-status')).toContainText('Error')
 })
