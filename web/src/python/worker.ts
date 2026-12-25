@@ -1,5 +1,7 @@
 /// <reference lib="webworker" />
 // Runs Python away from the page, so a learner's endless loop never freezes it.
+import { version as newest } from 'pyodide/package.json'
+import { version as older } from '../../../node_modules/pyodide-old/package.json'
 import messagesSource from '../../../runtime/messages.py?raw'
 import runnerSource from '../../../runtime/runner.py?raw'
 import stageSource from '../../../runtime/stage.py?raw'
@@ -37,7 +39,7 @@ function noticeFailure() {
 }
 
 async function start(old: boolean): Promise<PythonModule> {
-  const base = new URL(old ? '/pyodide-old/' : '/pyodide/', self.location.origin).href
+  const base = new URL(`/pyodide/${old ? older : newest}/`, self.location.origin).href
   const { loadPyodide } = await import(/* @vite-ignore */ `${base}pyodide.mjs`)
   const pyodide = await Promise.race([loadPyodide({ indexURL: base }), noticeFailure()])
   pyodide.FS.writeFile('messages.py', messagesSource)

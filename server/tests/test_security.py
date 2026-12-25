@@ -1,5 +1,7 @@
 """Things an attacker could try against the server."""
 
+import gzip
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -86,6 +88,22 @@ def test_site_files_are_served(client, tmp_path, monkeypatch):
     (tmp_path / "assets" / "index-B_x-1.js").write_text("1")
     monkeypatch.setattr(main, "SITE", tmp_path)
     assert client.get("/assets/index-B_x-1.js").text == "1"
+
+
+def test_python_is_sent_small_and_only_once(client, tmp_path, monkeypatch):
+    folder = tmp_path / "pyodide" / "1.2.3"
+    folder.mkdir(parents=True)
+    (folder / "python.wasm").write_bytes(b"python" * 100)
+    (folder / "python.wasm.gz").write_bytes(gzip.compress(b"python" * 100))
+    monkeypatch.setattr(main, "SITE", tmp_path)
+    small = client.get("/pyodide/1.2.3/python.wasm", headers={"accept-encoding": "gzip, br"})
+    plain = client.get("/pyodide/1.2.3/python.wasm", headers={"accept-encoding": "identity"})
+    assert small.content == plain.content == b"python" * 100
+    assert (small.headers["content-encoding"], plain.headers.get("content-encoding")) == ("gzip", None)
+    for answer in (small, plain):
+        assert "immutable" in answer.headers["cache-control"]
+        assert answer.headers["content-type"] == "application/wasm"
+        assert answer.headers["vary"] == "Accept-Encoding"
 
 
 @pytest.mark.parametrize("path", ["/", "/learn/hello", "/api/health"])

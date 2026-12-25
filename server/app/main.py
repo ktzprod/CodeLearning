@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -152,15 +152,22 @@ def unknown_api(path: str):
 
 
 @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
-def site(path: str):
+def site(path: str, request: Request):
     """Serve the built website. Unknown addresses get the page, which has its own routes."""
     # Only plain names reach the disk. On Windows, a name such as \\\\computer\\file would
     # make the server connect to another computer.
     file = SITE / path if SITE_FILE.fullmatch(path) else None
     if file and file.is_file():
-        # File names in assets/ contain a hash of their content, so they never change.
-        cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
-        return FileResponse(file, headers={"Cache-Control": cache})
+        # Names in assets/ contain a hash of the content, and names in pyodide/ a version, so they never change.
+        cache = "public, max-age=31536000, immutable" if path.startswith(("assets/", "pyodide/")) else "no-cache"
+        headers = {"Cache-Control": cache}
+        small = file.with_name(file.name + ".gz")
+        if small.is_file():
+            headers["Vary"] = "Accept-Encoding"
+            if "gzip" in request.headers.get("accept-encoding", ""):
+                headers["Content-Encoding"] = "gzip"
+                return FileResponse(small, headers=headers, media_type=mimetypes.guess_type(file.name)[0])
+        return FileResponse(file, headers=headers)
     if not (SITE / "index.html").is_file():
         raise HTTPException(503, "The website is not built yet. Run: npm run build")
     if "." in path.rsplit("/", 1)[-1]:

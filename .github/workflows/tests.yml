@@ -93,7 +93,9 @@ jobs:
           ask() { curl --fail-with-body --silent --show-error --insecure --retry 5 --retry-max-time 30 --retry-all-errors "$@"; }
           ask https://localhost/ | grep -q '<div id="root">'
           ask -I https://localhost/ | grep -i strict-transport-security
-          ask -o /dev/null https://localhost/pyodide/pyodide.asm.wasm
+          for version in $(docker compose exec -T site ls /site/web/dist/pyodide); do
+            ask -I -H 'accept-encoding: gzip' "https://localhost/pyodide/$version/pyodide.asm.wasm" | grep -i 'content-encoding: gzip'
+          done
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = 308
           tool() { docker compose exec -T site python -m app.manage "$@"; }
           code=$(tool invite CI)
