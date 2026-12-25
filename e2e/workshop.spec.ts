@@ -232,3 +232,27 @@ test('a browser that cannot run Python at all says so', async ({ page, player })
   await expect(page.locator('.console-status')).toContainText('update your browser', { timeout: 30_000 })
   await expect(page.locator('.console-status')).toContainText('Error')
 })
+
+test('a Python that never finishes starting is replaced', async ({ page, player }, { project }) => {
+  test.skip(project.name !== 'chromium', 'it waits for a minute, and is the same everywhere')
+  test.setTimeout(150_000)
+  await page.context().route('**/pyodide/314.*/python_stdlib.zip', () => {}) // no answer at all
+  await page.goto('/learn/hello')
+  await expect(page.locator('.console-status')).toContainText('Starting Python took more than', { timeout: 80_000 })
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeEnabled({ timeout: 30_000 })
+  await player.play('import sys\nprint(sys.version_info.minor)')
+  await expect(player.output).toHaveText('12')
+})
+
+test('the next lesson uses the Python that is already awake', async ({ page, player }) => {
+  let starts = 0
+  page.on('worker', () => starts++)
+  await player.open('hello')
+  await player.play('secret = 1\nprint("one")')
+  await expect(player.output).toHaveText('one')
+  await page.locator('header a[href="/"]').click()
+  await page.locator('a[href="/learn/hello"]').first().click()
+  await player.play('print("secret" in globals())') // nothing is left of the program before
+  await expect(player.output).toHaveText('False')
+  expect(starts).toBe(1)
+})

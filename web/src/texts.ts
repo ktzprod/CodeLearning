@@ -108,7 +108,7 @@ const en = {
   stars: (n: number) => `${n} of 3 stars`,
 
   opening: 'Opening the exercise…',
-  pythonWaking: 'Python is waking up…',
+  pythonWaking: 'Python is waking up… The first time can take a minute.',
   pythonBroken: 'Python could not start. Reload the page, or update your browser.',
   pythonRestarted: 'Python had to restart. Try again!',
   pressPlayAdvice: 'Press Play to see what your code does.',
@@ -269,7 +269,7 @@ const fr: Texts = {
   stars: (n) => `${n} ${n > 1 ? 'étoiles' : 'étoile'} sur 3`,
 
   opening: "Ouverture de l'exercice…",
-  pythonWaking: 'Python se réveille…',
+  pythonWaking: 'Python se réveille… La première fois peut prendre une minute.',
   pythonBroken: "Python n'a pas pu démarrer. Recharge la page, ou mets ton navigateur à jour.",
   pythonRestarted: 'Python a dû redémarrer. Réessaie\u00a0!',
   pressPlayAdvice: 'Appuie sur Jouer pour voir ce que fait ton code.',
@@ -427,7 +427,7 @@ const es: Texts = {
   stars: (n) => `${n} de 3 estrellas`,
 
   opening: 'Abriendo el ejercicio…',
-  pythonWaking: 'Python se está despertando…',
+  pythonWaking: 'Python se está despertando… La primera vez puede tardar un minuto.',
   pythonBroken: 'Python no ha podido arrancar. Recarga la página o actualiza tu navegador.',
   pythonRestarted: 'Python ha tenido que reiniciarse. ¡Inténtalo otra vez!',
   pressPlayAdvice: 'Pulsa Jugar para ver qué hace tu código.',

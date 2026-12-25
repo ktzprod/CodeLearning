@@ -30,8 +30,10 @@ function noticeFailure() {
       const original = WebAssembly[name] as (...all: unknown[]) => Promise<WebAssembly.WebAssemblyInstantiatedSource>
       if (!original) continue
       Object.assign(WebAssembly, { [name]: async (...all: unknown[]) => {
-        const done = await original.apply(WebAssembly, all)
-        setTimeout(() => reject(new Error('Python took too long to start.')), 30_000)
+        // Pyodide also loads tiny helpers, which say nothing about Python itself.
+        if (all[0] instanceof WebAssembly.Module || (all[0] instanceof Uint8Array && all[0].length < 100_000)) return original.apply(WebAssembly, all)
+        const done = await original.apply(WebAssembly, all) // downloads it too, which may take long
+        setTimeout(() => reject(new Error('Starting Python took more than 60 seconds')), 60_000)
         return done
       } })
     }

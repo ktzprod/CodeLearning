@@ -11,6 +11,8 @@ type WithoutId<T> = T extends { id: number } ? Omit<T, 'id'> : never
 const LIMIT = 4000
 /** Which Python this browser can run. Found out once for each visit. */
 let needsOld = false
+/** The Python of the lesson before. Starting one can take a phone half a minute, so it is used again. */
+let spare: Worker | undefined
 
 /** Talks to Python in a worker, and replaces the worker when a program never ends. */
 export class PythonEngine {
@@ -19,8 +21,10 @@ export class PythonEngine {
   private waiting = new Map<number, Waiting>()
   private nextId = 1
   private closed = false
+  private started = false
 
-  constructor(private readonly language: string) {
+  /** onRetry hears why the new Python could not start, while the old one is tried. */
+  constructor(private readonly language: string, private readonly onRetry: (reason: Error) => void = () => {}) {
     this.boot()
   }
 
@@ -35,22 +39,41 @@ export class PythonEngine {
 
   close() {
     this.closed = true
-    this.worker.terminate()
+    if (this.started) this.keep()
+    else this.worker.terminate()
     this.dropAll(new RestartedError())
   }
 
+  /** Leaves Python to the next lesson, once it has finished what it is doing. */
+  private keep() {
+    const worker = this.worker
+    let busy = this.waiting.size
+    const giveUp = setTimeout(() => worker.terminate(), LIMIT)
+    const finished = () => {
+      clearTimeout(giveUp)
+      spare?.terminate()
+      spare = worker
+    }
+    worker.onmessage = () => { if (--busy === 0) finished() }
+    if (busy === 0) finished()
+  }
+
   private boot() {
+    this.started = false
     this.ready = this.start(needsOld).catch(async (reason: Error) => {
       if (needsOld || this.closed) throw reason
       this.worker.terminate()
-      await this.start(true).catch(() => { throw reason })
+      this.onRetry(reason)
+      await this.start(true).catch((second: Error) => { throw new Error(`${reason.message}; ${second.message}`) })
       needsOld = true
-    })
+    }).then(() => { this.started = true })
     this.ready.catch(() => {}) // reported to whoever calls run()
   }
 
   private start(old: boolean) {
-    const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+    const kept = spare
+    spare = undefined
+    const worker = kept ?? new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
     this.worker = worker
     return new Promise<void>((resolve, reject) => {
       worker.onerror = (event) => reject(new Error(event.message || 'The worker could not start.'))
@@ -64,7 +87,8 @@ export class PythonEngine {
           waiting?.resolve(data.result)
         }
       }
-      worker.postMessage({ kind: 'start', old } satisfies Request)
+      if (kept) resolve()
+      else worker.postMessage({ kind: 'start', old } satisfies Request)
     })
   }
 

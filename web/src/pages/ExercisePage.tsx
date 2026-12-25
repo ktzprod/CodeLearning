@@ -80,7 +80,7 @@ function Workshop({ exercise }: { exercise: Exercise }) {
   const text = useMemo(() => ({ __html: DOMPurify.sanitize(marked.parse(exercise.text, { async: false })) }), [exercise.text])
 
   useEffect(() => {
-    const created = new PythonEngine(language)
+    const created = new PythonEngine(language, (reason) => setStatus(`${t.pythonWaking} (${reason.message})`))
     setEngine(created)
     created.whenReady().then(() => setStatus(''), (reason: Error) => setStatus(`${t.pythonBroken} (${reason.message})`))
     // A lesson with a scene shows it before the first program runs.
