@@ -8,6 +8,7 @@ node_modules/
 # Build output
 dist/
 web/dist-e2e/
+web/dist-online/
 web/public/pyodide/
 *.tsbuildinfo
 

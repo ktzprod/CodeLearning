@@ -7,7 +7,7 @@ Learners from about 10 years old start with their first `print` in Python and fi
 ![The map, with the mascot and the first chapters](docs/map.png)
 ![The final 3D game: a spaceship between asteroids](docs/exercise-3d.png)
 
-> **Status:** ready for a beta with invited learners. [Put the site online](docs/hosting.md) explains how, and [What is missing](#what-is-missing) what remains.
+> **Status:** ready for a beta with invited learners. [On a server](docs/hosting.md) or [from your own computer](docs/online.md) explains how to put it online, and [What is missing](#what-is-missing) what remains.
 
 ## What it does
 
@@ -150,6 +150,7 @@ uv run --directory server python -m app.manage admin <player name>
 | `CODELEARNING_SIGNUPS_PER_HOUR` | New players allowed from one address each hour. 60 if not set |
 | `CODELEARNING_INVITES=1` | Only people with an invitation code can join |
 | `CODELEARNING_OWNER`, `CODELEARNING_CONTACT`, `CODELEARNING_HOST` | Who runs the site, how to reach them, and who hosts it. Shown on the privacy page |
+| `CODELEARNING_TUNNEL` | The company that carries the visits, when the site runs on a home computer. Shown on the privacy page |
 | `CODELEARNING_BACKUPS` | Another folder for the backups |
 
 ## Security
