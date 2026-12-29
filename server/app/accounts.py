@@ -12,7 +12,7 @@ from . import auth, db, invites, progress
 COOKIE = "codelearning_session"
 HTTPS = os.environ.get("CODELEARNING_HTTPS") == "1"
 # Change this date when the privacy page changes, so we know what each family agreed to.
-PRIVACY_VERSION = "2026-12-24"
+PRIVACY_VERSION = "2026-12-29"
 
 router = APIRouter(prefix="/api")
 guard = auth.LoginGuard()
@@ -122,6 +122,7 @@ def about_site():
         "owner": os.environ.get("CODELEARNING_OWNER", ""),
         "contact": os.environ.get("CODELEARNING_CONTACT", ""),
         "host": os.environ.get("CODELEARNING_HOST", ""),
+        "tunnel": os.environ.get("CODELEARNING_TUNNEL", ""),
     }
 
 

@@ -18,7 +18,7 @@ export type Chapter = {
 
 /** Who agreed to the privacy page: the learner, or a parent together with a learner under 15. */
 export type Consent = 'self' | 'parent'
-export type Site = { invites: boolean; owner: string; contact: string; host: string }
+export type Site = { invites: boolean; owner: string; contact: string; host: string; tunnel: string }
 
 export type Learner = { consent_needed: boolean; admin: boolean; username: string; stars: number; chapters: Chapter[] }
 

@@ -69,7 +69,7 @@ def test_the_privacy_page_tells_the_real_periods():
 
 
 def test_visitors_see_who_runs_the_site(client, monkeypatch):
-    assert client.get("/api/site").json() == {"invites": False, "owner": "", "contact": "", "host": ""}
+    assert client.get("/api/site").json() == {"invites": False, "owner": "", "contact": "", "host": "", "tunnel": ""}
     monkeypatch.setenv("CODELEARNING_OWNER", "Someone")
     assert client.get("/api/site").json()["owner"] == "Someone"
 

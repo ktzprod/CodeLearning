@@ -87,14 +87,15 @@ test('everybody can read the privacy page, in their language', async ({ page }) 
   await expect(privacy.getByText('has not filled in their name')).toBeVisible()
   await privacy.getByRole('combobox', { name: 'Language' }).selectOption('Français')
   await expect(privacy.getByRole('heading', { name: 'Moins de 15 ans' })).toBeVisible()
-  await privacy.route('**/api/site', (route) => route.fulfill({ json: { invites: false, owner: 'Someone', contact: 'hello@example.com', host: 'A host' } }))
+  await privacy.route('**/api/site', (route) => route.fulfill({ json: { invites: false, owner: 'Someone', contact: 'hello@example.com', host: 'A host', tunnel: 'A tunnel' } }))
   await privacy.reload()
   await expect(privacy.getByText('Someone gère ce site')).toBeVisible()
   await expect(privacy.getByText('hello@example.com')).toBeVisible()
+  await expect(privacy.getByText('A tunnel, une entreprise américaine')).toBeVisible()
 })
 
 test('an invitation code is asked when the site needs one', async ({ page }) => {
-  await page.route('**/api/site', (route) => route.fulfill({ json: { invites: true, owner: '', contact: '', host: '' } }))
+  await page.route('**/api/site', (route) => route.fulfill({ json: { invites: true, owner: '', contact: '', host: '', tunnel: '' } }))
   await page.route('**/api/signup', (route) => {
     expect(route.request().postDataJSON()).toMatchObject({ invite: 'ABCDE-FGHJK', consent: 'parent' })
     return route.fulfill({ status: 403, json: { detail: 'bad_invite' } })

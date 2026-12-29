@@ -24,7 +24,7 @@ export function PrivacyPage() {
         <h1>{page.title}</h1>
         <p className="lead">{page.short}</p>
         {site && !(site.owner && site.contact) && <p className="problem">{page.missing}</p>}
-        {page.sections(site ?? { owner: '', contact: '', host: '' }).filter((s) => s.lines.length > 0).map(({ title, lines }) => (
+        {page.sections(site ?? { owner: '', contact: '', host: '', tunnel: '' }).filter((s) => s.lines.length > 0).map(({ title, lines }) => (
           <section key={title}>
             <h2>{title}</h2>
             <ul>{lines.map((line) => <li key={line}>{withLinks(line)}</li>)}</ul>

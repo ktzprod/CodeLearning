@@ -1,9 +1,9 @@
 import type { Language } from '../texts'
 
 /** The date of the texts below. Change it here and in server/app/accounts.py together: everybody is then asked to agree again. */
-export const PRIVACY_DATE = '2026-12-24'
+export const PRIVACY_DATE = '2026-12-29'
 
-export type SiteOwner = { owner: string; contact: string; host: string }
+export type SiteOwner = { owner: string; contact: string; host: string; tunnel: string }
 type Section = { title: string; lines: string[] }
 type Page = { title: string; updated: string; short: string; missing: string; sections: (site: SiteOwner) => Section[] }
 
@@ -16,11 +16,12 @@ export const PRIVACY: Record<Language, Page> = {
     updated: 'Last change:',
     short: 'In short: we keep a made-up name, a password, your code and your stars. No ads, no tracking, no real name, no email.',
     missing: 'The person who runs this site has not filled in their name and contact yet.',
-    sections: ({ owner, contact, host }) => [
+    sections: ({ owner, contact, host, tunnel }) => [
       { title: 'Who is responsible', lines: [
         ...(owner ? [`${owner} runs this site and decides what happens with the data.`] : []),
         ...(contact ? [`Questions or requests: ${contact}`] : []),
         ...(host ? [`The site is hosted by ${host}.`] : []),
+        ...(tunnel ? [`The site runs on a personal computer that belongs to the person above. ${tunnel}, an American company, carries everything between your device and that computer. It sees your internet address, and it could technically read what passes through. It keeps some technical information for a while, by its own rules.`] : []),
       ] },
       { title: 'What we keep', lines: [
         'Your player name. Invent one, and never use your real name.',
@@ -53,11 +54,12 @@ export const PRIVACY: Record<Language, Page> = {
     updated: 'Dernière modification\u00a0:',
     short: 'En bref\u00a0: nous gardons un nom inventé, un mot de passe, ton code et tes étoiles. Pas de publicité, pas de pistage, pas de vrai nom, pas d\'e-mail.',
     missing: "La personne qui gère ce site n'a pas encore indiqué son nom et son contact.",
-    sections: ({ owner, contact, host }) => [
+    sections: ({ owner, contact, host, tunnel }) => [
       { title: 'Qui est responsable', lines: [
         ...(owner ? [`${owner} gère ce site et décide de ce que deviennent les données.`] : []),
         ...(contact ? [`Questions ou demandes\u00a0: ${contact}`] : []),
         ...(host ? [`Le site est hébergé par ${host}.`] : []),
+        ...(tunnel ? [`Le site tourne sur un ordinateur personnel, celui de la personne ci-dessus. ${tunnel}, une entreprise américaine, transporte tout ce qui passe entre ton appareil et cet ordinateur. Elle voit ton adresse internet et pourrait techniquement lire ce qui passe. Elle garde un moment des informations techniques, selon ses propres règles.`] : []),
       ] },
       { title: 'Ce que nous gardons', lines: [
         "Ton nom de joueur. Invente-le, et n'utilise jamais ton vrai nom.",
@@ -90,11 +92,12 @@ export const PRIVACY: Record<Language, Page> = {
     updated: 'Último cambio:',
     short: 'En resumen: guardamos un nombre inventado, una contraseña, tu código y tus estrellas. Sin anuncios, sin rastreo, sin nombre real y sin correo.',
     missing: 'La persona que lleva este sitio todavía no ha indicado su nombre y su contacto.',
-    sections: ({ owner, contact, host }) => [
+    sections: ({ owner, contact, host, tunnel }) => [
       { title: 'Quién es responsable', lines: [
         ...(owner ? [`${owner} lleva este sitio y decide qué pasa con los datos.`] : []),
         ...(contact ? [`Preguntas o peticiones: ${contact}`] : []),
         ...(host ? [`El sitio está alojado por ${host}.`] : []),
+        ...(tunnel ? [`El sitio funciona en un ordenador personal, el de la persona de arriba. ${tunnel}, una empresa estadounidense, transporta todo lo que pasa entre tu aparato y ese ordenador. Ve tu dirección de internet y técnicamente podría leer lo que pasa. Guarda durante un tiempo información técnica, según sus propias reglas.`] : []),
       ] },
       { title: 'Lo que guardamos', lines: [
         'Tu nombre de jugador. Invéntalo y no uses nunca tu nombre real.',
