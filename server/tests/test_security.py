@@ -4,6 +4,7 @@ import gzip
 
 import pytest
 from fastapi.testclient import TestClient
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app import accounts, auth, main
 from app.shield import MAX_BODY, Shield
@@ -35,6 +36,25 @@ def test_personal_answers_are_not_kept_by_browsers(learner):
 def test_https_is_remembered_when_it_is_used():
     with TestClient(Shield(main.app, https=True)) as client:
         assert "max-age" in client.get("/api/me").headers["strict-transport-security"]
+
+
+def test_www_leads_to_the_short_address():
+    with TestClient(Shield(main.app, https=True), base_url="https://www.site.test", follow_redirects=False) as client:
+        answer = client.get("/learn/caf%C3%A9?a=1")
+    assert (answer.status_code, answer.headers["location"]) == (308, "https://site.test/learn/caf%C3%A9?a=1")
+
+
+def test_the_visitor_is_known_behind_a_tunnel():
+    seen = []
+
+    async def app(scope, receive, send):
+        seen.append(scope["client"][0])
+
+    # Cloudflare adds the real address after whatever the visitor claims.
+    behind = ProxyHeadersMiddleware(app, trusted_hosts="127.0.0.1")
+    with pytest.raises(AssertionError):  # the little app never answers
+        TestClient(behind, client=("127.0.0.1", 5000)).get("/", headers={"x-forwarded-for": "1.1.1.1, 9.9.9.9"})
+    assert seen == ["9.9.9.9"]
 
 
 @pytest.mark.parametrize("site", ["cross-site", "same-site"])

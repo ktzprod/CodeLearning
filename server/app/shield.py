@@ -33,6 +33,7 @@ class Shield:
 
     def __init__(self, app, https=False):
         self.app = app
+        self.https = https
         headers = dict(HEADERS)
         if https:
             headers["Strict-Transport-Security"] = "max-age=31536000"
@@ -50,16 +51,22 @@ class Shield:
                 message = {**message, "headers": [*message["headers"], *extra]}
             await send(message)
 
-        async def refuse(status, reason):
-            body = json.dumps({"detail": reason}).encode()
-            await send_safely({"type": "http.response.start", "status": status, "headers": [
-                (b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
+        async def answer(status, headers, body=b""):
+            length = (b"content-length", str(len(body)).encode())
+            await send_safely({"type": "http.response.start", "status": status, "headers": [*headers, length]})
             await send_safely({"type": "http.response.body", "body": body})
+
+        async def refuse(status, reason):
+            await answer(status, [(b"content-type", b"application/json")], json.dumps({"detail": reason}).encode())
 
         asked = dict(scope["headers"])
         # Browsers say where a request comes from. Other websites may link to us, not act for a learner.
         if scope["method"] not in ("GET", "HEAD") and asked.get(b"sec-fetch-site") in (b"cross-site", b"same-site"):
             return await refuse(403, "other_website")
+        host = asked.get(b"host", b"")
+        if self.https and host.startswith(b"www."):  # one address only, so that the login works everywhere
+            query = b"?" + scope["query_string"] if scope["query_string"] else b""
+            return await answer(308, [(b"location", b"https://" + host[4:] + scope["raw_path"] + query)])
         length = asked.get(b"content-length", b"0")
         if not length.isdigit() or int(length) > MAX_BODY:
             return await refuse(413, "too_big")
