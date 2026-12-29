@@ -51,6 +51,7 @@ def test_only_the_newest_copies_stay(copies):
     kept = backup.all_copies()
     assert len(kept) == backup.KEEP and kept[-1] == made
     assert (copies / "codelearning-holiday.db").exists()
+    assert not list(copies.glob("*.part*"))
 
 
 def test_the_monitor_sees_old_backups(client, copies):

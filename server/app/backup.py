@@ -51,6 +51,8 @@ def make():
         unfinished.unlink()
         raise RuntimeError(f"The backup cannot be read: {problem}")
     unfinished.replace(target)
+    for helper in ("-wal", "-shm"):  # SQLite can leave these empty files behind
+        unfinished.with_name(unfinished.name + helper).unlink(missing_ok=True)
     for old in all_copies()[:-KEEP]:
         old.unlink()
     return target
