@@ -3,3 +3,7 @@
 	# Caddy replaces what visitors claim about their address with the real one.
 	reverse_proxy site:8000
 }
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

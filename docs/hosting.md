@@ -4,8 +4,8 @@ The site runs on one small Linux server with Docker. HTTPS, daily backups and in
 
 ## Before you start
 
-- A Linux server with at least 1 GB of memory (2 GB makes building easier), reachable on ports 80 and 443, with [Docker](https://docs.docker.com/engine/install/).
-- A domain name whose A record (and AAAA record, if the server has IPv6) points to the server.
+- A Linux server of your own (a VPS, not shared web hosting, which has no Docker) with at least 1 GB of memory (2 GB makes building easier), reachable on ports 80 and 443, with [Docker](https://docs.docker.com/engine/install/).
+- A domain name whose A record (and AAAA record, if the server has IPv6) points to the server, and the same records for `www`, which leads visitors to the short address.
 - The privacy page read by somebody who knows the law for children's data.
 
 ## Start

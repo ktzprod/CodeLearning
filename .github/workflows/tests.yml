@@ -92,6 +92,7 @@ jobs:
           trap 'echo "::error title=Hosting check::Failed at: $BASH_COMMAND"' ERR
           ask() { curl --fail-with-body --silent --show-error --insecure --retry 5 --retry-max-time 30 --retry-all-errors "$@"; }
           ask https://localhost/ | grep -q '<div id="root">'
+          ask -I https://www.localhost/learn/hello | grep -i 'location: https://localhost/learn/hello'
           ask -I https://localhost/ | grep -i strict-transport-security
           for version in $(docker compose exec -T site ls /site/web/dist/pyodide); do
             ask -I -H 'accept-encoding: gzip' "https://localhost/pyodide/$version/pyodide.asm.wasm" | grep -i 'content-encoding: gzip'
