@@ -23,7 +23,7 @@ export function ConsentPage() {
   }
   return (
     <>
-      <header className="top"><p className="brand top-first">CodeLearning</p><LanguageMenu />
+      <header className="top"><p className="brand top-first">Pyxelia</p><LanguageMenu />
         <button className="button-quiet" onClick={() => void logOut()}>{t.logOut}</button></header>
       <main className="paper">
         <Mascot chapters={1} size={120} />

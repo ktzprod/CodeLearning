@@ -34,7 +34,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="CodeLearning", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Pyxelia", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(Shield, https=HTTPS)
 app.include_router(accounts.router)
 

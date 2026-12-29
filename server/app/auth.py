@@ -54,7 +54,7 @@ def session_user(db, token):
 
 
 # Words that the list of common passwords misses.
-_KNOWN = ("codelearning", "contraseña", "contrasena", "motdepasse", "azerty")
+_KNOWN = ("codelearning", "pyxelia", "contraseña", "contrasena", "motdepasse", "azerty")
 
 
 def is_easy(password, username):

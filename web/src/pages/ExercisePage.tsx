@@ -33,8 +33,8 @@ export default function ExercisePage({ id }: { id: string }) {
   }, [id, language])
 
   useEffect(() => {
-    if (exercise) document.title = `${exercise.title} · CodeLearning`
-    return () => { document.title = 'CodeLearning' }
+    if (exercise) document.title = `${exercise.title} · Pyxelia`
+    return () => { document.title = 'Pyxelia' }
   }, [exercise])
 
   if (problem) {

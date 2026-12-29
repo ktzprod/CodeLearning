@@ -141,7 +141,7 @@ test('a learner changes the password, takes the data along and leaves', async ({
   await expect(page.getByText('Your other devices are logged out')).toBeVisible()
 
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Take my data along' }).click()])
-  expect(file.suggestedFilename()).toBe('codelearning.json')
+  expect(file.suggestedFilename()).toBe('pyxelia.json')
 
   await page.getByRole('button', { name: 'Delete my account…' }).click()
   await page.getByRole('button', { name: 'No, keep it' }).click()

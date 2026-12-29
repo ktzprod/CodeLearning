@@ -20,7 +20,7 @@ export function AccountPage({ learner }: { learner: Learner }) {
         <section>
           <h2>{t.myData}</h2>
           <p>{t.myDataAbout} <Link to="/privacy">{t.readPrivacy}</Link></p>
-          <a className="button-quiet" href="/api/account/data" download="codelearning.json">{t.takeData}</a>
+          <a className="button-quiet" href="/api/account/data" download="pyxelia.json">{t.takeData}</a>
         </section>
         <Goodbye />
       </main>

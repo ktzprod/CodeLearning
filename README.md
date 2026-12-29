@@ -1,4 +1,4 @@
-# CodeLearning
+# Pyxelia
 
 This website aims to help young people learn to code without AI, with a focus on game knowledge.
 
@@ -121,7 +121,7 @@ The words of the website are in `web/src/texts.ts`, and the messages of the Pyth
 
 ### Read all lessons without playing
 
-`npm run book` makes `books/CodeLearning-en.pdf`, `-fr.pdf` and `-es.pdf`, which git ignores. Each has every lesson, the first code, the hint, the solution, a picture of the stage and room for notes. It takes a few minutes. For one language, use `npm run book -- fr`. Keep these books away from learners, because they have all the answers.
+`npm run book` makes `books/Pyxelia-en.pdf`, `-fr.pdf` and `-es.pdf`, which git ignores. Each has every lesson, the first code, the hint, the solution, a picture of the stage and room for notes. It takes a few minutes. For one language, use `npm run book -- fr`. Keep these books away from learners, because they have all the answers.
 
 ## Accounts and data
 

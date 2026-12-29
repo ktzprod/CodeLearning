@@ -44,7 +44,7 @@ export function LoginPage() {
     <main className="login">
       <section className="login-story">
         <div className="login-top">
-          <p className="brand">CodeLearning</p>
+          <p className="brand">Pyxelia</p>
           <LanguageButtons />
         </div>
         <h1>{t.tagline[0]}<br />{t.tagline[1]}<br />{t.tagline[2]}</h1>

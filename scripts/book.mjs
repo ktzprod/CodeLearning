@@ -84,7 +84,7 @@ function bookHtml(language, chapters, exercises) {
   const w = WORDS[language]
   const font = (path) => `<link rel="stylesheet" href="${pathToFileURL(join(ROOT, 'node_modules', path)).href}">`
   const number = (chapter, index) => `${chapter.number}.${index + 1}`
-  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><title>CodeLearning - ${w.title}</title>
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><title>Pyxelia - ${w.title}</title>
 ${font('@fontsource-variable/bricolage-grotesque/index.css')}${font('@fontsource-variable/jetbrains-mono/index.css')}
 ${font('@fontsource/atkinson-hyperlegible/400.css')}${font('@fontsource/atkinson-hyperlegible/700.css')}
 <style>
@@ -113,7 +113,7 @@ ${font('@fontsource/atkinson-hyperlegible/400.css')}${font('@fontsource/atkinson
   .notes { break-inside: avoid; margin-top: 8pt; border: 1pt solid #b9b6aa; border-radius: 6pt; padding: 6pt 9pt; height: 34mm; }
   .notes h4 { margin: 0; color: #515a80; }
 </style></head><body>
-<div class="cover"><b>CodeLearning</b><h1>${w.title}</h1><p>${chapters.length} ${w.chapters}, ${exercises.size} ${w.exercises}</p><p>${w.intro}</p></div>
+<div class="cover"><b>Pyxelia</b><h1>${w.title}</h1><p>${chapters.length} ${w.chapters}, ${exercises.size} ${w.exercises}</p><p>${w.intro}</p></div>
 <div class="contents"><h2>${w.contents}</h2>${chapters.map((c) => `<section><h3>${c.number}. ${escape(c.title)}</h3>${
   c.exercises.map((e, i) => `<a href="#${e.id}">${number(c, i)} ${escape(e.title)}</a>`).join('')}</section>`).join('')}</div>
 ${chapters.map((c) => `<div class="chapter"><small>${w.chapter} ${c.number}</small><h2>${escape(c.title)}</h2>
@@ -150,7 +150,7 @@ async function makeBook(browser, language, folder) {
   const page = await context.newPage()
   await page.goto(pathToFileURL(file).href)
   await page.evaluate(() => document.fonts.ready)
-  const path = join(OUT, `CodeLearning-${language}.pdf`)
+  const path = join(OUT, `Pyxelia-${language}.pdf`)
   await page.pdf({
     path, format: 'A4', printBackground: true, outline: true, tagged: true, displayHeaderFooter: true,
     headerTemplate: '<span></span>',

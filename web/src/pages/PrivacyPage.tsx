@@ -17,7 +17,7 @@ export function PrivacyPage() {
     <>
       <header className="top">
         <Link className="button-quiet" to="/">{t.back}</Link>
-        <p className="brand top-last">CodeLearning</p>
+        <p className="brand top-last">Pyxelia</p>
         <LanguageMenu />
       </header>
       <main className="paper">

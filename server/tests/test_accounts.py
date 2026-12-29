@@ -114,7 +114,7 @@ def test_an_old_or_cancelled_invitation_does_not_work(client, invite):
 # --- passwords ---
 
 @pytest.mark.parametrize("password", ["12345678", "password", "azertyuiop", "motdepasse", "contraseña", "minecraft",
-                                      "zoezoezoe", "codelearning"])
+                                      "zoezoezoe", "codelearning", "pyxelia1"])
 def test_easy_passwords_are_refused(client, password):
     answer = client.post("/api/signup", json={**ZOE, "password": password})
     assert (answer.status_code, answer.json()["detail"]) == (422, "easy_password")

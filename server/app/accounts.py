@@ -192,7 +192,7 @@ def take_data_along(user: User):
     with db.connect() as connection:
         data = progress.everything_about(connection, user["id"])
     return Response(data, media_type="application/json", headers={
-        "Content-Disposition": 'attachment; filename="codelearning.json"'})
+        "Content-Disposition": 'attachment; filename="pyxelia.json"'})
 
 
 @router.post("/account/delete", status_code=204)
