@@ -89,7 +89,7 @@ jobs:
         working-directory: deploy
         run: |
           set -eEux
-          trap 'echo "::error title=Hosting check::Failed at: $BASH_COMMAND"' ERR
+          trap 'echo "::error title=Hosting check::Failed at: $BASH_COMMAND ~ $(docker compose logs --no-log-prefix --tail 12 caddy 2>&1 | tail -c 2500 | tr "\n" "~")"' ERR
           ask() { curl --fail-with-body --silent --show-error --insecure --retry 5 --retry-max-time 30 --retry-all-errors "$@"; }
           ask https://localhost/ | grep -q '<div id="root">'
           ask -I https://www.localhost/learn/hello | grep -i 'location: https://localhost/learn/hello'
