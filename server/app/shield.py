@@ -64,9 +64,11 @@ class Shield:
         if scope["method"] not in ("GET", "HEAD") and asked.get(b"sec-fetch-site") in (b"cross-site", b"same-site"):
             return await refuse(403, "other_website")
         host = asked.get(b"host", b"")
-        if self.https and host.startswith(b"www."):  # one address only, so that the login works everywhere
+        # One address only, so that the login works everywhere, and always encrypted.
+        # The program in front, such as a tunnel, says how the visitor came.
+        if self.https and (host.startswith(b"www.") or asked.get(b"x-forwarded-proto") == b"http"):
             query = b"?" + scope["query_string"] if scope["query_string"] else b""
-            return await answer(308, [(b"location", b"https://" + host[4:] + scope["raw_path"] + query)])
+            return await answer(308, [(b"location", b"https://" + host.removeprefix(b"www.") + scope["raw_path"] + query)])
         length = asked.get(b"content-length", b"0")
         if not length.isdigit() or int(length) > MAX_BODY:
             return await refuse(413, "too_big")

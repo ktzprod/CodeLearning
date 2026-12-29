@@ -44,6 +44,14 @@ def test_www_leads_to_the_short_address():
     assert (answer.status_code, answer.headers["location"]) == (308, "https://site.test/learn/caf%C3%A9?a=1")
 
 
+def test_visits_without_encryption_are_led_to_https():
+    with TestClient(Shield(main.app, https=True), base_url="http://site.test", follow_redirects=False) as client:
+        answer = client.get("/privacy", headers={"x-forwarded-proto": "http"})
+        assert (answer.status_code, answer.headers["location"]) == (308, "https://site.test/privacy")
+        for headers in ({"x-forwarded-proto": "https"}, {}):  # already safe, or tried on this computer
+            assert client.get("/api/health", headers=headers).status_code == 200
+
+
 def test_the_visitor_is_known_behind_a_tunnel():
     seen = []
 
