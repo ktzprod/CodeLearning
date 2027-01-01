@@ -8,7 +8,7 @@ COPY runtime runtime
 COPY web web
 RUN npm run build
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 COPY --from=ghcr.io/astral-sh/uv:0.14 /uv /usr/local/bin/uv
 WORKDIR /site/server
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never PATH="/site/server/.venv/bin:$PATH"
